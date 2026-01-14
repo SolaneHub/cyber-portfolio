@@ -42,6 +42,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="bg-black min-h-screen text-white selection:bg-green-500 selection:text-black">
+    <AppPreloader />
     <slot />
   </div>
 </template>

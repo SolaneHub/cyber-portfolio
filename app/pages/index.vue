@@ -4,31 +4,37 @@
 
 <template>
   <div class="w-full">
+    
+    <!-- Global Overlay for Projects -->
+    <ProjectOverlay />
+
     <section class="h-screen flex flex-col justify-center items-center px-4 relative overflow-hidden">
       
-      <!-- Physics Background -->
+      <!-- Physics Background & HUD -->
       <div class="absolute inset-0 z-0">
         <PhysicsInteractivePhysicsScene />
+        <CyberpunkHUD />
       </div>
 
-      <div class="relative z-10 flex flex-col items-center">
-        <h1 class="text-[12vw] leading-none font-bold uppercase text-transparent stroke-text opacity-0 animate-intro">
-          Creative
-        </h1>
-        <h1 class="text-[12vw] leading-none font-bold uppercase text-white opacity-0 animate-intro" style="animation-delay: 0.1s">
-          Developer
-        </h1>
-        
-        <p class="mt-8 text-xl text-gray-400 max-w-md text-center opacity-0 animate-intro" style="animation-delay: 0.3s">
-          Crafting digital experiences with code & motion.
-        </p>
+      <div class="relative z-10 flex flex-col items-center pointer-events-none">
+        <!-- Text is now rendered inside PhysicsInteractivePhysicsScene -->
       </div>
 
     </section>
 
-    <section class="h-screen bg-neutral-900 flex items-center justify-center">
-      <h2 class="text-4xl font-bold text-gray-500">
-        Scrolla per sentire la fluidità
+    <!-- About Me Section -->
+    <HomeAbout />
+
+    <!-- Project List (Awwwards Style) -->
+    <HomeProjectList />
+
+    <!-- Passions / Hobbies Marquee -->
+    <HomePassionsMarquee />
+
+    <!-- Footer / Next Section -->
+    <section class="h-[50vh] bg-neutral-900 flex items-center justify-center">
+      <h2 class="text-4xl font-bold text-gray-700 uppercase tracking-widest">
+        Let's Create Together
       </h2>
     </section>
   </div>
