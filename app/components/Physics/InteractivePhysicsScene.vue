@@ -25,17 +25,16 @@ const matterInstances = reactive<{
   engine: Matter.Engine | null;
   runner: Matter.Runner | null;
   render: Matter.Render | null;
-  mouseConstraint: Matter.MouseConstraint | null;
 }>({
   engine: null,
   runner: null,
   render: null,
-  mouseConstraint: null,
 });
 
 const colors = ['#FF6347', '#4682B4', '#32CD32', '#FFD700', '#DA70D6', '#20B2AA', '#FFA07A', '#2E8B57'];
 let handleResize: () => void;
-let onMouseDown: (event: MouseEvent) => void;
+let updateMouseBody: (event: MouseEvent) => void;
+let updateTouchBody: (event: TouchEvent) => void;
 
 onMounted(() => {
   if (!sceneRef.value) return;
@@ -90,14 +89,12 @@ onMounted(() => {
   const initialObjects: Matter.Body[] = [];
   
   projectNames.forEach((name, i) => {
-    // Determine size based on name length slightly, but keep it bubbly
     const radius = 45 + Math.random() * 15; 
     const x = Math.random() * (width - 100) + 50;
-    // Stagger start positions vertically so they rain down nicely
     const y = -Math.random() * 1000 - 100; 
     
     const obj = Matter.Bodies.circle(x, y, radius, {
-      label: name, // Store the project name in the label
+      label: name, 
       restitution: 0.6,
       friction: 0.5,
       render: { 
@@ -114,7 +111,6 @@ onMounted(() => {
   Matter.Events.on(render, 'afterRender', () => {
     const ctx = render.context;
     
-    // Configure text style
     ctx.font = 'bold 14px "Inter", sans-serif'; 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -127,48 +123,42 @@ onMounted(() => {
     const bodies = Matter.Composite.allBodies(world);
     
     bodies.forEach(body => {
-      // Only draw text on non-static bodies (the circles)
-      if (!body.isStatic && body.label !== 'Clicked Object') {
+      if (!body.isStatic && body.label !== 'MouseBody') {
         ctx.fillText(body.label, body.position.x, body.position.y);
       }
     });
     
-    // Reset shadow for performance/cleanup
     ctx.shadowBlur = 0;
     ctx.shadowOffsetX = 0;
     ctx.shadowOffsetY = 0;
   });
 
-  // --- Interaction ---
-  const mouse = Matter.Mouse.create(render.canvas);
-  mouse.element.removeEventListener("mousewheel", mouse.mousewheel as any);
-  mouse.element.removeEventListener("DOMMouseScroll", mouse.mousewheel as any);
-
-  const mouseConstraint = Matter.MouseConstraint.create(engine, {
-    mouse: mouse,
-    constraint: { stiffness: 0.2, render: { visible: false } },
+  // --- Interaction (Push instead of Grab) ---
+  
+  // Create a body representing the mouse cursor
+  // Use a larger radius for easier pushing
+  const mouseBody = Matter.Bodies.circle(0, 0, 40, {
+    isStatic: true, // Controlled manually
+    label: 'MouseBody',
+    render: { visible: false } // Invisible "force field" around mouse
   });
-  Matter.World.add(world, mouseConstraint);
-  matterInstances.mouseConstraint = mouseConstraint;
+  Matter.World.add(world, mouseBody);
 
-  // --- Click to add object ---
-  const canvas = render.canvas;
-  onMouseDown = (event: MouseEvent) => {
-    if (!matterInstances.render) return;
-    const mousePosition = { x: event.offsetX, y: event.offsetY };
-    
-    const clickedBodies = Matter.Query.point(Matter.Composite.allBodies(world), mousePosition);
-    if (clickedBodies.length === 0) {
-      const newObj = Matter.Bodies.circle(mousePosition.x, mousePosition.y, 30, {
-        label: `New Idea`, // Generic name for clicked objects
-        restitution: 0.6,
-        friction: 0.5,
-        render: { fillStyle: colors[Math.floor(Math.random() * colors.length)] },
-      });
-      Matter.World.add(world, newObj);
+  // Event Listeners to move the mouse body
+  updateMouseBody = (event: MouseEvent) => {
+    Matter.Body.setPosition(mouseBody, { x: event.offsetX, y: event.offsetY });
+  };
+  
+  updateTouchBody = (event: TouchEvent) => {
+    const touch = event.touches[0];
+    if(touch) {
+        const rect = render.canvas.getBoundingClientRect();
+        Matter.Body.setPosition(mouseBody, { x: touch.clientX - rect.left, y: touch.clientY - rect.top });
     }
   };
-  canvas.addEventListener('mousedown', onMouseDown);
+
+  render.canvas.addEventListener('mousemove', updateMouseBody);
+  render.canvas.addEventListener('touchmove', updateTouchBody);
 
 
   // --- Resize Handling ---
@@ -213,8 +203,9 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('resize', handleResize);
   
-  if (matterInstances.render && matterInstances.render.canvas && onMouseDown) {
-    matterInstances.render.canvas.removeEventListener('mousedown', onMouseDown);
+  if (matterInstances.render && matterInstances.render.canvas) {
+    if (updateMouseBody) matterInstances.render.canvas.removeEventListener('mousemove', updateMouseBody);
+    if (updateTouchBody) matterInstances.render.canvas.removeEventListener('touchmove', updateTouchBody);
   }
 
   if (matterInstances.runner) Matter.Runner.stop(matterInstances.runner);
