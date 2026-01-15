@@ -250,7 +250,7 @@ onMounted(() => {
   const line1Y = height * 0.35;
   const line2Y = height * 0.35 + fontSize * 1.1;
 
-  const textBodies1 = createTextLine("VERONICA", line1Y);
+  const textBodies1 = createTextLine("FULL STACK", line1Y);
   const textBodies2 = createTextLine("DEVELOPER", line2Y);
 
   Matter.World.add(world, [...textBodies1, ...textBodies2]);
