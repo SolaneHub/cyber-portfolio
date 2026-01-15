@@ -106,22 +106,22 @@ onMounted(() => {
       height: currentHeight,
       background: 'transparent',
       wireframes: false,
-      pixelRatio: Math.min(window.devicePixelRatio, 2), // Cap pixel ratio for performance
+      pixelRatio: 1, // PERFORMANCE: Force 1x pixel ratio for maximum frame rate
     },
   });
   matterInstances.render = render;
   Matter.Render.run(render);
 
   // --- Initialize Code Particles ---
-  // PERFORMANCE: Balanced density (width / 20)
-  const particleCount = Math.floor(currentWidth / 20); 
+  // PERFORMANCE: Low density for smooth FPS (width / 30)
+  const particleCount = Math.floor(currentWidth / 30); 
   for (let i = 0; i < particleCount; i++) {
     codeParticles.push({
       x: Math.random() * currentWidth,
       y: Math.random() * currentHeight,
       text: codeSymbols[Math.floor(Math.random() * codeSymbols.length)]!,
-      speed: 2 + Math.random() * 4, // Faster speed
-      opacity: 0.1 + Math.random() * 0.4,
+      speed: 2 + Math.random() * 4,
+      opacity: 0.4 + Math.random() * 0.5, // Brighter opacity since glow is gone
       size: 10 + Math.random() * 14
     });
   }
@@ -168,10 +168,6 @@ onMounted(() => {
     ctx.globalCompositeOperation = 'destination-over';
     ctx.textAlign = 'center';
 
-    // OPTIMIZATION: Set shadow ONCE for all particles
-    ctx.shadowBlur = 4;
-    ctx.shadowColor = '#00ff41';
-    
     codeParticles.forEach(p => {
       // Update
       p.y += p.speed; 
