@@ -241,10 +241,10 @@ onMounted(() => {
   // --- OPTIMIZATION: Watch Active Section to Pause/Resume Engine ---
   // When user scrolls away from HERO, we stop the physics engine entirely.
   // This frees up massive resources for the rest of the page.
-  watch(() => uiStore.activeSection, (newSection) => {
+  watch(() => uiStore.isHeroVisible, (isVisible) => {
     if (!matterInstances.runner || !matterInstances.engine) return;
 
-    if (newSection === 'HERO') {
+    if (isVisible) {
       if (!matterInstances.runner.enabled) {
         matterInstances.runner.enabled = true;
         Matter.Runner.start(matterInstances.runner, matterInstances.engine);

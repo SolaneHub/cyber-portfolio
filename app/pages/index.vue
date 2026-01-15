@@ -5,8 +5,10 @@ import { useUiStore } from '~/stores/uiStore';
 const uiStore = useUiStore();
 
 let observer = null;
+let heroObserver = null;
 
 onMounted(() => {
+  // 1. Section Tracker (for Active State / Navigation)
   const options = {
     root: null,
     rootMargin: '0px',
@@ -43,12 +45,22 @@ onMounted(() => {
   sections.forEach((section) => {
     observer.observe(section);
   });
+
+  // 2. Hero Visibility Tracker (Strictly for Animation Performance)
+  // We want the animation to run as long as even 1 pixel of the hero is visible.
+  heroObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      uiStore.setHeroVisible(entry.isIntersecting);
+    });
+  }, { threshold: 0 }); // 0 means "at least 1px visible"
+
+  const heroSection = document.getElementById('hero');
+  if (heroSection) heroObserver.observe(heroSection);
 });
 
 onUnmounted(() => {
-  if (observer) {
-    observer.disconnect();
-  }
+  if (observer) observer.disconnect();
+  if (heroObserver) heroObserver.disconnect();
 });
 </script>
 
