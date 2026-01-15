@@ -1,81 +1,109 @@
 <template>
-  <div ref="sectionRef" class="w-full bg-black overflow-hidden">
+  <div ref="sectionRef" class="w-full bg-cyber-black overflow-hidden font-cyber">
     <!-- Pinning Container -->
-    <div class="h-screen flex items-center relative">
+    <div class="h-[100dvh] flex flex-col relative overflow-hidden">
       
       <!-- Title (Sticky during horizontal scroll) -->
-      <div class="absolute top-10 left-4 md:left-16 z-20">
-        <h2 class="text-sm font-mono uppercase tracking-[0.2em] text-gray-500">
-          Selected Works ({{ projects.length }})
-        </h2>
+      <div class="pt-10 md:pt-12 px-4 md:px-16 z-20 flex flex-col gap-1 shrink-0">
+        <div class="flex flex-col gap-1 w-fit">
+          <h2 class="text-xs md:text-sm font-bold uppercase tracking-[0.4em] text-cyber-yellow">
+            DATABANK // PROJECTS ({{ projects.length }})
+          </h2>
+          <div class="h-[2px] w-full bg-cyber-yellow shadow-[0_0_8px_#FCEE0A]"/>
+        </div>
       </div>
 
-      <!-- Horizontal Moving Track -->
-      <div ref="trackRef" class="flex items-center gap-10 md:gap-32 px-4 md:px-16 whitespace-nowrap">
-        <div 
-          v-for="(project, index) in projects" 
-          :key="index"
-          :ref="(el) => { if(el) projectRefs[index] = el as HTMLElement }"
-          class="project-item group relative inline-flex flex-col flex-shrink-0 w-[80vw] md:w-[60vw] max-w-5xl cursor-pointer transition-colors"
-          @click="open(project)"
-          @mouseenter="handleMouseEnter(project)"
-          @mouseleave="handleMouseLeave(project)"
-        >
-          <!-- Project Content -->
-          <div class="relative w-full aspect-[16/9] bg-neutral-900 border border-white/10 overflow-hidden mb-6">
-             <!-- Index Number -->
-             <span class="absolute top-4 left-6 text-sm font-mono text-gray-500 z-10">0{{ index + 1 }}</span>
-             
-             <!-- Video Mask Background (PokeMMO specific or generic) -->
-             <div class="absolute inset-0 z-0">
-               <video
-                 v-if="project.name === 'PokeMMO Compendium'"
-                 ref="pokemonVideo"
-                 loop
-                 muted
-                 playsinline
-                 preload="auto"
-                 class="w-full h-full object-cover transition-opacity duration-700"
-                 :class="videoModeActive ? 'opacity-40' : 'opacity-0'"
-               >
-                 <source :src="currentPokemonVideo" type="video/mp4">
-               </video>
-               <!-- Fallback/Static Color overlay on hover -->
-               <div v-else class="w-full h-full bg-white opacity-0 group-hover:opacity-5 transition-opacity duration-500"/>
-             </div>
+      <!-- Horizontal Moving Track Container -->
+      <div class="flex-grow flex items-center">
+        <div ref="trackRef" class="flex items-center gap-6 md:gap-32 px-6 md:px-16 whitespace-nowrap">
+          <div 
+            v-for="(project, index) in projects" 
+            :key="index"
+            :ref="(el) => { if(el) projectRefs[index] = el as HTMLElement }"
+            class="project-item group relative inline-flex flex-col flex-shrink-0 w-[85vw] md:w-[65vw] max-w-5xl cursor-pointer transition-all duration-500"
+            @click="open(project)"
+            @mouseenter="handleMouseEnter(project)"
+            @mouseleave="handleMouseLeave(project)"
+          >
+            <!-- Project Content -->
+            <div class="relative w-full aspect-[16/9] bg-cyber-gray clip-cyber border-r-4 border-b-4 border-transparent group-hover:border-cyber-blue transition-all duration-300 overflow-hidden mb-6">
+               <!-- Background Grid -->
+               <div class="absolute inset-0 bg-grid opacity-10"/>
 
-             <!-- Project Title Center -->
-             <div class="absolute inset-0 flex flex-col items-center justify-center z-10">
-                <div class="project-title-wrapper transition-transform duration-500 group-hover:-translate-y-4">
-                   <h3 class="text-4xl md:text-7xl font-bold uppercase tracking-tighter text-white stroke-text-hover text-center">
-                     {{ project.name }}
-                   </h3>
-                </div>
-                
-                <!-- Hover Hint: View Project -->
-                <div
-class="mt-6 px-6 py-2 bg-white/10 backdrop-blur-md border border-white/20 rounded-full 
-                            opacity-0 scale-90 translate-y-4 group-hover:opacity-100 group-hover:scale-100 group-hover:translate-y-0 
-                            transition-all duration-500 ease-out pointer-events-none">
-                  <span class="text-white font-mono text-xs uppercase tracking-[0.2em]">View Project</span>
-                </div>
-             </div>
-          </div>
+               <!-- Index Number -->
+               <div class="absolute top-6 left-8 flex flex-col items-center gap-1 z-10">
+                 <span class="text-xs md:text-sm font-black text-cyber-blue drop-shadow-[0_0_5px_#00F0FF]">ID_0{{ index + 1 }}</span>
+                 <div class="w-[1px] h-8 bg-cyber-blue/40"/>
+               </div>
 
-          <!-- Project Info Footer -->
-          <div class="flex justify-between items-start w-full px-2">
-            <div class="flex flex-col">
-              <span class="text-xl md:text-3xl font-light text-gray-400 group-hover:text-white transition-colors">{{ project.role }}</span>
+               <!-- Decoration Corners -->
+               <div class="absolute top-4 right-4 w-8 h-8 border-t-2 border-r-2 border-white/20 group-hover:border-cyber-yellow transition-colors"/>
+               <div class="absolute bottom-4 left-4 w-8 h-8 border-b-2 border-l-2 border-white/20 group-hover:border-cyber-yellow transition-colors"/>
+               
+               <!-- Video/Media Container -->
+               <div class="absolute inset-0 z-0">
+                 <video
+                   v-if="project.name === 'PokeMMO Compendium'"
+                   ref="pokemonVideo"
+                   loop
+                   muted
+                   playsinline
+                   preload="auto"
+                   class="w-full h-full object-cover transition-opacity duration-700 grayscale group-hover:grayscale-0"
+                   :class="videoModeActive ? 'opacity-60' : 'opacity-20'"
+                 >
+                   <source :src="currentPokemonVideo" type="video/mp4">
+                 </video>
+                 <!-- Fallback overlay -->
+                 <div v-else class="w-full h-full bg-cyber-blue opacity-5 group-hover:opacity-20 transition-opacity duration-500"/>
+                 
+                 <!-- Glitch Scanline -->
+                 <div class="absolute inset-0 bg-scanlines opacity-20 pointer-events-none"/>
+               </div>
+
+               <!-- Project Title Center -->
+               <div class="absolute inset-0 flex flex-col items-center justify-center z-10 px-4">
+                  <div class="project-title-wrapper transition-all duration-500 group-hover:scale-110">
+                     <h3 class="text-3xl sm:text-5xl md:text-8xl font-black uppercase tracking-tighter text-white group-hover:text-cyber-yellow group-hover:text-glow-yellow transition-all duration-300 text-center break-words whitespace-normal max-w-full">
+                       {{ project.name }}
+                     </h3>
+                  </div>
+                  
+                  <!-- Hover Hint: View Project -->
+                  <div
+class="mt-8 px-8 py-3 bg-cyber-yellow text-cyber-black font-black text-xs uppercase tracking-[0.3em] clip-cyber 
+                              opacity-0 translate-y-8 group-hover:opacity-100 group-hover:translate-y-0 
+                              transition-all duration-500 ease-out pointer-events-none shadow-[0_0_20px_rgba(252,238,10,0.5)]">
+                    INITIALIZE_LINK
+                  </div>
+               </div>
+
+               <!-- Bottom Info HUD -->
+               <div class="absolute bottom-6 right-8 flex flex-col items-end font-mono text-[10px] text-cyber-blue/60 group-hover:text-cyber-blue transition-colors">
+                 <span>LATENCY: 4ms</span>
+                 <span>AUTH_LEVEL: ROOT</span>
+               </div>
             </div>
-            <span class="text-sm font-mono text-gray-500 uppercase mt-2">{{ project.year }}</span>
+
+            <!-- Project Info Footer -->
+            <div class="flex justify-between items-end w-full px-4 border-l-2 border-cyber-yellow/20">
+              <div class="flex flex-col">
+                <span class="text-xs font-bold text-cyber-blue tracking-widest uppercase mb-1">DESIGNATION</span>
+                <span class="text-xl md:text-4xl font-black text-white group-hover:text-cyber-yellow transition-colors tracking-tighter cursor-pointer">{{ project.role }}</span>
+              </div>
+              <div class="flex flex-col items-end">
+                 <span class="text-xs font-bold text-cyber-red tracking-widest uppercase mb-1">TIMESTAMP</span>
+                 <span class="text-lg md:text-2xl font-mono text-gray-500 group-hover:text-white transition-colors">{{ project.year }}</span>
+              </div>
+            </div>
           </div>
-        </div>
-        
+          
         <!-- Ending Spacer -->
         <div class="w-[20vw] flex-shrink-0"/>
       </div>
     </div>
   </div>
+</div>
 </template>
 
 <script setup lang="ts">
@@ -100,7 +128,6 @@ const projectRefs = ref<HTMLElement[]>([]);
 
 let scrollTriggerInstance: ScrollTrigger | null = null;
 
-// ... (keep Pokemon Video Logic same as before)
 const currentPokemonVideo = '/pokemon.mp4';
 const pokemonVideo = ref<HTMLVideoElement[]>([]);
 const videoModeActive = ref(false);
@@ -145,7 +172,6 @@ onMounted(() => {
   if (!trackRef.value || !sectionRef.value) return;
 
   const track = trackRef.value;
-  // Calculate total travel distance: track width - window width
   const totalWidth = track.scrollWidth;
   const windowWidth = window.innerWidth;
   const xTranslate = -(totalWidth - windowWidth);
@@ -156,7 +182,6 @@ onMounted(() => {
     end: () => `+=${totalWidth}`,
     pin: true,
     scrub: 1,
-    // markers: true,
     animation: gsap.to(track, {
       x: xTranslate,
       ease: "none"
@@ -170,11 +195,19 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.stroke-text-hover {
-  transition: all 0.5s ease;
+.bg-grid {
+  background-size: 30px 30px;
+  background-image:
+    linear-gradient(to right, rgba(0, 240, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 240, 255, 0.05) 1px, transparent 1px);
 }
-.group:hover .stroke-text-hover {
-  -webkit-text-stroke: 1px white;
-  color: transparent;
+
+.bg-scanlines {
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.4) 3px
+  );
 }
 </style>
