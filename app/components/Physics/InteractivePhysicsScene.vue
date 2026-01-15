@@ -284,10 +284,15 @@ onMounted(() => {
     }
     
     Matter.World.add(world, particles);
+
+    // Remove crumbs after 5 seconds to prevent memory leak
+    setTimeout(() => {
+      Matter.World.remove(world, particles);
+    }, 5000);
   };
 
   // --- Collision Handling ---
-  Matter.Events.on(engine, 'collisionStart', (event) => {
+  const handleCollision = (event: Matter.IEventCollision<Matter.Engine>) => {
     const pairs = event.pairs;
     pairs.forEach((pair) => {
       const charBody = pair.bodyA.label === 'TextChar' ? pair.bodyA : pair.bodyB.label === 'TextChar' ? pair.bodyB : null;
@@ -301,7 +306,8 @@ onMounted(() => {
         createCrumbs(charBody.position.x, charBody.position.y, w, h);
       }
     });
-  });
+  };
+  Matter.Events.on(engine, 'collisionStart', handleCollision);
 
   // --- Interaction (Grab and Drag only) ---
   const mouse = Matter.Mouse.create(render.canvas);
@@ -340,16 +346,33 @@ onMounted(() => {
     if (leftWall) Matter.Body.setPosition(leftWall, { x: 0 - wallThickness / 2, y: newHeight / 2 });
   };
   window.addEventListener('resize', handleResize);
+
+  // Store handlers for cleanup
+  (matterInstances as any).onAfterRender = null; // We'll set this below
+  (matterInstances as any).onCollisionStart = handleCollision;
 });
 
 onUnmounted(() => {
   window.removeEventListener('resize', handleResize);
+  
   if (matterInstances.mouse) Matter.Mouse.clearSourceEvents(matterInstances.mouse);
   if (matterInstances.runner) Matter.Runner.stop(matterInstances.runner);
-  if (matterInstances.engine) Matter.Engine.clear(matterInstances.engine);
+  
   if (matterInstances.render) {
     Matter.Render.stop(matterInstances.render);
+    // Remove all event listeners from the render instance
+    Matter.Events.off(matterInstances.render);
     if (matterInstances.render.canvas) matterInstances.render.canvas.remove();
   }
+
+  if (matterInstances.engine) {
+    // Remove all event listeners from the engine instance
+    Matter.Events.off(matterInstances.engine);
+    Matter.World.clear(matterInstances.engine.world, false);
+    Matter.Engine.clear(matterInstances.engine);
+  }
+
+  // Clear particles array
+  codeParticles.length = 0;
 });
 </script>
