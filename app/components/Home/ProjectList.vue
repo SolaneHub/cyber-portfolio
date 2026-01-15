@@ -99,10 +99,11 @@ class="mt-8 px-8 py-3 bg-cyber-yellow text-cyber-black font-black text-xs upperc
           </div>
           
         <!-- Ending Spacer -->
-        <div class="w-[20vw] flex-shrink-0"/>
+        <div class="w-[10vw] md:w-[20vw] flex-shrink-0"/>
       </div>
     </div>
   </div>
+  <
 </template>
 
 <script setup lang="ts">
@@ -178,7 +179,7 @@ onMounted(() => {
   scrollTriggerInstance = ScrollTrigger.create({
     trigger: sectionRef.value,
     start: "top top",
-    end: () => `+=${totalWidth}`,
+    end: () => window.innerWidth < 768 ? `+=${totalWidth * 0.4}` : `+=${totalWidth}`,
     pin: true,
     scrub: 1,
     animation: gsap.to(track, {
