@@ -1,6 +1,55 @@
 <script setup>
+import { onMounted, onUnmounted } from 'vue';
 import { useUiStore } from '~/stores/uiStore';
+
 const uiStore = useUiStore();
+
+let observer = null;
+
+onMounted(() => {
+  const options = {
+    root: null,
+    rootMargin: '0px',
+    threshold: 0.4 // Trigger when 40% of the section is visible
+  };
+
+  observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        // Map IDs to Store Section types
+        switch (id) {
+          case 'hero':
+            uiStore.setActiveSection('HERO');
+            break;
+          case 'about':
+            uiStore.setActiveSection('ABOUT');
+            break;
+          case 'projects':
+            uiStore.setActiveSection('PROJECTS');
+            break;
+          case 'passions':
+            uiStore.setActiveSection('PASSIONS');
+            break;
+          case 'footer':
+            uiStore.setActiveSection('FOOTER');
+            break;
+        }
+      }
+    });
+  }, options);
+
+  const sections = document.querySelectorAll('section[id], div[id="projects"], div[id="passions"]'); 
+  sections.forEach((section) => {
+    observer.observe(section);
+  });
+});
+
+onUnmounted(() => {
+  if (observer) {
+    observer.disconnect();
+  }
+});
 </script>
 
 <template>
@@ -9,7 +58,7 @@ const uiStore = useUiStore();
     <!-- Global Overlay for Projects -->
     <ProjectOverlay />
 
-    <section class="h-[100dvh] flex flex-col justify-center items-center px-4 relative overflow-hidden">
+    <section id="hero" class="h-[100dvh] flex flex-col justify-center items-center px-4 relative overflow-hidden">
       
       <!-- Physics Background & HUD -->
       <!-- Only render heavy physics scene when we are in HOME phase -->
@@ -27,16 +76,22 @@ const uiStore = useUiStore();
     </section>
 
     <!-- About Me Section -->
-    <HomeAbout />
+    <section id="about">
+      <HomeAbout />
+    </section>
 
     <!-- Project List (Awwwards Style) -->
-    <HomeProjectList />
+    <div id="projects">
+      <HomeProjectList />
+    </div>
 
     <!-- Passions / Hobbies Marquee -->
-    <HomePassionsMarquee />
+    <div id="passions">
+      <HomePassionsMarquee />
+    </div>
 
     <!-- Footer / Next Section -->
-    <section class="h-[50vh] bg-neutral-900 flex items-center justify-center">
+    <section id="footer" class="h-[50vh] bg-neutral-900 flex items-center justify-center">
       <h2 class="text-4xl font-bold text-gray-700 uppercase tracking-widest">
         Let's Create Together
       </h2>

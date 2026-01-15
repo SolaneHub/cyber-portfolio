@@ -2,10 +2,12 @@ import { defineStore } from 'pinia';
 import { ref } from 'vue';
 
 export type AppPhase = 'HACKING' | 'SIVA_LOGO' | 'HOME';
+export type Section = 'HERO' | 'ABOUT' | 'PROJECTS' | 'PASSIONS' | 'FOOTER';
 
 export const useUiStore = defineStore('ui', () => {
   // Initial state is HACKING
   const currentPhase = ref<AppPhase>('HACKING');
+  const activeSection = ref<Section>('HERO');
   
   // Helpers to check state easily in templates
   const isHacking = () => currentPhase.value === 'HACKING';
@@ -14,6 +16,10 @@ export const useUiStore = defineStore('ui', () => {
 
   const setPhase = (phase: AppPhase) => {
     currentPhase.value = phase;
+  };
+
+  const setActiveSection = (section: Section) => {
+    activeSection.value = section;
   };
 
   const advanceToLogo = () => {
@@ -26,10 +32,12 @@ export const useUiStore = defineStore('ui', () => {
 
   return {
     currentPhase,
+    activeSection,
     isHacking,
     isSivaLogo,
     isHome,
     setPhase,
+    setActiveSection,
     advanceToLogo,
     advanceToHome
   };

@@ -19,7 +19,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, reactive } from 'vue';
+import { ref, onMounted, onUnmounted, reactive, watch } from 'vue';
 import Matter from 'matter-js';
 import { useUiStore } from '~/stores/uiStore';
 
@@ -149,6 +149,9 @@ onMounted(() => {
   let frameCount = 0;
   
   const onAfterRender = () => {
+    // CRITICAL OPTIMIZATION: Stop rendering if not in view
+    if (uiStore.activeSection !== 'HERO') return;
+
     frameCount++;
     
     // Safety check: if we are not in Home phase, we shouldn't even be here normally, but just in case
@@ -238,6 +241,25 @@ onMounted(() => {
   };
 
   Matter.Events.on(render, 'afterRender', onAfterRender);
+
+  // --- OPTIMIZATION: Watch Active Section to Pause/Resume Engine ---
+  // When user scrolls away from HERO, we stop the physics engine entirely.
+  // This frees up massive resources for the rest of the page.
+  watch(() => uiStore.activeSection, (newSection) => {
+    if (!matterInstances.runner || !matterInstances.engine) return;
+
+    if (newSection === 'HERO') {
+      if (!matterInstances.runner.enabled) {
+        matterInstances.runner.enabled = true;
+        Matter.Runner.start(matterInstances.runner, matterInstances.engine);
+      }
+    } else {
+      if (matterInstances.runner.enabled) {
+        matterInstances.runner.enabled = false;
+        Matter.Runner.stop(matterInstances.runner);
+      }
+    }
+  });
   
   const createWall = (x: number, y: number, w: number, h: number, label: string) => {
     return Matter.Bodies.rectangle(x, y, w, h, {
