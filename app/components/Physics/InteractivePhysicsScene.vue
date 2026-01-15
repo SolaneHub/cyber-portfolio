@@ -113,14 +113,14 @@ onMounted(() => {
   Matter.Render.run(render);
 
   // --- Initialize Code Particles ---
-  // PERFORMANCE: Restore density (width / 15)
-  const particleCount = Math.floor(currentWidth / 15); 
+  // PERFORMANCE: Balanced density (width / 20)
+  const particleCount = Math.floor(currentWidth / 20); 
   for (let i = 0; i < particleCount; i++) {
     codeParticles.push({
       x: Math.random() * currentWidth,
       y: Math.random() * currentHeight,
       text: codeSymbols[Math.floor(Math.random() * codeSymbols.length)]!,
-      speed: 1 + Math.random() * 3,
+      speed: 2 + Math.random() * 4, // Faster speed
       opacity: 0.1 + Math.random() * 0.4,
       size: 10 + Math.random() * 14
     });
@@ -164,6 +164,10 @@ onMounted(() => {
     // --- 1. Draw Code Rain (Background) ---
     ctx.globalCompositeOperation = 'destination-over';
     ctx.textAlign = 'center';
+
+    // OPTIMIZATION: Set shadow ONCE for all particles
+    ctx.shadowBlur = 4;
+    ctx.shadowColor = '#00ff41';
     
     codeParticles.forEach(p => {
       // Update
@@ -179,17 +183,12 @@ onMounted(() => {
       ctx.fillStyle = '#00ff41'; 
       ctx.font = `${p.size}px "JetBrains Mono", monospace`; 
 
-      // Neon Glow
-      ctx.shadowBlur = 4;
-      ctx.shadowColor = '#00ff41';
-      
       ctx.fillText(p.text, p.x, p.y);
-
-      // Reset
-      ctx.shadowBlur = 0;
-      ctx.globalAlpha = 1;
     });
 
+    // Reset shadow after loop
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
 
 
