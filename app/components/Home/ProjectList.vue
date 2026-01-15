@@ -1,10 +1,10 @@
 <template>
   <div ref="sectionRef" class="w-full bg-cyber-black overflow-hidden font-cyber">
     <!-- Pinning Container -->
-    <div class="h-[100dvh] flex flex-col relative overflow-hidden">
+    <div class="h-[80dvh] md:h-[100dvh] flex flex-col relative overflow-hidden">
       
       <!-- Title (Sticky during horizontal scroll) -->
-      <div class="pt-10 md:pt-12 px-4 md:px-16 z-20 flex flex-col gap-1 shrink-0">
+      <div class="pt-8 md:pt-12 px-4 md:px-16 z-20 flex flex-col gap-1 shrink-0">
         <div class="flex flex-col gap-1 w-fit">
           <h2 class="text-xs md:text-sm font-bold uppercase tracking-[0.4em] text-cyber-yellow">
             DATABANK // PROJECTS ({{ projects.length }})
@@ -103,7 +103,6 @@ class="mt-8 px-8 py-3 bg-cyber-yellow text-cyber-black font-black text-xs upperc
       </div>
     </div>
   </div>
-</div>
 </template>
 
 <script setup lang="ts">
