@@ -23,8 +23,8 @@
 
     <!-- Background Code Stream -->
     <div v-if="!showLogo" class="absolute inset-0 opacity-10 pointer-events-none overflow-hidden">
-      <div v-for="i in 15" :key="i" class="code-line" :style="{ left: `${Math.random() * 100}%`, animationDuration: `${0.5 + Math.random()}s` }">
-        {{ getRandomChar() }}
+      <div v-for="(line, i) in codeLines" :key="i" class="code-line" :style="line.style">
+        {{ line.char }}
       </div>
     </div>
 
@@ -105,6 +105,7 @@ const logs = ref<{time: string, text: string, isError?: boolean, isWarning?: boo
 const terminalRef = ref<HTMLElement | null>(null);
 const noiseCanvas = ref<HTMLCanvasElement | null>(null);
 const spawnedLogos = ref<{id: number, x: number, y: number, size: number, scale: number, rotation: number}[]>([]);
+const codeLines = ref<{style: {left: string, animationDuration: string}, char: string}[]>([]);
 
 let noiseId: number;
 let logoCounter = 0;
@@ -267,6 +268,15 @@ const startSequence = async () => {
 const delay = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 onMounted(() => {
+  // Generate code lines only on client to avoid hydration mismatch
+  codeLines.value = Array.from({ length: 15 }, () => ({
+    style: {
+      left: `${Math.random() * 100}%`,
+      animationDuration: `${0.5 + Math.random()}s`
+    },
+    char: getRandomChar()
+  }));
+
   setupNoise();
   startSequence();
 });
