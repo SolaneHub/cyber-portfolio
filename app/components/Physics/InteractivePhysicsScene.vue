@@ -113,8 +113,8 @@ onMounted(() => {
   Matter.Render.run(render);
 
   // --- Initialize Code Particles ---
-  // PERFORMANCE: Reduce density further (width / 25 instead of 20 or 15)
-  const particleCount = Math.floor(currentWidth / 25); 
+  // PERFORMANCE: Restore density (width / 15)
+  const particleCount = Math.floor(currentWidth / 15); 
   for (let i = 0; i < particleCount; i++) {
     codeParticles.push({
       x: Math.random() * currentWidth,
@@ -162,32 +162,35 @@ onMounted(() => {
     const ctx = matterInstances.render.context;
     
     // --- 1. Draw Code Rain (Background) ---
-    // PERFORMANCE: Throttle background rain update/draw to every 2nd frame
-    if (frameCount % 2 === 0) {
-        ctx.globalCompositeOperation = 'destination-over';
-        ctx.textAlign = 'center';
-        ctx.shadowBlur = 0; 
+    ctx.globalCompositeOperation = 'destination-over';
+    ctx.textAlign = 'center';
+    
+    codeParticles.forEach(p => {
+      // Update
+      p.y += p.speed; 
+      if (p.y > currentHeight) {
+        p.y = -20;
+        p.x = Math.random() * currentWidth;
+        p.text = codeSymbols[Math.floor(Math.random() * codeSymbols.length)]!;
+      }
 
-        codeParticles.forEach(p => {
-          // Update
-          p.y += p.speed * 2; // Compensate speed for skipped frame
-          if (p.y > currentHeight) {
-            p.y = -20;
-            p.x = Math.random() * currentWidth;
-            p.text = codeSymbols[Math.floor(Math.random() * codeSymbols.length)]!;
-          }
+      // Draw
+      ctx.globalAlpha = p.opacity;
+      ctx.fillStyle = '#00ff41'; 
+      ctx.font = `${p.size}px "JetBrains Mono", monospace`; 
 
-          // Draw
-          ctx.globalAlpha = p.opacity;
-          ctx.fillStyle = '#00ff41'; 
-          ctx.font = `${p.size}px "JetBrains Mono", monospace`; 
-          
-          ctx.fillText(p.text, p.x, p.y);
-        });
+      // Neon Glow
+      ctx.shadowBlur = 4;
+      ctx.shadowColor = '#00ff41';
+      
+      ctx.fillText(p.text, p.x, p.y);
 
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.globalAlpha = 1;
-    }
+      // Reset
+      ctx.shadowBlur = 0;
+      ctx.globalAlpha = 1;
+    });
+
+    ctx.globalCompositeOperation = 'source-over';
 
 
     // --- 2. Draw Interactive Text (Foreground) ---
