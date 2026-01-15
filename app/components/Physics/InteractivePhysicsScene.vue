@@ -247,7 +247,7 @@ onMounted(() => {
     if (isVisible) {
       if (!matterInstances.runner.enabled) {
         matterInstances.runner.enabled = true;
-        Matter.Runner.start(matterInstances.runner, matterInstances.engine);
+        Matter.Runner.run(matterInstances.runner, matterInstances.engine);
       }
     } else {
       if (matterInstances.runner.enabled) {
