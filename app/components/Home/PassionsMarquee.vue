@@ -5,10 +5,10 @@
     <div class="absolute inset-0 bg-[#FCEE0A]/5 pointer-events-none"></div>
 
     <!-- Scrolling Content Wrapper -->
-    <div class="flex whitespace-nowrap animate-marquee">
+    <div class="flex whitespace-nowrap animate-marquee w-max">
       
       <!-- Repeat content twice for seamless loop -->
-      <div v-for="i in 2" :key="i" class="flex items-center gap-8 md:gap-12 px-6">
+      <div v-for="i in 2" :key="i" class="flex items-center gap-8 md:gap-12 px-6 min-w-full flex-shrink-0">
         <span 
           v-for="(passion, index) in passions" 
           :key="index" 

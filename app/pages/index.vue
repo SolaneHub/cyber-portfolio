@@ -52,7 +52,7 @@ onMounted(() => {
     entries.forEach((entry) => {
       uiStore.setHeroVisible(entry.isIntersecting);
     });
-  }, { threshold: 0 }); // 0 means "at least 1px visible"
+  }, { threshold: 0, rootMargin: '200px' }); // Extra margin to ensure no premature cutoff
 
   const heroSection = document.getElementById('hero');
   if (heroSection) heroObserver.observe(heroSection);

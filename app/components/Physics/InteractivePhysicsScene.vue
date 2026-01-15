@@ -147,11 +147,9 @@ onMounted(() => {
 
   // --- Background Rendering (Code Rain) & Custom Text Rendering ---
   let frameCount = 0;
+  const hoveredBodyIds = new Set<number>();
   
   const onAfterRender = () => {
-    // CRITICAL OPTIMIZATION: Stop rendering if not in view
-    if (uiStore.activeSection !== 'HERO') return;
-
     frameCount++;
     
     // Safety check: if we are not in Home phase, we shouldn't even be here normally, but just in case
@@ -193,6 +191,28 @@ onMounted(() => {
 
     // --- 2. Draw Interactive Text (Foreground) ---
     const bodies = Matter.Composite.allBodies(engine.world);
+
+    // Mouse Interaction: Toggle solid/empty on hover
+    if (matterInstances.mouse) {
+      const mousePosition = matterInstances.mouse.position;
+      const textBodies = bodies.filter(b => b.label === 'TextChar');
+      const queries = Matter.Query.point(textBodies, mousePosition);
+
+      queries.forEach(body => {
+        if (!hoveredBodyIds.has(body.id)) {
+          hoveredBodyIds.add(body.id);
+          const charBody = body as any;
+          charBody.isSolid = !charBody.isSolid;
+          body.isSensor = !charBody.isSolid;
+        }
+      });
+
+      for (const id of hoveredBodyIds) {
+        if (!queries.some(b => b.id === id)) {
+          hoveredBodyIds.delete(id);
+        }
+      }
+    }
     
     ctx.font = currentFontStyle;
     ctx.textAlign = 'center';
@@ -242,17 +262,19 @@ onMounted(() => {
   // When user scrolls away from HERO, we stop the physics engine entirely.
   // This frees up massive resources for the rest of the page.
   watch(() => uiStore.isHeroVisible, (isVisible) => {
-    if (!matterInstances.runner || !matterInstances.engine) return;
+    if (!matterInstances.runner || !matterInstances.engine || !matterInstances.render) return;
 
     if (isVisible) {
       if (!matterInstances.runner.enabled) {
         matterInstances.runner.enabled = true;
         Matter.Runner.run(matterInstances.runner, matterInstances.engine);
+        Matter.Render.run(matterInstances.render);
       }
     } else {
       if (matterInstances.runner.enabled) {
         matterInstances.runner.enabled = false;
         Matter.Runner.stop(matterInstances.runner);
+        Matter.Render.stop(matterInstances.render);
       }
     }
   });
@@ -363,19 +385,8 @@ onMounted(() => {
 
   // --- Collision Handling ---
   const handleCollision = (event: Matter.IEventCollision<Matter.Engine>) => {
-    const pairs = event.pairs;
-    pairs.forEach((pair) => {
-      const charBody = pair.bodyA.label === 'TextChar' ? pair.bodyA : pair.bodyB.label === 'TextChar' ? pair.bodyB : null;
-      const otherBody = pair.bodyA === charBody ? pair.bodyB : pair.bodyA;
-
-      if (charBody && !otherBody.isStatic && (charBody as any).isSolid) {
-        (charBody as any).isSolid = false;
-        charBody.isSensor = true;
-        const w = charBody.bounds.max.x - charBody.bounds.min.x;
-        const h = charBody.bounds.max.y - charBody.bounds.min.y;
-        createCrumbs(charBody.position.x, charBody.position.y, w, h);
-      }
-    });
+    // REMOVED: Collision-based breaking to prevent chain reactions.
+    // Only direct user interaction (click) should break the letters.
   };
   Matter.Events.on(engine, 'collisionStart', handleCollision);
 
@@ -394,57 +405,168 @@ onMounted(() => {
   Matter.World.add(world, mouseConstraint);
   render.mouse = mouse;
 
-  // --- Resize Handling ---
-  handleResize = () => {
-    if (!matterInstances.render || !sceneRef.value) return;
+  // --- Interaction: Click to Break ---
+  Matter.Events.on(mouseConstraint, 'mousedown', (event) => {
+    const mousePosition = event.mouse.position;
+    const allBodies = Matter.Composite.allBodies(engine.world);
+    const clickedBodies = Matter.Query.point(allBodies, mousePosition);
 
-    const newWidth = sceneRef.value.offsetWidth;
-    const newHeight = sceneRef.value.offsetHeight;
+    clickedBodies.forEach(body => {
+      if (body.label === 'TextChar') {
+        const w = body.bounds.max.x - body.bounds.min.x;
+        const h = body.bounds.max.y - body.bounds.min.y;
+        createCrumbs(body.position.x, body.position.y, w, h);
+        Matter.World.remove(engine.world, body);
+      }
+    });
+  });
 
-    currentWidth = newWidth;
-    currentHeight = newHeight;
-    updateMetrics(newWidth);
+  /* Resize Handling */
 
-    matterInstances.render.canvas.width = newWidth;
-    matterInstances.render.canvas.height = newHeight;
-    matterInstances.render.options.width = newWidth;
-    matterInstances.render.options.height = newHeight;
+    handleResize = () => {
 
-    const bodies = Matter.Composite.allBodies(world);
-    const ground = bodies.find(b => b.label === 'Ground');
-    const rightWall = bodies.find(b => b.label === 'RightWall');
-    const leftWall = bodies.find(b => b.label === 'LeftWall');
+      if (!matterInstances.render || !sceneRef.value) return;
 
-    if (ground) Matter.Body.setPosition(ground, { x: newWidth / 2, y: newHeight + wallThickness / 2 });
-    if (rightWall) Matter.Body.setPosition(rightWall, { x: newWidth + wallThickness / 2, y: newHeight / 2 });
-    if (leftWall) Matter.Body.setPosition(leftWall, { x: 0 - wallThickness / 2, y: newHeight / 2 });
-  };
-  window.addEventListener('resize', handleResize);
-
-  // Store handlers for cleanup
-  (matterInstances as any).onCollisionStart = handleCollision;
-});
-
-onUnmounted(() => {
-  window.removeEventListener('resize', handleResize);
   
-  if (matterInstances.mouse) Matter.Mouse.clearSourceEvents(matterInstances.mouse);
-  if (matterInstances.runner) Matter.Runner.stop(matterInstances.runner);
+
+      const newWidth = sceneRef.value.offsetWidth;
+
+      const newHeight = sceneRef.value.offsetHeight;
+
   
-  if (matterInstances.render) {
-    Matter.Render.stop(matterInstances.render);
-    // Use any casting if we want to clear all, or better: just let it be destroyed
-    // Matter.Events.off(matterInstances.render); // This was causing errors
-    if (matterInstances.render.canvas) matterInstances.render.canvas.remove();
+
+      currentWidth = newWidth;
+
+      currentHeight = newHeight;
+
+      updateMetrics(newWidth);
+
+  
+
+      matterInstances.render.canvas.width = newWidth;
+
+      matterInstances.render.canvas.height = newHeight;
+
+      matterInstances.render.options.width = newWidth;
+
+      matterInstances.render.options.height = newHeight;
+
+  
+
+      const bodies = Matter.Composite.allBodies(world);
+
+      const ground = bodies.find(b => b.label === 'Ground');
+
+      const rightWall = bodies.find(b => b.label === 'RightWall');
+
+      const leftWall = bodies.find(b => b.label === 'LeftWall');
+
+  
+
+      if (ground) Matter.Body.setPosition(ground, { x: newWidth / 2, y: newHeight + wallThickness / 2 });
+
+      if (rightWall) Matter.Body.setPosition(rightWall, { x: newWidth + wallThickness / 2, y: newHeight / 2 });
+
+      if (leftWall) Matter.Body.setPosition(leftWall, { x: 0 - wallThickness / 2, y: newHeight / 2 });
+
+    };
+
+    window.addEventListener('resize', handleResize);
+
+  
+
+    // Store handlers for cleanup
+
+    (matterInstances as any).onCollisionStart = handleCollision;
+
+  });
+
+  
+
+  onUnmounted(() => {
+
+    window.removeEventListener('resize', handleResize);
+
+    
+
+    if (matterInstances.mouse) Matter.Mouse.clearSourceEvents(matterInstances.mouse);
+
+    if (matterInstances.runner) Matter.Runner.stop(matterInstances.runner);
+
+    
+
+    if (matterInstances.render) {
+
+      Matter.Render.stop(matterInstances.render);
+
+      // Use any casting if we want to clear all, or better: just let it be destroyed
+
+      // Matter.Events.off(matterInstances.render); // This was causing errors
+
+      if (matterInstances.render.canvas) matterInstances.render.canvas.remove();
+
+    }
+
+  
+
+    if (matterInstances.engine) {
+
+      // Correctly remove specific listeners or cast to any
+
+      (Matter.Events as any).off(matterInstances.engine);
+
+      Matter.World.clear(matterInstances.engine.world, false);
+
+      Matter.Engine.clear(matterInstances.engine);
+
+    }
+
+  
+
+    codeParticles.length = 0;
+
+  });
+
+  </script>
+
+  
+
+  <style scoped>
+
+  
+
+  canvas {
+
+  
+
+    display: block;
+
+  
+
+    width: 100% !important;
+
+  
+
+    height: 100% !important;
+
+  
+
+    position: absolute;
+
+  
+
+    top: 0;
+
+  
+
+    left: 0;
+
+  
+
   }
 
-  if (matterInstances.engine) {
-    // Correctly remove specific listeners or cast to any
-    (Matter.Events as any).off(matterInstances.engine);
-    Matter.World.clear(matterInstances.engine.world, false);
-    Matter.Engine.clear(matterInstances.engine);
-  }
+  
 
-  codeParticles.length = 0;
-});
-</script>
+  </style>
+
+  
