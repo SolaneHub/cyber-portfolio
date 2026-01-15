@@ -5,13 +5,13 @@
   >
     <!-- TV STATIC NOISE CANVAS (Only on direct path hover) -->
     <canvas 
-      ref="noiseCanvas" 
       v-show="isHovering" 
+      ref="noiseCanvas" 
       class="absolute inset-0 z-0 opacity-100 mix-blend-screen pointer-events-none w-full h-full object-cover"
-    ></canvas>
+    />
 
     <!-- RUST & GRIME OVERLAY (Only on direct path hover) -->
-    <div v-show="isHovering" class="absolute inset-0 z-[5] pointer-events-none rust-vignette"></div>
+    <div v-show="isHovering" class="absolute inset-0 z-[5] pointer-events-none rust-vignette"/>
 
     <!-- SVG Filter for Rust Texture -->
     <svg class="hidden">
@@ -36,19 +36,20 @@
         <div ref="terminalRef" class="relative z-10 text-lg md:text-2xl font-mono text-green-500 leading-relaxed whitespace-pre-wrap max-w-4xl mx-auto w-full">
             <div v-for="(log, index) in logs" :key="index" :class="{'text-red-500': log.isError, 'text-yellow-400': log.isWarning, 'shake': log.isImpact}">
                 <span class="opacity-50 mr-2">[{{ log.time }}]</span>
-                <span v-html="log.text"></span>
+                <span v-html="log.text"/>
             </div>
-            <span class="animate-pulse inline-block w-3 h-6 bg-green-500 align-middle ml-1"></span>
+            <span class="animate-pulse inline-block w-3 h-6 bg-green-500 align-middle ml-1"/>
         </div>
     </div>
 
     <!-- SPAWNED SIVA FRAGMENTS -->
-    <div v-for="logo in spawnedLogos" :key="logo.id" 
+    <div
+v-for="logo in spawnedLogos" :key="logo.id" 
          class="absolute z-40 pointer-events-none transition-all duration-500 animate-in fade-in zoom-in"
-         :style="{ 
-            left: logo.x + '%', 
+         :style="{
+            left: logo.x + '%',
             top: logo.y + '%',
-            transform: `translate(-50%, -50%) rotate(${logo.rotation}deg) scale(${logo.scale})` 
+            transform: `translate(-50%, -50%) rotate(${logo.rotation}deg) scale(${logo.scale})`
          }">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 201 251" :width="logo.size" :height="logo.size" class="drop-shadow-[0_0_10px_rgba(255,0,60,0.8)]">
             <path d="M53 40.8c-16.8 16.9-33.6 34-37.5 38L8.6 86h53.8l17.8-17.7L98 50.6V10H83.5L53 40.8zM103 30.2v20.3l16.7 16.7L136.5 84l-16.8 16.8-16.7 16.8.2 27.7.3 27.8 45-44.5 45-44.4-37-37.1-37-37.1H103v20.2zM34.8 114.7 8 141.5v53l27-27 27-27-.2-26.3-.3-26.2-26.7 26.7zM147.8 135.7 103 180.5l.1 13c.1 7.2.4 18.9.8 26.2l.6 13.2 44.3-44.1 44.2-44-.2-26.9-.3-26.9-44.7 44.7z" fill="#ff003c" />
@@ -82,7 +83,7 @@
             </svg>
 
             <!-- Hover Glow Effect -->
-            <div v-if="isHovering" class="absolute inset-0 bg-[#ff003c] blur-[100px] opacity-40 animate-ping -z-10 pointer-events-none"></div>
+            <div v-if="isHovering" class="absolute inset-0 bg-[#ff003c] blur-[100px] opacity-40 animate-ping -z-10 pointer-events-none"/>
         </div>
         
         <!-- Interaction Prompt -->
@@ -208,7 +209,13 @@ const setupNoise = () => {
   render();
 };
 
-const addLog = (text: string, options: any = {}) => {
+interface LogOptions {
+  isError?: boolean;
+  isWarning?: boolean;
+  isImpact?: boolean;
+}
+
+const addLog = (text: string, options: LogOptions = {}) => {
   const now = new Date();
   const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}.${now.getMilliseconds().toString().padStart(3, '0')}`;
   logs.value.push({ time: timeStr, text, ...options });

@@ -6,10 +6,10 @@
       <!-- Top Left -->
       <div class="flex flex-col gap-1">
         <div class="flex items-center gap-2">
-          <div class="w-2 h-2 bg-[#FCEE0A] animate-pulse"></div>
+          <div class="w-2 h-2 bg-[#FCEE0A] animate-pulse"/>
           <span class="font-mono text-xs md:text-sm text-[#FCEE0A] tracking-widest">VERONICA_OS // V.2.0.77</span>
         </div>
-        <div class="h-[1px] w-32 bg-[#FCEE0A]/50"></div>
+        <div class="h-[1px] w-32 bg-[#FCEE0A]/50"/>
         <span class="font-mono text-[10px] text-cyan-400 opacity-70">NETRUNNER DETECTED</span>
       </div>
 
@@ -22,15 +22,6 @@
           MEM: {{ memoryUsage }}%
         </div>
       </div>
-    </div>
-
-    <!-- Center Crosshair (Subtle) -->
-    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[200px] h-[200px] opacity-10 pointer-events-none">
-      <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[1px] h-4 bg-white"></div>
-      <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-[1px] h-4 bg-white"></div>
-      <div class="absolute left-0 top-1/2 -translate-y-1/2 w-4 h-[1px] bg-white"></div>
-      <div class="absolute right-0 top-1/2 -translate-y-1/2 w-4 h-[1px] bg-white"></div>
-      <div class="border border-white/20 rounded-full w-full h-full"></div>
     </div>
 
     <!-- Bottom Bar -->
@@ -46,22 +37,22 @@
         <div class="flex flex-col items-end gap-1">
           <span class="font-mono text-xs text-white">CONNECTION: <span class="text-[#FCEE0A]">SECURE</span></span>
           <div class="flex gap-1">
-            <div class="w-8 h-1 bg-cyan-500"></div>
-            <div class="w-1 h-1 bg-cyan-500"></div>
-            <div class="w-1 h-1 bg-cyan-500"></div>
-            <div class="w-16 h-1 bg-red-500/50"></div>
+            <div class="w-8 h-1 bg-cyan-500"/>
+            <div class="w-1 h-1 bg-cyan-500"/>
+            <div class="w-1 h-1 bg-cyan-500"/>
+            <div class="w-16 h-1 bg-red-500/50"/>
           </div>
         </div>
         <!-- Corner Decoration -->
-        <div class="w-4 h-4 border-r-2 border-b-2 border-[#FCEE0A]"></div>
+        <div class="w-4 h-4 border-r-2 border-b-2 border-[#FCEE0A]"/>
       </div>
     </div>
 
     <!-- Scanlines Effect -->
-    <div class="absolute inset-0 z-[-1] pointer-events-none bg-scanlines opacity-[0.03]"></div>
+    <div class="absolute inset-0 z-[-1] pointer-events-none bg-scanlines opacity-[0.03]"/>
     
     <!-- Vignette -->
-    <div class="absolute inset-0 z-[-1] pointer-events-none bg-radial-vignette opacity-40"></div>
+    <div class="absolute inset-0 z-[-1] pointer-events-none bg-radial-vignette opacity-40"/>
   </div>
 </template>
 
@@ -70,7 +61,7 @@ import { ref, onMounted, onUnmounted } from 'vue';
 
 const memoryUsage = ref(42);
 
-let interval: any;
+let interval: ReturnType<typeof setInterval> | undefined;
 
 onMounted(() => {
   // Simulate fluctuating memory usage
@@ -80,7 +71,7 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
-  clearInterval(interval);
+  if (interval) clearInterval(interval);
 });
 </script>
 

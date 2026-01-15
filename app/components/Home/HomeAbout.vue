@@ -6,18 +6,18 @@
       <!-- Left Column: Image / Avatar Placeholder -->
       <div class="relative group">
         <!-- Frame Decoration -->
-        <div class="absolute -inset-4 border border-[#FCEE0A]/30 opacity-50 rounded-sm pointer-events-none"></div>
-        <div class="absolute -inset-4 border-l-2 border-t-2 border-[#FCEE0A] w-8 h-8 pointer-events-none"></div>
-        <div class="absolute -bottom-4 -right-4 border-r-2 border-b-2 border-[#FCEE0A] w-8 h-8 pointer-events-none"></div>
+        <div class="absolute -inset-4 border border-[#FCEE0A]/30 opacity-50 rounded-sm pointer-events-none"/>
+        <div class="absolute -inset-4 border-l-2 border-t-2 border-[#FCEE0A] w-8 h-8 pointer-events-none"/>
+        <div class="absolute -bottom-4 -right-4 border-r-2 border-b-2 border-[#FCEE0A] w-8 h-8 pointer-events-none"/>
 
         <!-- Glitch Image Container -->
         <div class="relative w-full aspect-[4/5] bg-gray-800 overflow-hidden grayscale group-hover:grayscale-0 transition-all duration-500">
            <!-- Placeholder Gradient - Replace with your photo -->
-           <div class="absolute inset-0 bg-gradient-to-br from-gray-700 to-black"></div>
+           <div class="absolute inset-0 bg-gradient-to-br from-gray-700 to-black"/>
            
            <!-- Glitch Overlay elements -->
-           <div class="absolute inset-0 bg-scanlines opacity-20 pointer-events-none"></div>
-           <div class="absolute top-1/2 left-0 w-full h-[2px] bg-cyan-500/50 blur-[1px]"></div>
+           <div class="absolute inset-0 bg-scanlines opacity-20 pointer-events-none"/>
+           <div class="absolute top-1/2 left-0 w-full h-[2px] bg-cyan-500/50 blur-[1px]"/>
            
            <div class="absolute inset-0 flex items-center justify-center font-mono text-xs text-gray-500">
              [ INSERT_OPERATOR_IMG ]
@@ -30,7 +30,7 @@
         
         <!-- Header -->
         <div class="flex items-center gap-4">
-          <div class="w-2 h-2 bg-[#FCEE0A]"></div>
+          <div class="w-2 h-2 bg-[#FCEE0A]"/>
           <h2 class="font-mono text-sm tracking-[0.2em] text-[#FCEE0A] uppercase">
             Identify // Veronica
           </h2>
@@ -71,7 +71,7 @@
     </div>
 
     <!-- Background Decoration -->
-    <div class="absolute top-0 right-0 w-1/3 h-full bg-gradient-to-l from-[#FCEE0A]/5 to-transparent pointer-events-none"></div>
+    <div class="absolute top-0 right-0 w-1/3 h-full bg-gradient-to-l from-[#FCEE0A]/5 to-transparent pointer-events-none"/>
   </section>
 </template>
 

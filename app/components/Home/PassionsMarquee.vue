@@ -2,7 +2,7 @@
   <div class="w-full bg-black border-y border-[#FCEE0A]/30 overflow-hidden py-4 md:py-6 relative select-none">
     
     <!-- Background Glow -->
-    <div class="absolute inset-0 bg-[#FCEE0A]/5 pointer-events-none"></div>
+    <div class="absolute inset-0 bg-[#FCEE0A]/5 pointer-events-none"/>
 
     <!-- Scrolling Content Wrapper -->
     <div class="flex whitespace-nowrap animate-marquee w-max">
@@ -27,7 +27,7 @@
     </div>
 
     <!-- Scanline Overlay for this section -->
-    <div class="absolute inset-0 pointer-events-none bg-scanlines opacity-10"></div>
+    <div class="absolute inset-0 pointer-events-none bg-scanlines opacity-10"/>
   </div>
 </template>
 
