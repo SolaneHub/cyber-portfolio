@@ -20,22 +20,29 @@ onMounted(() => {
 
   // 3. Aggiungi Lenis al loop di animazione di GSAP
   // Invece di usare requestAnimationFrame nativo, usiamo il ticker di GSAP per performance migliori
-  gsap.ticker.add((time) => {
+  function update(time) {
     lenis.raf(time * 1000)
-  })
+  }
+  
+  gsap.ticker.add(update)
 
   // 4. Disabilita il lag smoothing di GSAP per evitare scatti durante lo scroll
   gsap.ticker.lagSmoothing(0)
   
   // Salviamo l'istanza nel caso serva pulirla
   window.lenis = lenis
+  window.lenisUpdate = update // Store for cleanup
 })
 
 onBeforeUnmount(() => {
   // Pulizia se cambiamo layout (raro, ma buona pratica)
   if (window.lenis) {
-    gsap.ticker.remove(window.lenis.raf)
+    if (window.lenisUpdate) {
+      gsap.ticker.remove(window.lenisUpdate)
+      window.lenisUpdate = null
+    }
     window.lenis.destroy()
+    window.lenis = null
   }
 })
 </script>
