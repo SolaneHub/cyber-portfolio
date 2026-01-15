@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full bg-black border-y border-[#FCEE0A]/30 overflow-hidden py-6 relative select-none">
+  <div class="w-full bg-black border-y border-[#FCEE0A]/30 overflow-hidden py-4 md:py-6 relative select-none">
     
     <!-- Background Glow -->
     <div class="absolute inset-0 bg-[#FCEE0A]/5 pointer-events-none"></div>
@@ -8,13 +8,13 @@
     <div class="flex whitespace-nowrap animate-marquee">
       
       <!-- Repeat content twice for seamless loop -->
-      <div v-for="i in 2" :key="i" class="flex items-center gap-12 px-6">
+      <div v-for="i in 2" :key="i" class="flex items-center gap-8 md:gap-12 px-6">
         <span 
           v-for="(passion, index) in passions" 
           :key="index" 
-          class="flex items-center gap-12"
+          class="flex items-center gap-8 md:gap-12"
         >
-          <span class="text-3xl md:text-5xl font-bold uppercase tracking-tighter text-transparent stroke-text hover:text-[#FCEE0A] hover:stroke-none transition-colors duration-300 cursor-default">
+          <span class="text-2xl md:text-5xl font-bold uppercase tracking-tighter text-transparent stroke-text hover:text-[#FCEE0A] hover:stroke-none transition-colors duration-300 cursor-default">
             {{ passion }}
           </span>
           <!-- Cyberpunk Separator -->

@@ -95,11 +95,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, onMounted, onUnmounted, computed } from 'vue';
+import { useUiStore } from '~/stores/uiStore';
 
-const isComplete = ref(false);
-const isShattering = ref(false);
-const showLogo = ref(false);
+const uiStore = useUiStore();
+
+// UI State derived from Store
+const isComplete = computed(() => uiStore.isHome());
+const isShattering = computed(() => uiStore.isSivaLogo() || uiStore.isHome()); // Shattering happens when transitioning to Logo
+const showLogo = computed(() => uiStore.isSivaLogo());
+
 const isHovering = ref(false);
 const logs = ref<{time: string, text: string, isError?: boolean, isWarning?: boolean, isImpact?: boolean}[]>([]);
 const terminalRef = ref<HTMLElement | null>(null);
@@ -148,6 +153,8 @@ const startExponentialInfection = async () => {
     const runInfectionStep = () => {
         if (spawnedLogos.value.length >= MAX_LOGOS) {
             triggerImpact();
+            // SEQUENCE COMPLETE: Transition to Home
+            uiStore.advanceToHome();
             return;
         }
 
@@ -260,14 +267,19 @@ const startSequence = async () => {
   addLog(`SYSTEM BREACH DETECTED.`, { isImpact: true, text: `<span class="text-green-400 font-bold text-3xl uppercase">Access Granted</span>` });
   
   await delay(1000);
-  isShattering.value = true;
-  await delay(500);
-  showLogo.value = true;
+  
+  // SEQUENCE STEP 1 DONE: Show Logo
+  uiStore.advanceToLogo();
 };
 
 const delay = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 onMounted(() => {
+  // If we revisit this page and store is already at HOME, don't restart sequence
+  if (uiStore.isHome()) {
+      return; 
+  }
+
   // Generate code lines only on client to avoid hydration mismatch
   codeLines.value = Array.from({ length: 15 }, () => ({
     style: {
@@ -283,6 +295,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   cancelAnimationFrame(noiseId);
+  document.body.style.overflow = ''; // Ensure scroll is restored
 });
 </script>
 

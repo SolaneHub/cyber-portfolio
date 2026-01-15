@@ -1,7 +1,7 @@
 <template>
-  <section class="relative w-full bg-neutral-900 text-white py-32 px-4 md:px-16 overflow-hidden">
+  <section class="relative w-full bg-neutral-900 text-white py-16 md:py-32 px-4 md:px-16 overflow-hidden">
     
-    <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-center">
       
       <!-- Left Column: Image / Avatar Placeholder -->
       <div class="relative group">
@@ -43,7 +43,7 @@
         </h3>
 
         <!-- Bio Text (Placeholder for you to fill) -->
-        <div class="text-gray-400 text-lg leading-relaxed max-w-xl space-y-6">
+        <div class="text-gray-400 text-base md:text-lg leading-relaxed max-w-xl space-y-6">
           <p>
             Hello world. I'm Veronica, a developer bridging the gap between raw code and human emotion. 
             I don't just write functions; I craft experiences.

@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full bg-black py-32 px-4 md:px-16 overflow-hidden">
+  <div class="w-full bg-black py-20 md:py-32 px-4 md:px-16 overflow-hidden">
     <div class="max-w-7xl mx-auto">
       <h2 class="text-sm font-mono uppercase tracking-[0.2em] text-gray-500 mb-20">
         Selected Works ({{ projects.length }})
@@ -13,11 +13,11 @@
           @mouseleave="onLeave(index)"
           @mousemove="onMove($event)"
           @click="open(project)"
-          class="project-item group relative flex flex-col md:flex-row justify-between items-start md:items-center py-12 border-b border-white/10 cursor-pointer transition-colors hover:bg-white/5"
+          class="project-item group relative flex flex-col md:flex-row justify-between items-start md:items-center py-6 md:py-12 border-b border-white/10 cursor-pointer transition-colors hover:bg-white/5"
         >
-          <div class="flex items-center gap-8 z-10">
+          <div class="flex items-center gap-8 z-10 w-full md:w-auto">
             <span class="text-sm font-mono text-gray-500">0{{ index + 1 }}</span>
-            <h3 class="text-5xl md:text-8xl font-bold uppercase tracking-tighter transition-transform group-hover:translate-x-4 duration-500">
+            <h3 class="text-3xl md:text-8xl font-bold uppercase tracking-tighter transition-transform group-hover:translate-x-4 duration-500 break-words flex-1 md:flex-none">
               {{ project.name }}
             </h3>
           </div>

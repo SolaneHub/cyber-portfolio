@@ -1,5 +1,6 @@
 <script setup>
-// Qui metteremo le animazioni specifiche della home
+import { useUiStore } from '~/stores/uiStore';
+const uiStore = useUiStore();
 </script>
 
 <template>
@@ -8,13 +9,16 @@
     <!-- Global Overlay for Projects -->
     <ProjectOverlay />
 
-    <section class="h-screen flex flex-col justify-center items-center px-4 relative overflow-hidden">
+    <section class="h-[100dvh] flex flex-col justify-center items-center px-4 relative overflow-hidden">
       
       <!-- Physics Background & HUD -->
-      <div class="absolute inset-0 z-0">
-        <PhysicsInteractivePhysicsScene />
-        <CyberpunkHUD />
-      </div>
+      <!-- Only render heavy physics scene when we are in HOME phase -->
+      <transition name="fade">
+        <div v-if="uiStore.isHome()" class="absolute inset-0 z-0">
+          <PhysicsInteractivePhysicsScene />
+          <CyberpunkHUD />
+        </div>
+      </transition>
 
       <div class="relative z-10 flex flex-col items-center pointer-events-none">
         <!-- Text is now rendered inside PhysicsInteractivePhysicsScene -->
@@ -54,5 +58,16 @@
 
 .animate-intro {
   animation: fadeInUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Transition classes */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 1s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
 }
 </style>

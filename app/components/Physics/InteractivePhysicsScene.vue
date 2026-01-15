@@ -4,14 +4,29 @@
     class="w-full h-full absolute inset-0 bg-transparent overflow-hidden"
     style="pointer-events: auto;"
   >
+    <!-- LCP Optimization: Static Placeholder -->
+    <div 
+      v-if="!isCanvasReady" 
+      class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-10"
+      style="padding-bottom: 5vh;" 
+    >
+        <h1 class="text-white font-black leading-tight text-center" :style="{ fontSize: placeholderFontSize, fontFamily: 'Inter, sans-serif' }">
+            <div class="opacity-90" style="text-shadow: 0 0 10px rgba(0,0,0,0.5);">FULL STACK</div>
+            <div class="opacity-90" style="text-shadow: 0 0 10px rgba(0,0,0,0.5);">DEVELOPER</div>
+        </h1>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, reactive } from 'vue';
 import Matter from 'matter-js';
+import { useUiStore } from '~/stores/uiStore';
 
+const uiStore = useUiStore();
 const sceneRef = ref<HTMLDivElement | null>(null);
+const isCanvasReady = ref(false);
+const placeholderFontSize = ref('clamp(40px, 10vw, 160px)');
 
 const matterInstances = reactive<{
   engine: Matter.Engine | null;
@@ -28,6 +43,9 @@ const matterInstances = reactive<{
 });
 
 let handleResize: () => void;
+let currentFontStyle = '900 60px "Inter", sans-serif'; 
+let currentWidth = 1000;
+let currentHeight = 800;
 
 // Coding Background Data
 interface CodeParticle {
@@ -62,11 +80,15 @@ onMounted(() => {
   if (!sceneRef.value) return;
 
   const element = sceneRef.value;
-  const width = element.offsetWidth;
-  const height = element.offsetHeight;
+  currentWidth = element.offsetWidth;
+  currentHeight = element.offsetHeight;
 
   // Engine setup
   const engine = Matter.Engine.create();
+  // PERFORMANCE: Reduce position iterations for better FPS
+  engine.positionIterations = 4; // Default is 6
+  engine.velocityIterations = 2; // Default is 4
+  
   matterInstances.engine = engine;
   const world = engine.world;
 
@@ -80,22 +102,23 @@ onMounted(() => {
     element: element,
     engine: engine,
     options: {
-      width: width,
-      height: height,
+      width: currentWidth,
+      height: currentHeight,
       background: 'transparent',
       wireframes: false,
-      pixelRatio: window.devicePixelRatio,
+      pixelRatio: Math.min(window.devicePixelRatio, 2), // Cap pixel ratio for performance
     },
   });
   matterInstances.render = render;
   Matter.Render.run(render);
 
   // --- Initialize Code Particles ---
-  const particleCount = Math.floor(width / 15); // Increased density (was /30)
+  // PERFORMANCE: Reduce density further (width / 25 instead of 20 or 15)
+  const particleCount = Math.floor(currentWidth / 25); 
   for (let i = 0; i < particleCount; i++) {
     codeParticles.push({
-      x: Math.random() * width,
-      y: Math.random() * height,
+      x: Math.random() * currentWidth,
+      y: Math.random() * currentHeight,
       text: codeSymbols[Math.floor(Math.random() * codeSymbols.length)]!,
       speed: 1 + Math.random() * 3,
       opacity: 0.1 + Math.random() * 0.4,
@@ -103,66 +126,86 @@ onMounted(() => {
     });
   }
 
+  // --- Boundaries (Walls & Ground) ---
+  let wallThickness = 60;
+  
+  // Helper to update font based on width
+  const updateMetrics = (w: number) => {
+    // Mobile-first optimization: thinner walls on small screens
+    wallThickness = w < 768 ? 20 : 60;
+
+    // "FULL STACK" is ~10 chars. Ensure it fits within safe width.
+    const safeW = w - (wallThickness * 2) - 20; // 20px padding
+    const maxFontByWidth = safeW / 6.5; // Approximation for "Inter" 900
+    
+    const fontSize = Math.min(maxFontByWidth, 160);
+    currentFontStyle = `900 ${fontSize}px "Inter", sans-serif`;
+    placeholderFontSize.value = `${fontSize}px`;
+    return fontSize;
+  };
+  const initialFontSize = updateMetrics(currentWidth);
+
   // --- Background Rendering (Code Rain) & Custom Text Rendering ---
-  Matter.Events.on(render, 'afterRender', () => {
-    const ctx = render.context;
+  let frameCount = 0;
+  
+  const onAfterRender = () => {
+    frameCount++;
+    
+    // Safety check: if we are not in Home phase, we shouldn't even be here normally, but just in case
+    if (!uiStore.isHome()) return;
+
+    if (!isCanvasReady.value && frameCount > 5) {
+      isCanvasReady.value = true;
+    }
+
+    if (!matterInstances.render) return;
+    const ctx = matterInstances.render.context;
     
     // --- 1. Draw Code Rain (Background) ---
-    // Use destination-over to draw BEHIND existing canvas content (which might be nothing if cleared, but good practice)
-    // Actually, Matter.js clears canvas. 'afterRender' draws ON TOP of physics bodies (debug bodies).
-    // But since we have hidden physics bodies (render.visible = false), we are responsible for drawing everything.
-    // So we should draw Code Rain FIRST, then the text.
-    
-    // However, if we want to be safe and draw "behind" whatever is already there:
-    ctx.globalCompositeOperation = 'destination-over';
+    // PERFORMANCE: Throttle background rain update/draw to every 2nd frame
+    if (frameCount % 2 === 0) {
+        ctx.globalCompositeOperation = 'destination-over';
+        ctx.textAlign = 'center';
+        ctx.shadowBlur = 0; 
 
-    ctx.font = '14px "JetBrains Mono", monospace';
-    ctx.textAlign = 'center';
-    
-    codeParticles.forEach(p => {
-      // Update
-      p.y += p.speed;
-      if (p.y > height) {
-        p.y = -20;
-        p.x = Math.random() * width;
-        p.text = codeSymbols[Math.floor(Math.random() * codeSymbols.length)]!;
-      }
+        codeParticles.forEach(p => {
+          // Update
+          p.y += p.speed * 2; // Compensate speed for skipped frame
+          if (p.y > currentHeight) {
+            p.y = -20;
+            p.x = Math.random() * currentWidth;
+            p.text = codeSymbols[Math.floor(Math.random() * codeSymbols.length)]!;
+          }
 
-      // Draw
-      ctx.globalAlpha = p.opacity;
-      ctx.fillStyle = '#00ff41'; // Matrix Green / Neon
-      ctx.font = `${p.size}px "JetBrains Mono", monospace`;
-      
-      // Neon Glow
-      ctx.shadowBlur = 4;
-      ctx.shadowColor = '#00ff41';
-      
-      ctx.fillText(p.text, p.x, p.y);
-      
-      // Reset
-      ctx.shadowBlur = 0;
-      ctx.globalAlpha = 1;
-    });
+          // Draw
+          ctx.globalAlpha = p.opacity;
+          ctx.fillStyle = '#00ff41'; 
+          ctx.font = `${p.size}px "JetBrains Mono", monospace`; 
+          
+          ctx.fillText(p.text, p.x, p.y);
+        });
 
-    // Reset composite operation to default for foreground text
-    ctx.globalCompositeOperation = 'source-over';
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 1;
+    }
 
 
     // --- 2. Draw Interactive Text (Foreground) ---
-    const bodies = Matter.Composite.allBodies(world);
-    const fontStyle = `900 ${Math.min(width * 0.12, 160)}px "Inter", sans-serif`;
+    const bodies = Matter.Composite.allBodies(engine.world);
+    
+    ctx.font = currentFontStyle;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 2;
 
     bodies.forEach(body => {
       if (body.label === 'TextChar') {
         const char = (body as any).char;
         const isSolid = (body as any).isSolid;
 
-        ctx.font = fontStyle;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
+        // PERFORMANCE: Reduce glitch probability significantly
+        const isGlitch = Math.random() < 0.005; // 0.5% chance
         
-        // Glitch Logic
-        const isGlitch = Math.random() < 0.02; // 2% chance per frame
         const offsetX = isGlitch ? (Math.random() - 0.5) * 10 : 0;
         const offsetY = isGlitch ? (Math.random() - 0.5) * 5 : 0;
         
@@ -170,25 +213,29 @@ onMounted(() => {
         const y = body.position.y + offsetY;
 
         if (isSolid) {
-          ctx.fillStyle = isGlitch ? '#ff003c' : 'rgba(255, 255, 255, 0.9)'; // Glitch Color Red
-          if (isGlitch) ctx.shadowColor = '#00f0ff'; // Cyan shadow
-          if (isGlitch) ctx.shadowBlur = 10;
+          ctx.fillStyle = isGlitch ? '#ff003c' : 'rgba(255, 255, 255, 0.9)'; 
+          
+          // Only apply shadow if glitching
+          if (isGlitch) {
+             ctx.shadowColor = '#00f0ff'; 
+             ctx.shadowBlur = 10;
+          } else {
+             ctx.shadowBlur = 0; 
+          }
 
           ctx.fillText(char, x, y);
-
-          // Reset
+          
           if (isGlitch) ctx.shadowBlur = 0;
+
         } else {
-           ctx.lineWidth = 2;
-           ctx.strokeStyle = isGlitch ? '#00f0ff' : 'rgba(255, 255, 255, 0.5)'; // Cyan Stroke glitch
+           ctx.strokeStyle = isGlitch ? '#00f0ff' : 'rgba(255, 255, 255, 0.5)';
            ctx.strokeText(char, x, y);
         }
       } 
     });
-  });
+  };
 
-  // --- Boundaries (Walls & Ground) ---
-  const wallThickness = 60;
+  Matter.Events.on(render, 'afterRender', onAfterRender);
   
   const createWall = (x: number, y: number, w: number, h: number, label: string) => {
     return Matter.Bodies.rectangle(x, y, w, h, {
@@ -198,22 +245,23 @@ onMounted(() => {
     });
   };
 
-  const ground = createWall(width / 2, height + wallThickness / 2, width * 2, wallThickness, 'Ground');
-  const leftWall = createWall(0 - wallThickness / 2, height / 2, wallThickness, height * 2, 'LeftWall');
-  const rightWall = createWall(width + wallThickness / 2, height / 2, wallThickness, height * 2, 'RightWall');
+  const ground = createWall(currentWidth / 2, currentHeight + wallThickness / 2, currentWidth * 2, wallThickness, 'Ground');
+  const leftWall = createWall(0 - wallThickness / 2, currentHeight / 2, wallThickness, currentHeight * 2, 'LeftWall');
+  const rightWall = createWall(currentWidth + wallThickness / 2, currentHeight / 2, wallThickness, currentHeight * 2, 'RightWall');
 
   Matter.World.add(world, [ground, leftWall, rightWall]);
 
   // --- Interactive Text: VERONICA DEVELOPER ---
-  const fontSize = Math.min(width * 0.12, 160);
-  const fontStyle = `900 ${fontSize}px "Inter", sans-serif`;
+  // Use the calculated safe font size
+  const fontSize = initialFontSize; 
+  const fontStyle = currentFontStyle;
   
   const createTextLine = (text: string, y: number) => {
     const ctx = render.context;
     ctx.font = fontStyle;
     
     const totalWidth = ctx.measureText(text).width;
-    const startX = (width - totalWidth) / 2;
+    const startX = (currentWidth - totalWidth) / 2;
     let currentX = startX;
 
     const bodies = [];
@@ -247,8 +295,8 @@ onMounted(() => {
     return bodies;
   };
 
-  const line1Y = height * 0.35;
-  const line2Y = height * 0.35 + fontSize * 1.1;
+  const line1Y = currentHeight * 0.35;
+  const line2Y = currentHeight * 0.35 + fontSize * 1.1;
 
   const textBodies1 = createTextLine("FULL STACK", line1Y);
   const textBodies2 = createTextLine("DEVELOPER", line2Y);
@@ -257,8 +305,9 @@ onMounted(() => {
 
   // --- Crumbs Effect ---
   const createCrumbs = (x: number, y: number, w: number, h: number) => {
-    const particleCount = 16;
-    const particles = [];
+    // PERFORMANCE: Limit crumbs to prevent explosion of bodies
+    const particleCount = 8; // Reduced from 16
+    const particles: Matter.Body[] = [];
     
     for (let i = 0; i < particleCount; i++) {
       const px = x + (Math.random() - 0.5) * w;
@@ -285,10 +334,11 @@ onMounted(() => {
     
     Matter.World.add(world, particles);
 
-    // Remove crumbs after 5 seconds to prevent memory leak
     setTimeout(() => {
-      Matter.World.remove(world, particles);
-    }, 5000);
+      if (matterInstances.engine) {
+        Matter.World.remove(matterInstances.engine.world, particles);
+      }
+    }, 3000); // Reduce lifetime
   };
 
   // --- Collision Handling ---
@@ -331,6 +381,10 @@ onMounted(() => {
     const newWidth = sceneRef.value.offsetWidth;
     const newHeight = sceneRef.value.offsetHeight;
 
+    currentWidth = newWidth;
+    currentHeight = newHeight;
+    updateMetrics(newWidth);
+
     matterInstances.render.canvas.width = newWidth;
     matterInstances.render.canvas.height = newHeight;
     matterInstances.render.options.width = newWidth;
@@ -348,7 +402,6 @@ onMounted(() => {
   window.addEventListener('resize', handleResize);
 
   // Store handlers for cleanup
-  (matterInstances as any).onAfterRender = null; // We'll set this below
   (matterInstances as any).onCollisionStart = handleCollision;
 });
 
@@ -360,19 +413,18 @@ onUnmounted(() => {
   
   if (matterInstances.render) {
     Matter.Render.stop(matterInstances.render);
-    // Remove all event listeners from the render instance
-    Matter.Events.off(matterInstances.render);
+    // Use any casting if we want to clear all, or better: just let it be destroyed
+    // Matter.Events.off(matterInstances.render); // This was causing errors
     if (matterInstances.render.canvas) matterInstances.render.canvas.remove();
   }
 
   if (matterInstances.engine) {
-    // Remove all event listeners from the engine instance
-    Matter.Events.off(matterInstances.engine);
+    // Correctly remove specific listeners or cast to any
+    (Matter.Events as any).off(matterInstances.engine);
     Matter.World.clear(matterInstances.engine.world, false);
     Matter.Engine.clear(matterInstances.engine);
   }
 
-  // Clear particles array
   codeParticles.length = 0;
 });
 </script>
