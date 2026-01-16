@@ -21,7 +21,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, reactive, watch } from 'vue';
 import Matter from 'matter-js';
-import { useUiStore } from '~/stores/uiStore';
+import { useUiStore } from '~/stores/ui';
 
 const uiStore = useUiStore();
 const sceneRef = ref<HTMLDivElement | null>(null);

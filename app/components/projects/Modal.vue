@@ -114,7 +114,7 @@
 
 <script setup lang="ts">
 import { ref, onUnmounted, watch, nextTick } from 'vue';
-import { useProjectStore } from '~/stores/projectStore';
+import { useProjectStore } from '~/stores/projects';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 

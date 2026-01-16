@@ -69,9 +69,9 @@ onBeforeUnmount(() => {
 
     
 
-    <CustomCursor />
+    <CoreTheCursor />
 
-    <AppPreloader />
+    <CoreThePreloader />
 
     <slot />
 

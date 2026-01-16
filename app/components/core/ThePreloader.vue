@@ -97,7 +97,7 @@ v-for="logo in spawnedLogos" :key="logo.id"
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, computed } from 'vue';
-import { useUiStore } from '~/stores/uiStore';
+import { useUiStore } from '~/stores/ui';
 
 const uiStore = useUiStore();
 

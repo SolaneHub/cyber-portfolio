@@ -1,6 +1,6 @@
 <script setup>
 import { onMounted, onUnmounted } from 'vue';
-import { useUiStore } from '~/stores/uiStore';
+import { useUiStore } from '~/stores/ui';
 
 const uiStore = useUiStore();
 
@@ -68,7 +68,7 @@ onUnmounted(() => {
   <div class="w-full">
     
     <!-- Global Overlay for Projects -->
-    <ProjectOverlay />
+    <ProjectsModal />
 
     <section id="hero" class="h-[100dvh] flex flex-col justify-center items-center px-4 relative overflow-hidden">
       
@@ -76,30 +76,30 @@ onUnmounted(() => {
       <!-- Only render heavy physics scene when we are in HOME phase -->
       <transition name="fade">
         <div v-if="uiStore.isHome()" class="absolute inset-0 z-0">
-          <PhysicsInteractivePhysicsScene />
-          <CyberpunkHUD />
+          <VisualsPhysicsScene />
+          <CyberpunkHudOverlay />
         </div>
       </transition>
 
       <div class="relative z-10 flex flex-col items-center pointer-events-none">
-        <!-- Text is now rendered inside PhysicsInteractivePhysicsScene -->
+        <!-- Text is now rendered inside VisualsPhysicsScene -->
       </div>
 
     </section>
 
     <!-- About Me Section -->
     <section id="about">
-      <HomeAbout />
+      <HomeAboutSection />
     </section>
 
     <!-- Project List (Awwwards Style) -->
     <div id="projects">
-      <HomeProjectList />
+      <ProjectsGallery />
     </div>
 
     <!-- Passions / Hobbies Marquee -->
     <div id="passions">
-      <HomePassionsMarquee />
+      <HomePassionsTicker />
     </div>
 
     <!-- Footer / Next Section -->

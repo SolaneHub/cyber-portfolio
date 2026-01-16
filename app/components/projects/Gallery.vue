@@ -115,7 +115,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue';
-import { useProjectStore } from '~/stores/projectStore';
+import { useProjectStore } from '~/stores/projects';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -209,12 +209,15 @@ onMounted(() => {
 
     // Stacking effects for ALL previous cards
     for(let i = 0; i < index; i++) {
-        tl.to(cards[i], {
-            scale: 1 - (index - i) * 0.04,
-            x: -(index - i) * 30,
-            opacity: 1 - (index - i) * 0.1,
-            ease: "none"
-        }, startTime);
+        const prevCard = cards[i];
+        if (prevCard) {
+            tl.to(prevCard, {
+                scale: 1 - (index - i) * 0.04,
+                x: -(index - i) * 30,
+                opacity: 1 - (index - i) * 0.1,
+                ease: "none"
+            }, startTime);
+        }
     }
   });
 });
