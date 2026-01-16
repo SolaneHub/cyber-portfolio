@@ -113,12 +113,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { onMounted } from 'vue';
 
-const props = withDefaults(defineProps({
-  intensity: { type: Number, default: 0 },
-  progress: { type: Number, default: 0 }
-}), {
+interface Props {
+  intensity?: number;
+  progress?: number;
+}
+
+const props = withDefaults(defineProps<Props>(), {
   intensity: 0,
   progress: 0
 });

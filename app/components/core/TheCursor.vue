@@ -28,33 +28,21 @@ const onMouseMove = (e) => {
     ease: 'power2.out'
   })
 
-  // Trail Sequence (Strong Afterimage Effect)
+  // Trail Sequence
   trailElements.value.forEach((el, index) => {
     if (el) {
+      // index 0 is Largest (Fastest/Lead)
+      // index 19 is Smallest (Slowest/Tail)
       gsap.to(el, {
         x: clientX,
         y: clientY,
-        opacity: 0.8 - (index * 0.08),
-        duration: 0.2 + (index * 0.12), // Significantly more lag for a longer trail
-        ease: 'power2.out',
+        opacity: 0.7 - (index * 0.03), 
+        duration: 0.15 + (index * 0.08), // Balanced catch-up speed
+        ease: 'power2.out', // Smoother easing
         overwrite: 'auto'
       })
     }
   })
-
-  // Hide trail elements when movement stops
-  clearTimeout(trailTimeout)
-  trailTimeout = setTimeout(() => {
-    trailElements.value.forEach((el) => {
-      if (el) {
-        gsap.to(el, {
-          opacity: 0,
-          duration: 0.4,
-          ease: 'power2.inOut'
-        })
-      }
-    })
-  }, 50)
 }
 
 const onMouseDown = () => {
@@ -165,13 +153,13 @@ onUnmounted(() => {
     
     <!-- Digital Trail (Artifacts) -->
     <div 
-      v-for="i in 8" 
+      v-for="i in 20" 
       :key="i"
       :ref="el => { if (el) trailElements[i-1] = el }"
       class="fixed top-0 left-0 w-1.5 h-1.5 bg-[#FCEE0A]"
       :style="{ 
         backgroundColor: '#FCEE0A',
-        scale: 1 - ((i - 1) * 0.1)
+        scale: 1.2 - ((i - 1) * 0.05)
       }"
     />
 
