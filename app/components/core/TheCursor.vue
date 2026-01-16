@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted, watch } from 'vue'
 import gsap from 'gsap'
-import { useUiStore } from '~/stores/uiStore'
+import { useUiStore } from '~/stores/ui'
 
 const uiStore = useUiStore()
 const cursor = ref(null)
