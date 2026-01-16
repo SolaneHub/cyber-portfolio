@@ -103,7 +103,7 @@ class="mt-8 px-8 py-3 bg-cyber-yellow text-cyber-black font-black text-xs upperc
       </div>
     </div>
   </div>
-  <
+  </div>
 </template>
 
 <script setup lang="ts">
