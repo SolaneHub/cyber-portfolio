@@ -10,7 +10,7 @@
       class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-10"
       style="padding-bottom: 5vh;" 
     >
-      <h1 class="text-white font-black leading-tight text-center" :style="{ fontSize: placeholderFontSize, fontFamily: 'Inter, sans-serif' }">
+      <h1 class="text-white font-black leading-tight text-center cursor-pointer pointer-events-auto" :style="{ fontSize: placeholderFontSize, fontFamily: 'Inter, sans-serif' }">
         <div class="opacity-90" style="text-shadow: 0 0 10px rgba(0,0,0,0.5);">FULL STACK</div>
         <div class="opacity-90" style="text-shadow: 0 0 10px rgba(0,0,0,0.5);">DEVELOPER</div>
       </h1>
@@ -43,16 +43,20 @@ const matterInstances = reactive<{
 });
 
 let handleResize: () => void;
+let resizeTimeout: ReturnType<typeof setTimeout> | null = null;
 let currentFontStyle = '900 60px "Inter", sans-serif'; 
 let currentWidth = 1000;
 let currentHeight = 800;
+let wallThickness = 60;
+let textBodies: TextBody[] = [];
+let activeParticles: Matter.Body[] = [];
+const MAX_PARTICLES = 64;
 
 interface TextBody extends Matter.Body {
   char: string;
   isSolid: boolean;
 }
 
-// Coding Background Data
 interface CodeParticle {
   x: number;
   y: number;
@@ -63,21 +67,13 @@ interface CodeParticle {
 }
 const codeParticles: CodeParticle[] = [];
 const codeSymbols = [
-  // Generic / JS
   'const', 'let', 'var', 'function', '=>', '{}', '[]', '<>', '0', '1', 'if', 'else', 'return', ';', '//', 'import', 'export', 'async', 'await', 'try', 'catch',
-  // React
   'useState', 'useEffect', 'useContext', 'useMemo', 'useRef', '<Component />', 'props', 'JSX', 'className',
-  // Vue
   'v-if', 'v-for', 'v-model', 'setup', 'ref', 'reactive', 'defineProps', 'defineEmits', '<template>', '<script setup>', 'computed', 'onMounted',
-  // Angular
   '@Component', '@Injectable', 'ngOnInit', 'ngOnDestroy', 'Observable', 'subscribe', 'pipe', '[property]', '(event)',
-  // C / C++
   '#include', 'int main()', 'printf', 'scanf', 'char*', 'void*', 'struct', 'std::cout', '&ptr', 'NULL',
-  // Java
   'public static void main', 'System.out.println', '@Override', 'interface', 'extends', 'implements', 'throws Exception', 'new Class()',
-  // Kotlin
   'val', 'var', 'fun', 'suspend', 'data class', 'when', 'companion object', '?.let', '!!', 'inner class',
-  // PHP
   '$this->', 'foreach', 'echo', '<?php', 'namespace', 'public function', 'array_push', 'die()', '$_GET', '$_POST'
 ];
 
@@ -88,21 +84,17 @@ onMounted(() => {
   currentWidth = element.offsetWidth;
   currentHeight = element.offsetHeight;
 
-  // Engine setup
   const engine = Matter.Engine.create();
-  // PERFORMANCE: Reduce position iterations for better FPS
-  engine.positionIterations = 4; // Default is 6
-  engine.velocityIterations = 2; // Default is 4
+  engine.positionIterations = 4;
+  engine.velocityIterations = 2;
   
   matterInstances.engine = engine;
   const world = engine.world;
 
-  // Runner setup
   const runner = Matter.Runner.create();
   matterInstances.runner = runner;
   Matter.Runner.run(runner, engine);
 
-  // Renderer setup
   const render = Matter.Render.create({
     element: element,
     engine: engine,
@@ -111,207 +103,34 @@ onMounted(() => {
       height: currentHeight,
       background: 'transparent',
       wireframes: false,
-      pixelRatio: 1, // PERFORMANCE: Force 1x pixel ratio for maximum frame rate
+      pixelRatio: 1,
     },
   });
   matterInstances.render = render;
   Matter.Render.run(render);
 
-  // --- Initialize Code Particles ---
-  // PERFORMANCE: Low density for smooth FPS (width / 30)
-  const particleCount = Math.floor(currentWidth / 30); 
-  for (let i = 0; i < particleCount; i++) {
-    codeParticles.push({
-      x: Math.random() * currentWidth,
-      y: Math.random() * currentHeight,
-      text: codeSymbols[Math.floor(Math.random() * codeSymbols.length)]!,
-      speed: 2 + Math.random() * 4,
-      opacity: 0.4 + Math.random() * 0.5, // Brighter opacity since glow is gone
-      size: 10 + Math.random() * 14
-    });
-  }
-
-  // --- Boundaries (Walls & Ground) ---
-  let wallThickness = 60;
-  
-  // Helper to update font based on width
   const updateMetrics = (w: number) => {
-    // Mobile-first optimization: thinner walls on small screens
     wallThickness = w < 768 ? 20 : 60;
-
-    // "FULL STACK" is ~10 chars. Ensure it fits within safe width.
-    const safeW = w - (wallThickness * 2) - 20; // 20px padding
-    const maxFontByWidth = safeW / 6.5; // Approximation for "Inter" 900
+    const horizontalPadding = w < 768 ? 40 : 100;
+    const safeW = w - (wallThickness * 2) - horizontalPadding; 
+    const maxFontByWidth = safeW / 6.2;
+    const fontSize = Math.max(28, Math.min(maxFontByWidth, 160));
     
-    const fontSize = Math.min(maxFontByWidth, 160);
     currentFontStyle = `900 ${fontSize}px "Inter", sans-serif`;
     placeholderFontSize.value = `${fontSize}px`;
     return fontSize;
   };
-  const initialFontSize = updateMetrics(currentWidth);
 
-  // --- Background Rendering (Code Rain) & Custom Text Rendering ---
-  let frameCount = 0;
-  const hoveredBodyIds = new Set<number>();
-  
-  const onAfterRender = () => {
-    frameCount++;
-    
-    // Safety check: if we are not in Home phase, we shouldn't even be here normally, but just in case
-    if (!uiStore.isHome()) return;
-
-    if (!isCanvasReady.value && frameCount > 5) {
-      isCanvasReady.value = true;
-    }
-
-    if (!matterInstances.render) return;
+  const createTextLine = (text: string, y: number, fontSize: number, fontStyle: string) => {
+    if (!matterInstances.render) return [];
     const ctx = matterInstances.render.context;
-    
-    // --- 1. Draw Code Rain (Background) ---
-    ctx.globalCompositeOperation = 'destination-over';
-    ctx.textAlign = 'center';
-
-    codeParticles.forEach(p => {
-      // Update
-      p.y += p.speed; 
-      if (p.y > currentHeight) {
-        p.y = -20;
-        p.x = Math.random() * currentWidth;
-        p.text = codeSymbols[Math.floor(Math.random() * codeSymbols.length)]!;
-      }
-
-      // Draw
-      ctx.globalAlpha = p.opacity;
-      ctx.fillStyle = '#00ff41'; 
-      ctx.font = `${p.size}px "JetBrains Mono", monospace`; 
-
-      ctx.fillText(p.text, p.x, p.y);
-    });
-
-    // Reset shadow after loop
-    ctx.shadowBlur = 0;
-    ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = 'source-over';
-
-
-    // --- 2. Draw Interactive Text (Foreground) ---
-    const bodies = Matter.Composite.allBodies(engine.world);
-
-    // Mouse Interaction: Toggle solid/empty on hover
-    if (matterInstances.mouse) {
-      const mousePosition = matterInstances.mouse.position;
-      const textBodies = bodies.filter(b => b.label === 'TextChar');
-      const queries = Matter.Query.point(textBodies, mousePosition);
-
-      queries.forEach(body => {
-        if (!hoveredBodyIds.has(body.id)) {
-          hoveredBodyIds.add(body.id);
-          const charBody = body as TextBody;
-          charBody.isSolid = !charBody.isSolid;
-          body.isSensor = !charBody.isSolid;
-        }
-      });
-
-      for (const id of hoveredBodyIds) {
-        if (!queries.some(b => b.id === id)) {
-          hoveredBodyIds.delete(id);
-        }
-      }
-    }
-    
-    ctx.font = currentFontStyle;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.lineWidth = 2;
-
-    bodies.forEach(body => {
-      if (body.label === 'TextChar') {
-        const char = (body as TextBody).char;
-        const isSolid = (body as TextBody).isSolid;
-
-        // PERFORMANCE: Reduce glitch probability significantly
-        const isGlitch = Math.random() < 0.005; // 0.5% chance
-        
-        const offsetX = isGlitch ? (Math.random() - 0.5) * 10 : 0;
-        const offsetY = isGlitch ? (Math.random() - 0.5) * 5 : 0;
-        
-        const x = body.position.x + offsetX;
-        const y = body.position.y + offsetY;
-
-        if (isSolid) {
-          ctx.fillStyle = isGlitch ? '#ff003c' : 'rgba(255, 255, 255, 0.9)'; 
-          
-          // Only apply shadow if glitching
-          if (isGlitch) {
-            ctx.shadowColor = '#00f0ff'; 
-            ctx.shadowBlur = 10;
-          } else {
-            ctx.shadowBlur = 0; 
-          }
-
-          ctx.fillText(char, x, y);
-          
-          if (isGlitch) ctx.shadowBlur = 0;
-
-        } else {
-          ctx.strokeStyle = isGlitch ? '#00f0ff' : 'rgba(255, 255, 255, 0.5)';
-          ctx.strokeText(char, x, y);
-        }
-      } 
-    });
-  };
-
-  Matter.Events.on(render, 'afterRender', onAfterRender);
-
-  // --- OPTIMIZATION: Watch Active Section to Pause/Resume Engine ---
-  // When user scrolls away from HERO, we stop the physics engine entirely.
-  // This frees up massive resources for the rest of the page.
-  watch(() => uiStore.isHeroVisible, (isVisible) => {
-    if (!matterInstances.runner || !matterInstances.engine || !matterInstances.render) return;
-
-    if (isVisible) {
-      if (!matterInstances.runner.enabled) {
-        matterInstances.runner.enabled = true;
-        Matter.Runner.run(matterInstances.runner, matterInstances.engine);
-        Matter.Render.run(matterInstances.render);
-      }
-    } else {
-      if (matterInstances.runner.enabled) {
-        matterInstances.runner.enabled = false;
-        Matter.Runner.stop(matterInstances.runner);
-        Matter.Render.stop(matterInstances.render);
-      }
-    }
-  });
-  
-  const createWall = (x: number, y: number, w: number, h: number, label: string) => {
-    return Matter.Bodies.rectangle(x, y, w, h, {
-      isStatic: true,
-      label: label,
-      render: { visible: false }
-    });
-  };
-
-  const ground = createWall(currentWidth / 2, currentHeight + wallThickness / 2, currentWidth * 2, wallThickness, 'Ground');
-  const leftWall = createWall(0 - wallThickness / 2, currentHeight / 2, wallThickness, currentHeight * 2, 'LeftWall');
-  const rightWall = createWall(currentWidth + wallThickness / 2, currentHeight / 2, wallThickness, currentHeight * 2, 'RightWall');
-
-  Matter.World.add(world, [ground, leftWall, rightWall]);
-
-  // --- Interactive Text: VERONICA DEVELOPER ---
-  // Use the calculated safe font size
-  const fontSize = initialFontSize; 
-  const fontStyle = currentFontStyle;
-  
-  const createTextLine = (text: string, y: number) => {
-    const ctx = render.context;
     ctx.font = fontStyle;
     
     const totalWidth = ctx.measureText(text).width;
     const startX = (currentWidth - totalWidth) / 2;
     let currentX = startX;
 
-    const bodies = [];
+    const lineBodies = [];
     for (let i = 0; i < text.length; i++) {
       const char = text[i]!;
       const metrics = ctx.measureText(char);
@@ -336,121 +155,215 @@ onMounted(() => {
       body.char = char;
       body.isSolid = isSolid; 
       
-      bodies.push(body);
+      lineBodies.push(body);
       currentX += charWidth;
     }
-    return bodies;
+    return lineBodies;
   };
 
-  const line1Y = currentHeight * 0.35;
-  const line2Y = currentHeight * 0.35 + fontSize * 1.1;
-
-  const textBodies1 = createTextLine("FULL STACK", line1Y);
-  const textBodies2 = createTextLine("DEVELOPER", line2Y);
-
-  Matter.World.add(world, [...textBodies1, ...textBodies2]);
-
-  // --- Crumbs Effect ---
-  const createCrumbs = (x: number, y: number, w: number, h: number) => {
-    // PERFORMANCE: Limit crumbs to prevent explosion of bodies
-    const particleCount = 8; // Reduced from 16
-    const particles: Matter.Body[] = [];
+  const refreshText = () => {
+    if (!matterInstances.engine) return;
+    const world = matterInstances.engine.world;
     
-    for (let i = 0; i < particleCount; i++) {
-      const px = x + (Math.random() - 0.5) * w;
-      const py = y + (Math.random() - 0.5) * h;
-      const size = Math.random() * 3 + 2;
+    // Efficient cleanup
+    if (textBodies.length > 0) {
+      Matter.World.remove(world, textBodies);
+      textBodies = [];
+    }
+
+    const fontSize = updateMetrics(currentWidth);
+    const fontStyle = currentFontStyle;
+    
+    const line1Y = currentHeight * 0.35;
+    const line2Y = currentHeight * 0.35 + fontSize * 1.1;
+
+    const l1 = createTextLine("FULL STACK", line1Y, fontSize, fontStyle);
+    const l2 = createTextLine("DEVELOPER", line2Y, fontSize, fontStyle);
+
+    textBodies = [...l1, ...l2];
+    Matter.World.add(world, textBodies);
+  };
+
+  const particleCount = Math.floor(currentWidth / 30); 
+  for (let i = 0; i < particleCount; i++) {
+    codeParticles.push({
+      x: Math.random() * currentWidth,
+      y: Math.random() * currentHeight,
+      text: codeSymbols[Math.floor(Math.random() * codeSymbols.length)]!,
+      speed: 2 + Math.random() * 4,
+      opacity: 0.4 + Math.random() * 0.5,
+      size: 10 + Math.random() * 14
+    });
+  }
+
+  updateMetrics(currentWidth);
+  const ground = Matter.Bodies.rectangle(currentWidth / 2, currentHeight + wallThickness / 2, currentWidth * 2, wallThickness, { isStatic: true, label: 'Ground', render: { visible: false } });
+  const leftWall = Matter.Bodies.rectangle(0 - wallThickness / 2, currentHeight / 2, wallThickness, currentHeight * 2, { isStatic: true, label: 'LeftWall', render: { visible: false } });
+  const rightWall = Matter.Bodies.rectangle(currentWidth + wallThickness / 2, currentHeight / 2, wallThickness, currentHeight * 2, { isStatic: true, label: 'RightWall', render: { visible: false } });
+
+  Matter.World.add(world, [ground, leftWall, rightWall]);
+  refreshText();
+
+  let frameCount = 0;
+  const hoveredBodyIds = new Set<number>();
+  
+  const onAfterRender = () => {
+    frameCount++;
+    if (!uiStore.isHome()) return;
+    if (!isCanvasReady.value && frameCount > 5) isCanvasReady.value = true;
+    if (!matterInstances.render) return;
+
+    const ctx = matterInstances.render.context;
+    ctx.globalCompositeOperation = 'destination-over';
+    ctx.textAlign = 'center';
+
+    codeParticles.forEach(p => {
+      p.y += p.speed; 
+      if (p.y > currentHeight) {
+        p.y = -20;
+        p.x = Math.random() * currentWidth;
+        p.text = codeSymbols[Math.floor(Math.random() * codeSymbols.length)]!;
+      }
+      ctx.globalAlpha = p.opacity;
+      ctx.fillStyle = '#00ff41'; 
+      ctx.font = `${p.size}px "JetBrains Mono", monospace`; 
+      ctx.fillText(p.text, p.x, p.y);
+    });
+
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+
+    if (matterInstances.mouse) {
+      const mousePosition = matterInstances.mouse.position;
+      const queries = Matter.Query.point(textBodies, mousePosition);
       
-      const particle = Matter.Bodies.rectangle(px, py, size, size, {
-        label: 'Crumb',
-        friction: 0.5,
-        restitution: 0.2,
-        render: {
-          fillStyle: 'rgba(255, 255, 255, 0.8)',
-          visible: true
+      // Update global hover state for custom cursor
+      uiStore.setIsHovering(queries.length > 0);
+
+      queries.forEach(body => {
+        if (!hoveredBodyIds.has(body.id)) {
+          hoveredBodyIds.add(body.id);
+          const charBody = body as TextBody;
+          charBody.isSolid = !charBody.isSolid;
+          body.isSensor = !charBody.isSolid;
         }
       });
-      
-      Matter.Body.setVelocity(particle, { 
-        x: (Math.random() - 0.5) * 12, 
-        y: (Math.random() - 0.5) * 12 
-      });
-      
-      particles.push(particle);
+      for (const id of hoveredBodyIds) {
+        if (!queries.some(b => b.id === id)) hoveredBodyIds.delete(id);
+      }
     }
     
-    Matter.World.add(world, particles);
+    ctx.font = currentFontStyle;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 2;
 
-    setTimeout(() => {
-      if (matterInstances.engine) {
-        Matter.World.remove(matterInstances.engine.world, particles);
+    for (let i = 0; i < textBodies.length; i++) {
+        const body = textBodies[i]!;
+        const char = body.char;
+        const isSolid = body.isSolid;
+        const isGlitch = Math.random() < 0.005;
+        const x = body.position.x + (isGlitch ? (Math.random() - 0.5) * 10 : 0);
+        const y = body.position.y + (isGlitch ? (Math.random() - 0.5) * 5 : 0);
+
+        if (isSolid) {
+          ctx.fillStyle = isGlitch ? '#ff003c' : 'rgba(255, 255, 255, 0.9)'; 
+          if (isGlitch) { ctx.shadowColor = '#00f0ff'; ctx.shadowBlur = 10; }
+          ctx.fillText(char, x, y);
+          ctx.shadowBlur = 0;
+        } else {
+          ctx.strokeStyle = isGlitch ? '#00f0ff' : 'rgba(255, 255, 255, 0.5)';
+          ctx.strokeText(char, x, y);
+        }
+    }
+  };
+
+  Matter.Events.on(render, 'afterRender', onAfterRender);
+
+  watch(() => uiStore.isHeroVisible, (isVisible) => {
+    if (!matterInstances.runner || !matterInstances.engine || !matterInstances.render) return;
+    if (isVisible) {
+      if (!matterInstances.runner.enabled) {
+        matterInstances.runner.enabled = true;
+        Matter.Runner.run(matterInstances.runner, matterInstances.engine);
+        Matter.Render.run(matterInstances.render);
       }
-    }, 3000); // Reduce lifetime
-  };
-
-  // --- Collision Handling ---
-  const handleCollision = () => {
-    // REMOVED: Collision-based breaking to prevent chain reactions.
-    // Only direct user interaction (click) should break the letters.
-  };
-  Matter.Events.on(engine, 'collisionStart', handleCollision);
-
-  // --- Interaction (Grab and Drag only) ---
-  const mouse = Matter.Mouse.create(render.canvas);
-  const mouseConstraint = Matter.MouseConstraint.create(engine, {
-    mouse: mouse,
-    constraint: {
-      stiffness: 0.2,
-      render: { visible: false }
+    } else {
+      if (matterInstances.runner.enabled) {
+        matterInstances.runner.enabled = false;
+        Matter.Runner.stop(matterInstances.runner);
+        Matter.Render.stop(matterInstances.render);
+      }
     }
   });
 
+  const mouse = Matter.Mouse.create(render.canvas);
+  const mouseConstraint = Matter.MouseConstraint.create(engine, {
+    mouse: mouse,
+    constraint: { stiffness: 0.2, render: { visible: false } }
+  });
   matterInstances.mouse = mouse;
   matterInstances.mouseConstraint = mouseConstraint;
   Matter.World.add(world, mouseConstraint);
   render.mouse = mouse;
 
-  // --- Interaction: Click to Break ---
   Matter.Events.on(mouseConstraint, 'mousedown', () => {
     if (!matterInstances.mouse) return;
-    const mousePosition = matterInstances.mouse.position;
-    const allBodies = Matter.Composite.allBodies(engine.world);
-    const clickedBodies = Matter.Query.point(allBodies, mousePosition);
-
+    const world = matterInstances.engine?.world;
+    if (!world) return;
+    const clickedBodies = Matter.Query.point(textBodies, matterInstances.mouse.position);
     clickedBodies.forEach(body => {
-      if (body.label === 'TextChar') {
-        const w = body.bounds.max.x - body.bounds.min.x;
-        const h = body.bounds.max.y - body.bounds.min.y;
-        createCrumbs(body.position.x, body.position.y, w, h);
-        Matter.World.remove(engine.world, body);
-      }
+        const textBody = body as TextBody;
+        const w = textBody.bounds.max.x - textBody.bounds.min.x;
+        const h = textBody.bounds.max.y - textBody.bounds.min.y;
+        const particleCount = 6;
+        const particles: Matter.Body[] = [];
+        for (let i = 0; i < particleCount; i++) {
+          const p = Matter.Bodies.rectangle(textBody.position.x + (Math.random() - 0.5) * w, textBody.position.y + (Math.random() - 0.5) * h, Math.random() * 3 + 2, Math.random() * 3 + 2, { friction: 0.5, restitution: 0.2, render: { fillStyle: 'rgba(255, 255, 255, 0.8)' } });
+          Matter.Body.setVelocity(p, { x: (Math.random() - 0.5) * 12, y: (Math.random() - 0.5) * 12 });
+          particles.push(p);
+        }
+        
+        // Particle limit management
+        activeParticles.push(...particles);
+        if (activeParticles.length > MAX_PARTICLES) {
+          const toRemove = activeParticles.splice(0, activeParticles.length - MAX_PARTICLES);
+          Matter.World.remove(world, toRemove);
+        }
+
+        Matter.World.add(world, particles);
+        Matter.World.remove(world, textBody);
+        textBodies = textBodies.filter(b => b.id !== textBody.id);
+        
+        setTimeout(() => {
+          Matter.World.remove(world, particles);
+          activeParticles = activeParticles.filter(p => !particles.includes(p));
+        }, 2500);
     });
   });
 
-  /* Resize Handling */
   handleResize = () => {
-    if (!matterInstances.render || !sceneRef.value) return;
+    if (resizeTimeout) clearTimeout(resizeTimeout);
+    resizeTimeout = setTimeout(() => {
+        if (!matterInstances.render || !sceneRef.value) return;
+        currentWidth = sceneRef.value.offsetWidth;
+        currentHeight = sceneRef.value.offsetHeight;
+        
+        matterInstances.render.canvas.width = currentWidth;
+        matterInstances.render.canvas.height = currentHeight;
+        matterInstances.render.options.width = currentWidth;
+        matterInstances.render.options.height = currentHeight;
 
-    const newWidth = sceneRef.value.offsetWidth;
-    const newHeight = sceneRef.value.offsetHeight;
-
-    currentWidth = newWidth;
-    currentHeight = newHeight;
-    updateMetrics(newWidth);
-
-    matterInstances.render.canvas.width = newWidth;
-    matterInstances.render.canvas.height = newHeight;
-    matterInstances.render.options.width = newWidth;
-    matterInstances.render.options.height = newHeight;
-
-    const bodies = Matter.Composite.allBodies(world);
-    const groundBody = bodies.find(b => b.label === 'Ground');
-    const rightWallBody = bodies.find(b => b.label === 'RightWall');
-    const leftWallBody = bodies.find(b => b.label === 'LeftWall');
-
-    if (groundBody) Matter.Body.setPosition(groundBody, { x: newWidth / 2, y: newHeight + wallThickness / 2 });
-    if (rightWallBody) Matter.Body.setPosition(rightWallBody, { x: newWidth + wallThickness / 2, y: newHeight / 2 });
-    if (leftWallBody) Matter.Body.setPosition(leftWallBody, { x: 0 - wallThickness / 2, y: newHeight / 2 });
+        const bodies = Matter.Composite.allBodies(world);
+        const g = bodies.find(b => b.label === 'Ground');
+        const l = bodies.find(b => b.label === 'LeftWall');
+        const r = bodies.find(b => b.label === 'RightWall');
+        if (g) Matter.Body.setPosition(g, { x: currentWidth / 2, y: currentHeight + wallThickness / 2 });
+        if (l) Matter.Body.setPosition(l, { x: 0 - wallThickness / 2, y: currentHeight / 2 });
+        if (r) Matter.Body.setPosition(r, { x: currentWidth + wallThickness / 2, y: currentHeight / 2 });
+        
+        refreshText();
+    }, 250);
   };
 
   window.addEventListener('resize', handleResize);
@@ -458,22 +371,14 @@ onMounted(() => {
 
 onUnmounted(() => {
   window.removeEventListener('resize', handleResize);
-  
+  if (resizeTimeout) clearTimeout(resizeTimeout);
   if (matterInstances.mouse) Matter.Mouse.clearSourceEvents(matterInstances.mouse);
   if (matterInstances.runner) Matter.Runner.stop(matterInstances.runner);
-  
-  if (matterInstances.render) {
-    Matter.Render.stop(matterInstances.render);
-    if (matterInstances.render.canvas) matterInstances.render.canvas.remove();
-  }
-
-  if (matterInstances.engine) {
-    Matter.Events.off(matterInstances.engine);
-    Matter.World.clear(matterInstances.engine.world, false);
-    Matter.Engine.clear(matterInstances.engine);
-  }
-
+  if (matterInstances.render) { Matter.Render.stop(matterInstances.render); matterInstances.render.canvas?.remove(); }
+  if (matterInstances.engine) { Matter.World.clear(matterInstances.engine.world, false); Matter.Engine.clear(matterInstances.engine); }
   codeParticles.length = 0;
+  textBodies = [];
+  activeParticles = [];
 });
 </script>
 

@@ -1,24 +1,24 @@
 <template>
-  <div class="w-full bg-black border-y border-[#FCEE0A]/30 overflow-hidden py-4 md:py-6 relative select-none">
+  <div class="w-full bg-cyber-black border-y border-cyber-yellow/20 overflow-hidden py-4 md:py-8 relative select-none font-cyber">
     
     <!-- Background Glow -->
-    <div class="absolute inset-0 bg-[#FCEE0A]/5 pointer-events-none"/>
+    <div class="absolute inset-0 bg-cyber-yellow/5 pointer-events-none"/>
 
     <!-- Scrolling Content Wrapper -->
     <div class="flex whitespace-nowrap animate-marquee w-max">
       
       <!-- Repeat content twice for seamless loop -->
-      <div v-for="i in 2" :key="i" class="flex items-center gap-8 md:gap-12 px-6 min-w-full flex-shrink-0">
+      <div v-for="i in 2" :key="i" class="flex items-center gap-12 md:gap-24 px-6 min-w-full flex-shrink-0">
         <span 
           v-for="(passion, index) in passions" 
           :key="index" 
-          class="flex items-center gap-8 md:gap-12"
+          class="flex items-center gap-12 md:gap-24"
         >
-          <span class="text-2xl md:text-5xl font-bold uppercase tracking-tighter text-transparent stroke-text hover:text-[#FCEE0A] hover:stroke-none transition-colors duration-300 cursor-default">
+          <span class="text-[clamp(1.5rem,6vw,4.5rem)] font-black uppercase tracking-tighter text-transparent stroke-cyber hover:text-cyber-yellow hover:text-glow-yellow transition-all duration-300 cursor-default">
             {{ passion }}
           </span>
           <!-- Cyberpunk Separator -->
-          <span class="text-cyan-500 font-mono text-xl opacity-70">
+          <span class="text-cyber-blue font-black text-xl md:text-3xl opacity-70 animate-pulse">
             //
           </span>
         </span>
@@ -27,7 +27,7 @@
     </div>
 
     <!-- Scanline Overlay for this section -->
-    <div class="absolute inset-0 pointer-events-none bg-scanlines opacity-10"/>
+    <div class="absolute inset-0 pointer-events-none bg-scanlines opacity-20"/>
   </div>
 </template>
 
@@ -48,14 +48,18 @@ const passions = [
 </script>
 
 <style scoped>
-.stroke-text {
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.8);
+.stroke-cyber {
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.4);
+}
+
+.text-glow-yellow {
+  text-shadow: 0 0 15px rgba(252, 238, 10, 0.6);
 }
 
 .bg-scanlines {
   background: linear-gradient(
     to bottom,
-    rgba(0, 0, 0, 0) 50%,
+    transparent 50%,
     rgba(0, 0, 0, 0.5) 50%
   );
   background-size: 100% 4px;

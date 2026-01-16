@@ -103,8 +103,8 @@ onUnmounted(() => {
     </div>
 
     <!-- Footer / Next Section -->
-    <section id="footer" class="h-[50vh] bg-neutral-900 flex items-center justify-center">
-      <h2 class="text-4xl font-bold text-gray-700 uppercase tracking-widest">
+    <section id="footer" class="h-[50vh] bg-neutral-900 flex items-center justify-center px-6 text-center">
+      <h2 class="text-2xl md:text-4xl font-bold text-gray-700 uppercase tracking-widest">
         Let's Create Together
       </h2>
     </section>
