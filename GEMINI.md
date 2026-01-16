@@ -20,6 +20,9 @@ Beyond showcasing my work as a **Developer**, this portfolio reflects my persona
 ## 🎨 UI/UX & Responsive Design
 Using **Tailwind CSS**, your goal is to have a **mobile-first approach**. Only then should you focus on desktop UI/UX.
 
+**Responsive optimization:**
+The UX/UI must be optimized for overall responsiveness, ensuring a seamless experience across all screen sizes, and not limited only to strict breakpoints.
+
 **Strict Breakpoint Resolutions:**
 
 ```text

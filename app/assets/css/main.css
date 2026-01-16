@@ -4,15 +4,23 @@
 @tailwind utilities;
 
 :root {
-  background-color: #000;
+  --cyber-yellow: #FCEE0A;
+  --cyber-blue: #00F0FF;
+  --cyber-red: #FF003C;
+  --cyber-black: #050A0E;
+  --cyber-gray: #1A1A1A;
+  --cyber-green: #00FF41;
+  
+  background-color: var(--cyber-black);
 }
 
 html, body {
-  background-color: #000;
+  background-color: var(--cyber-black);
   margin: 0;
   padding: 0;
   overflow-x: hidden;
   width: 100%;
+  color: white;
 }
 
 html.lenis, html.lenis body {

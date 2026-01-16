@@ -48,18 +48,87 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="bg-black min-h-screen text-white selection:bg-green-500 selection:text-black relative">
+
+  <div class="bg-cyber-black min-h-screen text-white selection:bg-cyber-yellow selection:text-cyber-black relative font-cyber overflow-x-hidden">
+
     <!-- Noise Overlay -->
-    <div class="fixed inset-0 pointer-events-none z-[9998] opacity-[0.03] noise-bg"/>
+
+    <div class="fixed inset-0 pointer-events-none z-[9998] opacity-[0.05] noise-bg"/>
+
     
+
+    <!-- Global Scanlines -->
+
+    <div class="fixed inset-0 pointer-events-none z-[9997] bg-scanlines opacity-[0.03]"/>
+
+
+
+    <!-- Vignette -->
+
+    <div class="fixed inset-0 pointer-events-none z-[9996] bg-radial-vignette opacity-30"/>
+
+    
+
     <CustomCursor />
+
     <AppPreloader />
+
     <slot />
+
   </div>
+
 </template>
 
+
+
 <style>
+
 .noise-bg {
+
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+
 }
+
+
+
+.bg-scanlines {
+
+  background: linear-gradient(
+
+    to bottom,
+
+    transparent,
+
+    transparent 50%,
+
+    rgba(0, 0, 0, 0.5) 50%,
+
+    rgba(0, 0, 0, 0.5)
+
+  );
+
+  background-size: 100% 4px;
+
+}
+
+
+
+.bg-radial-vignette {
+
+  background: radial-gradient(circle, transparent 50%, black 100%);
+
+}
+
+
+
+/* Base Font Smoothing */
+
+body {
+
+  -webkit-font-smoothing: antialiased;
+
+  -moz-osx-font-smoothing: grayscale;
+
+}
+
 </style>

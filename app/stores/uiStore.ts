@@ -9,6 +9,7 @@ export const useUiStore = defineStore('ui', () => {
   const currentPhase = ref<AppPhase>('HACKING');
   const activeSection = ref<Section>('HERO');
   const isHeroVisible = ref(true);
+  const isHovering = ref(false);
   
   // Helpers to check state easily in templates
   const isHacking = () => currentPhase.value === 'HACKING';
@@ -27,6 +28,10 @@ export const useUiStore = defineStore('ui', () => {
     isHeroVisible.value = visible;
   };
 
+  const setIsHovering = (hovering: boolean) => {
+    isHovering.value = hovering;
+  };
+
   const advanceToLogo = () => {
     currentPhase.value = 'SIVA_LOGO';
   };
@@ -39,12 +44,14 @@ export const useUiStore = defineStore('ui', () => {
     currentPhase,
     activeSection,
     isHeroVisible,
+    isHovering,
     isHacking,
     isSivaLogo,
     isHome,
     setPhase,
     setActiveSection,
     setHeroVisible,
+    setIsHovering,
     advanceToLogo,
     advanceToHome
   };
