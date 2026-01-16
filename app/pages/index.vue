@@ -70,9 +70,6 @@ onUnmounted(() => {
     <!-- Global Overlay for Projects -->
     <ProjectOverlay />
 
-    <!-- 1. Cinematic Scroll Intro -->
-    <CyberpunkCinematicIntro />
-
     <section id="hero" class="h-[100dvh] flex flex-col justify-center items-center px-4 relative overflow-hidden">
       
       <!-- Physics Background & HUD -->
