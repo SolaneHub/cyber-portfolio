@@ -71,8 +71,6 @@ onBeforeUnmount(() => {
 
     <CoreTheCursor />
 
-    <CoreThePreloader />
-
     <slot />
 
   </div>

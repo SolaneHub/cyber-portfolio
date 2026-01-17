@@ -41,3 +41,11 @@ Every time I'm asked to make a new feature, you must follow this strict workflow
 4.  **Push:** Push the branch remotely.
 5.  **Merge:** Merge only when asked to.
 6.  **Retention:** **Never delete the branch.**
+
+---
+
+## 🖥️ Windows Environment Reminder
+**CRITICAL:** You are running on **Windows (win64)** using **PowerShell**.
+- The `&&` operator is NOT supported in older PowerShell versions.
+- **ALWAYS** chain commands using `;` (semicolon) OR execute them in separate `run_shell_command` calls.
+- Example: `git add . ; git commit -m "msg"`

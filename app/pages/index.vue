@@ -1,67 +1,13 @@
-<script setup>
-import { onMounted, onUnmounted } from 'vue';
+<script setup lang="ts">
 import { useUiStore } from '~/stores/ui';
+// Nuxt 4 auto-imports composables from app/composables
+// If strict auto-import is not enabled, un-comment the next line:
+// import { useSectionTracking } from '~/composables/useSectionTracking';
 
 const uiStore = useUiStore();
 
-let observer = null;
-let heroObserver = null;
-
-onMounted(() => {
-  // 1. Section Tracker (for Active State / Navigation)
-  const options = {
-    root: null,
-    rootMargin: '0px',
-    threshold: 0.4 // Trigger when 40% of the section is visible
-  };
-
-  observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        const id = entry.target.id;
-        // Map IDs to Store Section types
-        switch (id) {
-          case 'hero':
-            uiStore.setActiveSection('HERO');
-            break;
-          case 'about':
-            uiStore.setActiveSection('ABOUT');
-            break;
-          case 'projects':
-            uiStore.setActiveSection('PROJECTS');
-            break;
-          case 'passions':
-            uiStore.setActiveSection('PASSIONS');
-            break;
-          case 'footer':
-            uiStore.setActiveSection('FOOTER');
-            break;
-        }
-      }
-    });
-  }, options);
-
-  const sections = document.querySelectorAll('section[id], div[id="projects"], div[id="passions"]'); 
-  sections.forEach((section) => {
-    observer.observe(section);
-  });
-
-  // 2. Hero Visibility Tracker (Strictly for Animation Performance)
-  // We want the animation to run as long as even 1 pixel of the hero is visible.
-  heroObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      uiStore.setHeroVisible(entry.isIntersecting);
-    });
-  }, { threshold: 0, rootMargin: '200px' }); // Extra margin to ensure no premature cutoff
-
-  const heroSection = document.getElementById('hero');
-  if (heroSection) heroObserver.observe(heroSection);
-});
-
-onUnmounted(() => {
-  if (observer) observer.disconnect();
-  if (heroObserver) heroObserver.disconnect();
-});
+// Initialize the section tracker (handles ScrollTrigger for active section & hero visibility)
+useSectionTracking();
 </script>
 
 <template>
