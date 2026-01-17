@@ -9,10 +9,10 @@
         <div class="absolute inset-0 bg-gradient-to-b from-transparent to-cyber-blue/5 pointer-events-none"/>
         <div class="absolute top-0 right-0 w-1/3 h-full bg-gradient-to-l from-cyber-yellow/10 to-transparent pointer-events-none"/>
 
-        <!-- 2. Main Title -->
-        <div class="reveal-group opacity-0 -translate-x-12 max-w-5xl">
-          <h3 class="text-5xl md:text-7xl lg:text-9xl font-black leading-[0.9] uppercase tracking-tighter mb-8 text-white cursor-default">
-            <CyberReveal animation="typewriter" :duration="0.8" tag="span" :auto-trigger="false" class="block hover:text-cyber-blue transition-colors duration-300">
+        <!-- 2. Main Title (Header) -->
+        <div ref="titleContainer" class="w-max origin-left z-[100]">
+          <h3 class="text-5xl md:text-7xl lg:text-9xl font-black leading-[0.9] uppercase tracking-tighter mb-8 text-white cursor-default flex items-center gap-4 md:gap-8 whitespace-nowrap">
+            <CyberReveal animation="typewriter" :duration="0.8" tag="span" :auto-trigger="false" class="hover:text-cyber-blue transition-colors duration-300">
               Human soul,
             </CyberReveal>
             <CyberReveal 
@@ -20,7 +20,7 @@
               :duration="1" 
               tag="span" 
               :auto-trigger="false"
-              class="text-transparent stroke-cyber text-glow-blue block whitespace-nowrap" 
+              class="text-transparent stroke-cyber text-glow-blue" 
               :style="{ color: 'transparent' }"
             >
               Digital native.
@@ -29,7 +29,7 @@
         </div>
 
         <!-- 3. Bio -->
-        <div class="reveal-group opacity-0 -translate-x-12 max-w-2xl">
+        <div class="reveal-group max-w-2xl">
           <div class="font-mono text-gray-400 text-lg md:text-xl lg:text-2xl leading-relaxed space-y-8">
             <p>
               <span class="text-cyber-blue opacity-80 mr-2">> EXEC:</span> 
@@ -51,7 +51,7 @@
         </div>
         
         <!-- 4. Stats -->
-        <div class="reveal-group opacity-0 -translate-x-12 w-full max-w-2xl mt-16">
+        <div class="reveal-group w-full max-w-2xl mt-16">
           <div class="grid grid-cols-2 gap-12 border-t border-cyber-blue/20 pt-12">
             <div>
               <div class="text-[10px] text-cyber-blue/60 mb-3 uppercase tracking-widest font-black">
@@ -86,35 +86,47 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue';
+import CyberReveal from '~/components/cyberpunk/CyberReveal.vue';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import CyberReveal from '~/components/cyberpunk/CyberReveal.vue';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const container = ref<HTMLElement | null>(null);
+const titleContainer = ref<HTMLElement | null>(null);
+let ctx: gsap.Context;
 
 onMounted(() => {
-  if (!container.value) return;
-
-  const elements = container.value.querySelectorAll('.reveal-group');
+  if (!container.value || !titleContainer.value) return;
   
-  gsap.to(elements, {
-    opacity: 1,
-    x: 0,
-    duration: 1.2,
-    stagger: 0.2,
-    ease: "power4.out",
-    scrollTrigger: {
-      trigger: container.value,
-      start: "top 70%",
-      toggleActions: "play none none reverse"
-    }
-  });
+  ctx = gsap.context(() => {
+    // Animate title scaling and moving to header position on scroll
+    gsap.to(titleContainer.value, {
+      position: 'fixed',
+      top: '40px',
+      left: '80px',
+      scale: 0.25,
+      opacity: 1,
+      zIndex: 200,
+      duration: 1,
+      ease: "power2.inOut",
+      scrollTrigger: {
+        trigger: document.body,
+        start: "top top",
+        end: "+=600",
+        scrub: true,
+        // On scroll back to top, restore initial state if needed
+        // but since we use scrub: true, it handles it
+      }
+    });
+
+    // Special handling for mobile/tablet responsive scale/position if needed
+    // can be added with ScrollTrigger.matchMedia
+  }, container.value);
 });
 
 onUnmounted(() => {
-  ScrollTrigger.getAll().forEach(t => t.kill());
+  if (ctx) ctx.revert();
 });
 </script>
 
@@ -132,5 +144,10 @@ onUnmounted(() => {
 
 .text-glow-blue {
   text-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+}
+
+/* Ensure fixed header doesn't jitter */
+div[style*="position: fixed"] {
+  will-change: transform, top, left, scale;
 }
 </style>
