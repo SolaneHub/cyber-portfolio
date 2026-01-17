@@ -2,12 +2,12 @@ import { defineStore } from 'pinia';
 import { ref } from 'vue';
 
 export type AppPhase = 'HACKING' | 'HOME';
-export type Section = 'HERO' | 'ABOUT' | 'PROJECTS' | 'PASSIONS' | 'FOOTER';
+export type Section = 'HERO' | 'ABOUT' | 'PROJECTS' | 'SKILLS' | 'CONTACT' | 'PASSIONS' | 'FOOTER';
 
 export const useUiStore = defineStore('ui', () => {
   // Initial state is HACKING
   const currentPhase = ref<AppPhase>('HACKING');
-  const activeSection = ref<Section>('HERO');
+  const activeSection = ref<Section>('ABOUT');
   const isHeroVisible = ref(true);
   const isHovering = ref(false);
   

@@ -14,9 +14,10 @@ export function useSectionTracking() {
     // IDs must match the DOM elements in the template.
     // Types must match the strings expected by uiStore.setActiveSection.
     const sections: { id: string; type: Section }[] = [
-      { id: 'hero', type: 'HERO' },
       { id: 'about', type: 'ABOUT' },
       { id: 'projects', type: 'PROJECTS' },
+      { id: 'skills', type: 'SKILLS' },
+      { id: 'contact', type: 'CONTACT' },
       { id: 'passions', type: 'PASSIONS' },
       { id: 'footer', type: 'FOOTER' }
     ];

@@ -14,7 +14,9 @@
           :key="index" 
           class="flex items-center gap-12 md:gap-24"
         >
-          <span class="text-[clamp(1.5rem,6vw,4.5rem)] font-black uppercase tracking-tighter text-transparent stroke-cyber hover:text-cyber-yellow hover:text-glow-yellow transition-all duration-300 cursor-default">
+          <span 
+            class="text-[clamp(1.5rem,6vw,4.5rem)] font-black uppercase tracking-tighter text-transparent stroke-cyber hover:text-cyber-yellow hover:text-glow-yellow transition-all duration-300 cursor-default"
+          >
             {{ passion }}
           </span>
           <!-- Cyberpunk Separator -->

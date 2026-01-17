@@ -21,6 +21,8 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, reactive, watch } from 'vue';
 import Matter from 'matter-js';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useUiStore } from '~/stores/ui';
 
 const uiStore = useUiStore();
@@ -79,6 +81,8 @@ const codeSymbols = [
 
 onMounted(() => {
   if (!sceneRef.value) return;
+  
+  gsap.registerPlugin(ScrollTrigger);
 
   const element = sceneRef.value;
   currentWidth = element.offsetWidth;
@@ -203,6 +207,37 @@ onMounted(() => {
 
   Matter.World.add(world, [ground, leftWall, rightWall]);
   refreshText();
+
+  // Detach Effect on Scroll
+  ScrollTrigger.create({
+    trigger: element,
+    start: "top top",
+    onUpdate: (self) => {
+      if (self.progress > 0.01 && textBodies.length > 0) {
+        textBodies.forEach(body => {
+          if (body.isStatic) {
+            Matter.Body.setStatic(body, false);
+            // Push them a bit upwards and add random rotation
+            Matter.Body.setAngularVelocity(body, (Math.random() - 0.5) * 0.15);
+            Matter.Body.applyForce(body, body.position, {
+              x: (Math.random() - 0.5) * 0.01,
+              y: -0.02 - Math.random() * 0.03
+            });
+          }
+        });
+      }
+      
+      // Release floor so letters fall away
+      if (self.progress > 0.05) {
+        const bodies = Matter.Composite.allBodies(world);
+        const g = bodies.find(b => b.label === 'Ground');
+        if (g && !g.isSensor) g.isSensor = true;
+      } else if (self.progress <= 0.05) {
+        // Optional: restore ground if scrolling back up quickly? 
+        // But refreshText() might be safer if we want a full reset.
+      }
+    }
+  });
 
   let frameCount = 0;
   const hoveredBodyIds = new Set<number>();
