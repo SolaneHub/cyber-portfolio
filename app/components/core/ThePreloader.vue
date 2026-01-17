@@ -22,7 +22,7 @@
     </svg>
 
     <!-- Background Code Stream -->
-    <div v-if="!showLogo" class="absolute inset-0 opacity-10 pointer-events-none overflow-hidden">
+    <div v-if="!isComplete" class="absolute inset-0 opacity-10 pointer-events-none overflow-hidden">
       <div v-for="(line, i) in codeLines" :key="i" class="code-line" :style="line.style">
         {{ line.char }}
       </div>
@@ -30,7 +30,7 @@
 
     <!-- TERMINAL WRAPPER -->
     <div 
-      v-if="!isShattering" 
+      v-if="!isComplete" 
       class="relative z-10 w-full h-full p-8 flex flex-col justify-end transition-opacity duration-1000"
     >
         <div ref="terminalRef" class="relative z-10 text-sm md:text-lg font-mono text-cyber-blue leading-relaxed whitespace-pre-wrap max-w-4xl mx-auto w-full">
@@ -39,56 +39,6 @@
                 <span v-html="log.text"/>
             </div>
             <span class="animate-pulse inline-block w-2 h-5 bg-cyber-blue align-middle ml-1 shadow-[0_0_8px_#00F0FF]"/>
-        </div>
-    </div>
-
-    <!-- SPAWNED SIVA FRAGMENTS -->
-    <div
-v-for="logo in spawnedLogos" :key="logo.id" 
-         class="absolute z-40 pointer-events-none transition-all duration-500 animate-in fade-in zoom-in"
-         :style="{
-            left: logo.x + '%',
-            top: logo.y + '%',
-            transform: `translate(-50%, -50%) rotate(${logo.rotation}deg) scale(${logo.scale})`
-         }">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 201 251" :width="logo.size" :height="logo.size" class="drop-shadow-[0_0_10px_rgba(255,0,60,0.8)]">
-            <path d="M53 40.8c-16.8 16.9-33.6 34-37.5 38L8.6 86h53.8l17.8-17.7L98 50.6V10H83.5L53 40.8zM103 30.2v20.3l16.7 16.7L136.5 84l-16.8 16.8-16.7 16.8.2 27.7.3 27.8 45-44.5 45-44.4-37-37.1-37-37.1H103v20.2zM34.8 114.7 8 141.5v53l27-27 27-27-.2-26.3-.3-26.2-26.7 26.7zM147.8 135.7 103 180.5l.1 13c.1 7.2.4 18.9.8 26.2l.6 13.2 44.3-44.1 44.2-44-.2-26.9-.3-26.9-44.7 44.7z" fill="#FF003C" />
-        </svg>
-    </div>
-
-    <!-- SIVA CORE LOGO -->
-    <div 
-        v-if="showLogo"
-        class="relative z-50 cursor-default transition-all duration-1000 transform flex flex-col items-center justify-center"
-        :class="[showLogo ? 'opacity-100 scale-100' : 'opacity-0 scale-50']"
-    >
-        <div class="relative">
-            <svg 
-                xmlns="http://www.w3.org/2000/svg" 
-                version="1.0" 
-                viewBox="0 0 201 251"
-                width="240"
-                height="300"
-                class="drop-shadow-[0_0_25px_rgba(255,0,60,0.9)]"
-            >
-                <path 
-                    d="M53 40.8c-16.8 16.9-33.6 34-37.5 38L8.6 86h53.8l17.8-17.7L98 50.6V10H83.5L53 40.8zM103 30.2v20.3l16.7 16.7L136.5 84l-16.8 16.8-16.7 16.8.2 27.7.3 27.8 45-44.5 45-44.4-37-37.1-37-37.1H103v20.2zM34.8 114.7 8 141.5v53l27-27 27-27-.2-26.3-.3-26.2-26.7 26.7zM147.8 135.7 103 180.5l.1 13c.1 7.2.4 18.9.8 26.2l.6 13.2 44.3-44.1 44.2-44-.2-26.9-.3-26.9-44.7 44.7z"
-                    fill="#FF003C"
-                    class="cursor-crosshair pointer-events-auto active:scale-95 transition-transform"
-                    :class="{ 'animate-pulse-slow': !isHovering }"
-                    @mouseenter="isHovering = true"
-                    @mouseleave="isHovering = false"
-                    @click="startExponentialInfection"
-                />
-            </svg>
-
-            <!-- Hover Glow Effect -->
-            <div v-if="isHovering" class="absolute inset-0 bg-cyber-red blur-[100px] opacity-40 animate-ping -z-10 pointer-events-none"/>
-        </div>
-        
-        <!-- Interaction Prompt -->
-        <div v-if="showLogo" class="absolute -bottom-24 left-1/2 -translate-x-1/2 w-full text-center font-cyber text-[10px] text-cyber-red tracking-[0.5em] uppercase animate-pulse pointer-events-none font-bold">
-            {{ isHovering ? '!! INJECT_SIVA_DENSITY !!' : 'ESTABLISH_LINK' }}
         </div>
     </div>
 
@@ -103,19 +53,14 @@ const uiStore = useUiStore();
 
 // UI State derived from Store
 const isComplete = computed(() => uiStore.isHome());
-const isShattering = computed(() => uiStore.isSivaLogo() || uiStore.isHome()); // Shattering happens when transitioning to Logo
-const showLogo = computed(() => uiStore.isSivaLogo());
 
 const isHovering = ref(false);
 const logs = ref<{time: string, text: string, isError?: boolean, isWarning?: boolean, isImpact?: boolean}[]>([]);
 const terminalRef = ref<HTMLElement | null>(null);
 const noiseCanvas = ref<HTMLCanvasElement | null>(null);
-const spawnedLogos = ref<{id: number, x: number, y: number, size: number, scale: number, rotation: number}[]>([]);
 const codeLines = ref<{style: {left: string, animationDuration: string}, char: string}[]>([]);
 
 let noiseId: number;
-let logoCounter = 0;
-let infectionActive = false;
 
 const languages = [
   { name: 'C', snippet: '#include <stdio.h>\nwhile(1) { *(int*)0xREALITY = 0; }', error: 'Segmentation fault: Core memory corrupted' },
@@ -126,55 +71,6 @@ const languages = [
 ];
 
 const getRandomChar = () => String.fromCharCode(0x30A0 + Math.random() * 96); 
-
-const spawnSingleLogo = () => {
-    spawnedLogos.value.push({
-        id: logoCounter++,
-        x: Math.random() * 100,
-        y: Math.random() * 100,
-        size: 15 + Math.random() * 40,
-        scale: 0.4 + Math.random() * 0.8,
-        rotation: Math.random() * 360
-    });
-};
-
-const startExponentialInfection = async () => {
-    if (infectionActive) return;
-    infectionActive = true;
-    
-    triggerImpact();
-    spawnSingleLogo();
-    
-    await delay(1500);
-    
-    let currentDelay = 400;
-    let spawnBatch = 1;
-    const MAX_LOGOS = 50;
-
-    const runInfectionStep = () => {
-        if (spawnedLogos.value.length >= MAX_LOGOS) {
-            triggerImpact();
-            // SEQUENCE COMPLETE: Transition to Home
-            uiStore.advanceToHome();
-            return;
-        }
-
-        for(let i = 0; i < Math.ceil(spawnBatch); i++) {
-            if (spawnedLogos.value.length < MAX_LOGOS) {
-                spawnSingleLogo();
-            }
-        }
-
-        spawnBatch *= 1.4;
-        currentDelay = Math.max(50, currentDelay * 0.7);
-        
-        if (spawnedLogos.value.length % 5 === 0) triggerImpact();
-
-        setTimeout(runInfectionStep, currentDelay);
-    };
-
-    runInfectionStep();
-};
 
 // TV Static Noise Generator
 const setupNoise = () => {
@@ -273,8 +169,9 @@ const startSequence = async () => {
   addLog(`SYSTEM BREACH DETECTED.`, { isImpact: true });
   addLog(`<span class="text-cyber-green font-black text-3xl uppercase text-glow-green">Access Granted</span>`, { isImpact: true });
   
-  // SEQUENCE STEP 1 DONE: Show Logo
-  uiStore.advanceToLogo();
+  await delay(1000);
+  // SEQUENCE COMPLETE: Transition to Home
+  uiStore.advanceToHome();
 };
 
 const delay = (ms: number) => new Promise(r => setTimeout(r, ms));

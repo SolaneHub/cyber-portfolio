@@ -39,7 +39,7 @@
       <!-- Floating Logo / Title Overlay -->
       <div ref="overlay" class="absolute inset-0 flex flex-col items-center justify-center z-40 pointer-events-none">
         <h1 class="logo-text text-8xl md:text-[12rem] font-black tracking-tighter opacity-0 scale-150">
-          SIVA<span class="text-cyan-500">_</span>
+          CYBER<span class="text-cyan-500">_</span>
         </h1>
         <div class="hud-box opacity-0 mt-4 px-6 py-2 border border-cyan-500/30 bg-cyan-500/5 backdrop-blur-sm">
           <p class="font-mono text-xs tracking-[0.5em] text-cyan-400">NEO_CITY // ALT_REALITY</p>

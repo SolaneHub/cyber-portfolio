@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 
-export type AppPhase = 'HACKING' | 'SIVA_LOGO' | 'HOME';
+export type AppPhase = 'HACKING' | 'HOME';
 export type Section = 'HERO' | 'ABOUT' | 'PROJECTS' | 'PASSIONS' | 'FOOTER';
 
 export const useUiStore = defineStore('ui', () => {
@@ -13,7 +13,6 @@ export const useUiStore = defineStore('ui', () => {
   
   // Helpers to check state easily in templates
   const isHacking = () => currentPhase.value === 'HACKING';
-  const isSivaLogo = () => currentPhase.value === 'SIVA_LOGO';
   const isHome = () => currentPhase.value === 'HOME';
 
   const setPhase = (phase: AppPhase) => {
@@ -32,10 +31,6 @@ export const useUiStore = defineStore('ui', () => {
     isHovering.value = hovering;
   };
 
-  const advanceToLogo = () => {
-    currentPhase.value = 'SIVA_LOGO';
-  };
-
   const advanceToHome = () => {
     currentPhase.value = 'HOME';
   };
@@ -46,13 +41,11 @@ export const useUiStore = defineStore('ui', () => {
     isHeroVisible,
     isHovering,
     isHacking,
-    isSivaLogo,
     isHome,
     setPhase,
     setActiveSection,
     setHeroVisible,
     setIsHovering,
-    advanceToLogo,
     advanceToHome
   };
 });
