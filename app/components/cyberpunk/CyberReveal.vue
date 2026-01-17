@@ -10,8 +10,8 @@ import { useCyberText } from '~/composables/useCyberText';
 
 interface Props {
   tag?: string;
-  animation?: 'scramble' | 'glitch' | 'scrub' | 'none';
-  text?: string; // Optional: if provided, overrides slot content for scramble effect
+  animation?: 'scramble' | 'glitch' | 'scrub' | 'typewriter' | 'none';
+  text?: string; // Optional: if provided, overrides slot content for scramble/typewriter effects
   duration?: number;
   delay?: number;
   class?: string;
@@ -28,7 +28,7 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const textElement = ref<HTMLElement | null>(null);
-const { scrambleReveal, glitchReveal, scrubReveal } = useCyberText();
+const { scrambleReveal, glitchReveal, scrubReveal, typewriterReveal } = useCyberText();
 
 const customClass = computed(() => {
   return `${props.class} ${props.animation !== 'none' && props.autoTrigger ? 'opacity-0' : ''}`; 
@@ -59,6 +59,9 @@ onMounted(() => {
       glitchReveal(textElement.value, options);
     } else if (props.animation === 'scrub') {
       scrubReveal(textElement.value, options);
+    } else if (props.animation === 'typewriter') {
+      const content = props.text || textElement.value.innerText;
+      typewriterReveal(textElement.value, content, options);
     }
   }, 100);
 });

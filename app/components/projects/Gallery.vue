@@ -1,11 +1,5 @@
 <template>
   <section id="projects" class="min-h-screen bg-cyber-black py-20 px-8 pl-20 lg:pl-48 lg:px-16 border-b border-cyber-blue/10">
-    <!-- Section Header -->
-    <div class="flex items-center gap-4 mb-16">
-      <div class="w-2 h-2 bg-cyber-yellow shadow-[0_0_12px_#FCEE0A]" />
-      <h2 class="text-xs md:text-sm tracking-[0.4em] text-cyber-yellow uppercase font-black">ARCHIVE_DATA // SELECTED_WORKS</h2>
-    </div>
-
     <!-- Projects List -->
     <div class="flex flex-col">
       <div 

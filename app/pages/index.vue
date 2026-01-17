@@ -97,6 +97,9 @@ onUnmounted(() => {
     <!-- Panels Wrapper -->
     <div class="relative h-screen w-full overflow-hidden">
       
+      <!-- Global Section Header -->
+      <CyberpunkSectionHeader />
+
       <!-- About Me Section -->
       <section id="about" class="scroll-panel absolute inset-0">
         <HomeAboutSection />
@@ -120,9 +123,9 @@ onUnmounted(() => {
     </div>
 
     <!-- Persistent Passions Ticker -->
-    <div class="fixed bottom-0 left-0 w-full z-50 pointer-events-none pb-4 lg:pb-8">
+    <!-- <div class="fixed bottom-0 left-0 w-full z-50 pointer-events-none pb-4 lg:pb-8">
        <HomePassionsTicker class="opacity-20" />
-    </div>
+    </div> -->
 
   </div>
 </template>

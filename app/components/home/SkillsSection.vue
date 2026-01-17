@@ -1,11 +1,6 @@
 <template>
   <section id="skills" class="min-h-screen bg-cyber-black py-20 px-8 pl-20 lg:pl-48 flex flex-col justify-center">
     <div class="max-w-4xl">
-      <div class="flex items-center gap-4 mb-12">
-        <div class="w-2 h-2 bg-cyber-blue shadow-[0_0_12px_#00F0FF]" />
-        <h2 class="text-xs md:text-sm tracking-[0.4em] text-cyber-blue uppercase font-black">TECH_STACK</h2>
-      </div>
-      
       <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
         <div v-for="(category, index) in skills" :key="index" class="space-y-6">
           <h3 class="text-2xl font-black text-white uppercase italic border-l-4 border-cyber-blue pl-4">

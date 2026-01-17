@@ -169,9 +169,48 @@ export function useCyberText() {
     return tl;
   };
 
+  /**
+   * Typewriter Reveal Effect
+   * Simulates code being typed character by character.
+   */
+  const typewriterReveal = (
+    element: HTMLElement,
+    finalText?: string,
+    options: CyberTextOptions = {}
+  ) => {
+    if (!element) return;
+
+    const originalText = finalText || element.innerText;
+    const duration = options.duration || 1.0;
+    const delay = options.delay || 0;
+    
+    // Initial state: empty or showing a cursor
+    element.innerText = '';
+    
+    const progress = { value: 0 };
+    const textLength = originalText.length;
+
+    const tl = gsap.timeline({
+      delay: delay
+    });
+
+    tl.to(progress, {
+      value: textLength,
+      duration: duration,
+      ease: "none",
+      onUpdate: () => {
+        const currentLength = Math.floor(progress.value);
+        element.innerText = originalText.slice(0, currentLength) + (currentLength < textLength ? '_' : '');
+      }
+    });
+
+    return tl;
+  };
+
   return {
     scrambleReveal,
     glitchReveal,
-    scrubReveal
+    scrubReveal,
+    typewriterReveal
   };
 }

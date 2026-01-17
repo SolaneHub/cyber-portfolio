@@ -3,11 +3,6 @@
     <div class="absolute inset-0 bg-grid opacity-10 pointer-events-none" />
     
     <div class="max-w-4xl relative z-10">
-      <div class="flex items-center gap-4 mb-12">
-        <div class="w-2 h-2 bg-cyber-red shadow-[0_0_12px_#FF003C]" />
-        <h2 class="text-xs md:text-sm tracking-[0.4em] text-cyber-red uppercase font-black">ESTABLISH_CONNECTION</h2>
-      </div>
-
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-16">
         <div>
           <h3 class="text-5xl md:text-7xl font-black text-white uppercase leading-none mb-8">

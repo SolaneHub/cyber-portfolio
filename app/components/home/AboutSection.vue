@@ -9,22 +9,6 @@
         <div class="absolute inset-0 bg-gradient-to-b from-transparent to-cyber-blue/5 pointer-events-none"/>
         <div class="absolute top-0 right-0 w-1/3 h-full bg-gradient-to-l from-cyber-yellow/10 to-transparent pointer-events-none"/>
 
-        <!-- 1. Header -->
-        <div class="reveal-group opacity-0 -translate-x-12 max-w-xl">
-          <div class="flex items-center gap-4 mb-6">
-            <div class="w-2 h-2 md:w-3 md:h-3 bg-cyber-yellow shadow-[0_0_12px_#FCEE0A]" :style="{ backgroundColor: 'var(--cyber-yellow)' }"/>
-            <CyberReveal 
-              animation="scramble" 
-              :duration="1" 
-              tag="h2" 
-              class="text-xs md:text-sm tracking-[0.4em] text-cyber-yellow uppercase font-black cursor-default" 
-              :style="{ color: 'var(--cyber-yellow)' }"
-            >
-              IDENTITY_VERIFICATION
-            </CyberReveal>
-          </div>
-        </div>
-
         <!-- 2. Main Title -->
         <div class="reveal-group opacity-0 -translate-x-12 max-w-5xl">
           <h3 class="text-5xl md:text-7xl lg:text-9xl font-black leading-[0.9] uppercase tracking-tighter mb-8 text-white cursor-default">
