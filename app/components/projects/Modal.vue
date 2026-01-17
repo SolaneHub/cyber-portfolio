@@ -1,5 +1,5 @@
 <template>
-  <Transition name="overlay-fade">
+  <Transition name="overlay-zoom">
     <div 
       v-if="store.selectedProject" 
       class="fixed inset-0 z-[100] bg-cyber-black overflow-hidden font-cyber"
@@ -9,17 +9,6 @@
       <div class="absolute inset-0 pointer-events-none z-0 opacity-[0.05] noise-bg"/>
       <div class="absolute inset-0 pointer-events-none z-0 bg-scanlines opacity-[0.03]"/>
       
-      <!-- Fixed Close Button -->
-      <button 
-        class="fixed top-8 right-8 z-[110] text-cyber-yellow hover:text-white transition-all flex items-center gap-4 group"
-        @click="store.closeProject"
-      >
-        <span class="text-xs font-bold uppercase tracking-[0.3em] opacity-0 group-hover:opacity-100 transition-opacity">TERMINATE_SESSION</span>
-        <div class="w-12 h-12 border-2 border-cyber-yellow rounded-none flex items-center justify-center group-hover:bg-cyber-yellow group-hover:text-cyber-black transition-all clip-cyber-tl shadow-[0_0_10px_rgba(252,238,10,0.3)]">
-          <svg width="16" height="16" viewBox="0 0 12 12" fill="none"><path d="M1 1L11 11M11 1L1 11" stroke="currentColor" stroke-width="2"/></svg>
-        </div>
-      </button>
-
       <!-- Scroll Progress Bar -->
       <div class="fixed top-0 left-0 w-2 h-full bg-cyber-blue/10 z-[110]">
         <div ref="progressBar" class="w-full bg-cyber-blue origin-top scale-y-0 h-full shadow-[0_0_15px_#00F0FF]"/>
@@ -30,6 +19,7 @@
         ref="scrollContainer" 
         class="h-full overflow-y-auto overflow-x-hidden scroll-smooth snap-y snap-mandatory relative z-10"
         data-lenis-prevent
+        @wheel="handleWheel"
       >
         
         <!-- Page 1: Introduction -->
@@ -127,6 +117,16 @@ const displayProject = ref(store.selectedProject);
 let st: ScrollTrigger | null = null;
 let revealTriggers: ScrollTrigger[] = [];
 
+// Handle scroll back to close
+const handleWheel = (e: WheelEvent) => {
+  if (!scrollContainer.value) return;
+  
+  // If at top and scrolling up
+  if (scrollContainer.value.scrollTop <= 0 && e.deltaY < -10) {
+    store.closeProject();
+  }
+};
+
 const initAnimations = () => {
   if (!scrollContainer.value) return;
 
@@ -204,19 +204,20 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.overlay-fade-enter-active,
-.overlay-fade-leave-active {
+.overlay-zoom-enter-active,
+.overlay-zoom-leave-active {
   transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: center center;
 }
 
-.overlay-fade-enter-from {
+.overlay-zoom-enter-from {
   opacity: 0;
-  transform: translateY(100%);
+  transform: scale(0.9);
 }
 
-.overlay-fade-leave-to {
+.overlay-zoom-leave-to {
   opacity: 0;
-  transform: translateY(-100%);
+  transform: scale(0.9);
 }
 
 .section-page {

@@ -1,120 +1,88 @@
 <template>
-  <div ref="sectionRef" class="w-full h-screen bg-cyber-black font-cyber overflow-hidden">
-    <div class="h-full flex flex-col px-4 md:px-16 py-8 md:py-12 relative">
+  <div ref="sectionRef" class="w-full h-screen bg-cyber-black font-cyber overflow-hidden relative">
+    
+    <!-- Fixed Background Elements (Stars/Grid) that don't zoom -->
+    <div class="fixed inset-0 pointer-events-none z-0">
+      <div class="absolute inset-0 bg-grid opacity-20"/>
+      <div class="absolute inset-0 bg-scanlines opacity-10"/>
+    </div>
+
+    <!-- Container for the Zoom Effect -->
+    <div class="relative w-full h-full overflow-hidden flex items-center justify-center perspective-container">
       
-      <!-- Title -->
-      <div class="mb-8 md:mb-12 flex flex-col gap-1 z-50">
-        <div class="flex flex-col gap-1 w-fit">
-          <h2 class="text-xs md:text-sm font-bold uppercase tracking-[0.4em] text-cyber-yellow">
-            DATABANK // PROJECTS ({{ projects.length }})
-          </h2>
-          <div class="h-[2px] w-full bg-cyber-yellow shadow-[0_0_8px_#FCEE0A]"/>
-        </div>
+      <!-- HUD Header (Fixed UI) -->
+      <div class="absolute top-8 left-8 md:left-16 z-50 flex flex-col gap-1 pointer-events-none mix-blend-difference">
+        <h2 class="text-xs md:text-sm font-bold uppercase tracking-[0.4em] text-cyber-yellow">
+          DATABANK // SCATTERED_NET
+        </h2>
+        <div class="h-[2px] w-24 bg-cyber-yellow shadow-[0_0_8px_#FCEE0A]"/>
       </div>
 
-      <!-- Horizontal Stacking Container -->
-      <div ref="cardsContainer" class="relative flex-grow flex items-center justify-center">
+      <!-- The "World" that scales up -->
+      <div ref="cardsContainer" class="relative w-full h-full flex items-center justify-center transform-style-3d">
+        
         <div 
           v-for="(project, index) in projects" 
           :key="index"
           :ref="(el) => { if(el) projectRefs[index] = el as HTMLElement }"
-          class="project-item group absolute w-[85vw] md:w-[70vw] max-w-6xl cursor-pointer will-change-transform"
-          :style="{ zIndex: index + 10 }"
-          @click="open(project)"
-          @mouseenter="handleMouseEnter(project)"
-          @mouseleave="handleMouseLeave(project)"
+          class="project-card absolute group hover:z-50 transition-all duration-300"
+          :class="getScatterClasses(index)"
         >
-          <!-- Project Content -->
-          <div class="relative w-full aspect-[16/9] bg-cyber-gray clip-cyber border-r-4 border-b-4 border-transparent group-hover:border-cyber-blue transition-all duration-300 overflow-hidden mb-6 shadow-[0_0_50px_rgba(0,0,0,0.9)]">
-             <!-- Background Grid -->
-             <div class="absolute inset-0 bg-grid opacity-10"/>
-
-             <!-- Index Number -->
-             <div class="absolute top-6 left-8 flex flex-col items-center gap-1 z-10">
-               <span class="text-xs md:text-sm font-black text-cyber-blue drop-shadow-[0_0_5px_#00F0FF]">ID_0{{ index + 1 }}</span>
-               <div class="w-[1px] h-8 bg-cyber-blue/40"/>
-             </div>
-
-             <!-- Decoration Corners -->
-             <div class="absolute top-4 right-4 w-8 h-8 border-t-2 border-r-2 border-white/20 group-hover:border-cyber-yellow transition-colors"/>
-             <div class="absolute bottom-4 left-4 w-8 h-8 border-b-2 border-l-2 border-white/20 group-hover:border-cyber-yellow transition-colors"/>
-             
-             <!-- Video/Media Container -->
-             <div class="absolute inset-0 z-0">
-               <video
-                 v-if="project.name === 'PokeMMO Compendium'"
-                 ref="pokemonVideo"
-                 loop
-                 muted
-                 playsinline
-                 preload="auto"
-                 class="w-full h-full object-cover transition-opacity duration-700 grayscale group-hover:grayscale-0 opacity-20 group-hover:opacity-60"
-               >
-                 <source :src="currentPokemonVideo" type="video/mp4">
-               </video>
-               <!-- Fallback overlay -->
-               <div v-else class="w-full h-full bg-cyber-blue opacity-5 group-hover:opacity-20 transition-opacity duration-500"/>
+          <!-- Card Content -->
+          <div class="relative w-[300px] sm:w-[400px] md:w-[500px] aspect-[4/3] bg-cyber-black border border-cyber-blue/30 hover:border-cyber-yellow hover:shadow-[0_0_30px_rgba(252,238,10,0.3)] transition-all duration-300 clip-cyber flex flex-col overflow-hidden">
+            
+            <!-- Image/Video Area -->
+            <div class="relative h-2/3 w-full overflow-hidden bg-cyber-gray/20">
+               <!-- Background Placeholder -->
+               <div class="absolute inset-0 z-0">
+                 <div class="w-full h-full bg-cyber-blue/10 group-hover:bg-cyber-blue/20 transition-all"/>
+               </div>
                
-               <!-- Glitch Scanline -->
-               <div class="absolute inset-0 bg-scanlines opacity-20 pointer-events-none"/>
-             </div>
-
-             <!-- Project Title Center -->
-             <div class="absolute inset-0 flex flex-col items-center justify-center z-10 px-4">
-                <div class="project-title-wrapper transition-all duration-500 group-hover:scale-110">
-                   <h3 class="text-3xl sm:text-5xl md:text-8xl font-black uppercase tracking-tighter text-white group-hover:text-cyber-yellow group-hover:text-glow-yellow transition-all duration-300 text-center break-words whitespace-normal max-w-full">
-                     {{ project.name }}
-                   </h3>
-                </div>
-                
-                <!-- Hover Hint: View Project -->
-                <div class="mt-8 px-8 py-3 bg-cyber-yellow text-cyber-black font-black text-xs uppercase tracking-[0.3em] clip-cyber 
-                            opacity-0 translate-y-8 group-hover:opacity-100 group-hover:translate-y-0 
-                            transition-all duration-500 ease-out pointer-events-none shadow-[0_0_20px_rgba(252,238,10,0.5)]">
-                  INITIALIZE_LINK
-                </div>
-             </div>
-
-             <!-- Bottom Info HUD -->
-             <div class="absolute bottom-6 right-8 flex flex-col items-end font-mono text-[10px] text-cyber-blue/60 group-hover:text-cyber-blue transition-colors">
-               <span>LATENCY: 4ms</span>
-               <span>AUTH_LEVEL: ROOT</span>
-             </div>
-          </div>
-
-          <!-- Project Info Footer -->
-          <div class="flex justify-between items-end w-full px-4 border-l-2 border-cyber-yellow/20 bg-cyber-black/95 backdrop-blur-md py-4">
-            <div class="flex flex-col">
-              <span class="text-xs font-bold text-cyber-blue tracking-widest uppercase mb-1">DESIGNATION</span>
-              <span class="text-xl md:text-4xl font-black text-white group-hover:text-cyber-yellow transition-colors tracking-tighter cursor-pointer">{{ project.role }}</span>
+               <!-- Glitch Overlay -->
+               <div class="absolute inset-0 bg-scanlines opacity-30 pointer-events-none"/>
+               
+               <!-- Index Badge -->
+               <div class="absolute top-2 left-2 bg-black/80 px-2 py-1 border border-cyber-blue/50">
+                 <span class="text-[10px] font-mono text-cyber-blue">ID_{{ index + 1 }}</span>
+               </div>
             </div>
-            <div class="flex flex-col items-end">
-               <span class="text-xs font-bold text-cyber-red tracking-widest uppercase mb-1">TIMESTAMP</span>
-               <span class="text-lg md:text-2xl font-mono text-gray-500 group-hover:text-white transition-colors">{{ project.year }}</span>
+
+            <!-- Info Area -->
+            <div class="h-1/3 w-full p-4 flex flex-col justify-between bg-black/80 backdrop-blur-sm relative">
+              <div class="absolute top-0 right-0 w-4 h-4 border-t border-r border-cyber-yellow opacity-0 group-hover:opacity-100 transition-opacity"/>
+              
+              <div>
+                <h3 class="text-xl md:text-2xl font-black uppercase text-white group-hover:text-cyber-yellow transition-colors truncate">
+                  {{ project.name }}
+                </h3>
+                <span class="text-xs font-mono text-cyber-blue/60 uppercase tracking-widest">{{ project.role }}</span>
+              </div>
+
+              <div class="flex justify-between items-end border-t border-white/10 pt-2 mt-2">
+                <span class="text-[10px] text-gray-500 font-mono">{{ project.year }}</span>
+                <span class="text-[10px] text-cyber-yellow opacity-0 group-hover:opacity-100 transition-opacity animate-pulse">
+                  >> INITIALIZE
+                </span>
+              </div>
             </div>
+
           </div>
         </div>
+
       </div>
 
-      <!-- HUD Progress Indicator -->
-      <div class="absolute bottom-12 left-4 md:left-16 right-4 md:right-16 z-50 flex flex-col gap-2">
-        <div class="flex justify-between items-end font-mono text-[10px] text-cyber-blue">
-            <span class="animate-pulse">ACCESSING_FILES...</span>
-            <span>{{ Math.round(scrollProgress * 100) }}%</span>
-        </div>
-        <div class="h-1 w-full bg-cyber-blue/20 overflow-hidden">
-            <div 
-                class="h-full bg-cyber-blue shadow-[0_0_10px_#00F0FF] transition-all duration-150 ease-out"
-                :style="{ width: `${scrollProgress * 100}%` }"
-            />
-        </div>
+      <!-- Zoom Progress HUD -->
+      <div class="absolute bottom-8 right-8 z-50 font-mono text-xs text-cyber-blue/50 flex flex-col items-end">
+        <span>ZOOM_LEVEL: {{ (zoomLevel * 100).toFixed(0) }}%</span>
+        <span>TARGET_LOCK: {{ projects?.[0]?.name || 'UNKNOWN' }}</span>
       </div>
+
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, onMounted, onUnmounted, watch } from 'vue';
 import { useProjectStore } from '~/stores/projects';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -132,33 +100,10 @@ const store = useProjectStore();
 const sectionRef = ref<HTMLElement | null>(null);
 const cardsContainer = ref<HTMLElement | null>(null);
 const projectRefs = ref<HTMLElement[]>([]);
-const pokemonVideo = ref<HTMLVideoElement[]>([]);
-const scrollProgress = ref(0);
+const zoomLevel = ref(1);
+const isOpening = ref(false); // Lock to prevent multiple triggers
 
 const currentPokemonVideo = '/pokemon.mp4';
-
-const handleMouseEnter = (project: ProjectItem) => {
-  if (project.name === 'PokeMMO Compendium') {
-    const videoEl = pokemonVideo.value[0];
-    if (videoEl) {
-      videoEl.play().catch((error: Error) => {
-        if (error.name !== 'AbortError') {
-          console.warn('Video play failed:', error);
-        }
-      });
-    }
-  }
-};
-
-const handleMouseLeave = (project: ProjectItem) => {
-  if (project.name === 'PokeMMO Compendium') {
-    const videoEl = pokemonVideo.value[0];
-    if (videoEl) {
-      videoEl.pause();
-      videoEl.currentTime = 0;
-    }
-  }
-};
 
 const projects: ProjectItem[] = [
   { name: "PokeMMO Compendium", role: "Lead Developer", year: "2023", color: "#FF6347" },
@@ -167,58 +112,95 @@ const projects: ProjectItem[] = [
   { name: "DDM Solutions", role: "Creative Developer", year: "2025", color: "#DA70D6" },
 ];
 
+// Returns Tailwind classes for scattered positioning
+const getScatterClasses = (index: number) => {
+  // Index 0 is our TARGET (Center)
+  if (index === 0) return 'z-40 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2';
+  
+  // Others scattered around
+  const positions = [
+    '', // Placeholder for index 0
+    'top-[10%] left-[10%] -rotate-6 z-10',    // Top Left
+    'bottom-[15%] right-[10%] rotate-3 z-20', // Bottom Right
+    'top-[20%] right-[15%] -rotate-3 z-30',   // Top Right
+    'bottom-[20%] left-[15%] rotate-6 z-10',  // Bottom Left (if needed)
+  ];
+  return positions[index] || 'top-1/2 left-1/2';
+};
+
 const open = (project: ProjectItem) => {
+  if (isOpening.value) return;
+  isOpening.value = true;
   store.openProject(project.name, project.color);
 };
+
+// Reset lock when modal closes
+watch(() => store.selectedProject, (val) => {
+  if (!val) {
+     // Small delay to allow scroll back or reset
+     setTimeout(() => {
+       isOpening.value = false;
+       
+       // Verify scroll position and reset if still at the end
+       if (ScrollTrigger.getAll().length > 0) {
+         const st = ScrollTrigger.getAll()[0]; 
+         if (st && st.progress > 0.95) {
+            // Scroll back slightly to exit the "hot zone" (90% of the distance)
+            const scrollPos = st.start + (st.end - st.start) * 0.9;
+            window.scrollTo({ top: scrollPos, behavior: 'auto' });
+         }
+       }
+     }, 500);
+  }
+});
 
 onMounted(() => {
   if (!sectionRef.value || !cardsContainer.value) return;
 
-  const cards = projectRefs.value;
-  
-  // Reset scroll progress for refresh
-  scrollProgress.value = 0;
-
-  // Initial state: first card in center, others far right
-  gsap.set(cards.slice(1), { x: () => window.innerWidth });
-
-  const tl = gsap.timeline({
+  const timeline = gsap.timeline({
     scrollTrigger: {
       trigger: sectionRef.value,
       start: "top top",
-      end: () => `+=${cards.length * 80}%`, // Further reduced for overall snappiness
-      pin: true,
-      scrub: 0.6, // Even more responsive
+      end: "+=2500", // Significantly faster zoom
+      pin: true,     // Pin the section while scrolling
+      scrub: 0.1,    // Balanced scrub
       onUpdate: (self) => {
-        scrollProgress.value = self.progress;
+        zoomLevel.value = 1 + (self.progress * 11);
+        
+        // Trigger open near the end of the scroll
+        if (self.progress > 0.98 && !store.selectedProject && !isOpening.value) {
+           const target = projects[0];
+           if (target) open(target);
+        }
       }
     }
   });
 
-  cards.forEach((card, index) => {
-    if (index === 0) return;
+  // Animation: Slow, controlled zoom into the center
+  timeline.to(cardsContainer.value, {
+    z: 800, 
+    ease: "none", 
+    duration: 1
+  }, 0);
 
-    // Shift start time so the first transition (index 1) starts at 0
-    const startTime = index - 1;
+  // Gentle fade out/move aside for other cards
+  projectRefs.value.forEach((card, index) => {
+    if (index === 0) return; 
+    
+    const isLeft = index === 1 || index === 4;
+    const isTop = index === 1 || index === 3;
+    
+    // Minimal movement, just enough to clear the center view
+    const distanceMult = 0.5; 
 
-    // Direct overlap animation
-    tl.to(card, {
-      x: 0,
-      ease: "none",
-    }, startTime);
-
-    // Stacking effects for ALL previous cards
-    for(let i = 0; i < index; i++) {
-        const prevCard = cards[i];
-        if (prevCard) {
-            tl.to(prevCard, {
-                scale: 1 - (index - i) * 0.04,
-                x: -(index - i) * 30,
-                opacity: 1 - (index - i) * 0.1,
-                ease: "none"
-            }, startTime);
-        }
-    }
+    timeline.to(card, {
+      xPercent: (isLeft ? -100 : 100) * distanceMult, 
+      yPercent: (isTop ? -100 : 100) * distanceMult,
+      opacity: 0, 
+      rotation: isLeft ? -20 : 20, // Reduced rotation
+      ease: "none", 
+      duration: 0.8 // Fade out slightly before the end
+    }, 0); 
   });
 });
 
@@ -228,8 +210,16 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+.perspective-container {
+  perspective: 1000px;
+}
+
+.transform-style-3d {
+  transform-style: preserve-3d;
+}
+
 .bg-grid {
-  background-size: 30px 30px;
+  background-size: 50px 50px;
   background-image:
     linear-gradient(to right, rgba(0, 240, 255, 0.05) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(0, 240, 255, 0.05) 1px, transparent 1px);
@@ -245,6 +235,6 @@ onUnmounted(() => {
 }
 
 .will-change-transform {
-  will-change: transform, opacity;
+  will-change: transform;
 }
 </style>
