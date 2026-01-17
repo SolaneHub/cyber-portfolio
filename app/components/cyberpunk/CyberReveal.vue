@@ -31,7 +31,7 @@ const textElement = ref<HTMLElement | null>(null);
 const { scrambleReveal, glitchReveal, scrubReveal, typewriterReveal } = useCyberText();
 
 const customClass = computed(() => {
-  return `cyber-reveal-ins ${props.class} ${props.animation !== 'none' ? 'opacity-0' : ''}`; 
+  return `cyber-reveal-ins ${props.class} ${props.animation !== 'none' ? 'initial-hidden' : ''}`; 
 });
 
 onMounted(() => {
@@ -56,3 +56,9 @@ onMounted(() => {
   }
 });
 </script>
+
+<style scoped>
+.initial-hidden {
+  opacity: 0;
+}
+</style>

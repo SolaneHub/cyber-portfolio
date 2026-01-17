@@ -1,12 +1,12 @@
 <template>
-  <section id="projects" class="min-h-screen bg-cyber-black py-20 px-8 pl-20 lg:pl-48 lg:px-16 border-b border-cyber-blue/10 overflow-y-auto custom-scrollbar">
+  <section id="projects" class="h-full bg-cyber-black py-20 px-8 pl-20 lg:pl-48 lg:px-16 border-b border-cyber-blue/10 overflow-y-auto custom-scrollbar">
     <!-- Projects List -->
     <div class="flex flex-col">
       <div 
         v-for="(project, name) in projects" 
         :key="name"
         @click="openProject(project)"
-        class="project-item group relative border-b border-white/5 py-12 md:py-20 cursor-pointer overflow-hidden transition-all duration-500 hover:bg-white/[0.02]"
+        class="project-item reveal-group group relative border-b border-white/5 py-12 md:py-20 cursor-pointer overflow-hidden transition-all duration-500 hover:bg-white/[0.02]"
       >
         <!-- Background Reveal Text (Glitchy) -->
         <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-5 pointer-events-none transition-opacity duration-700">

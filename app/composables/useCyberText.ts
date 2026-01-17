@@ -183,7 +183,17 @@ export function useCyberText() {
   ) => {
     if (!element) return;
 
-    const originalText = finalText || element.innerText;
+    // Kill existing typewriter animation on this element if any
+    if ((element as any)._cyberTypewriterTl) {
+      (element as any)._cyberTypewriterTl.kill();
+    }
+
+    const originalText = finalText || (element as any)._originalText || element.innerText;
+    // Store original text to restore it on subsequent reveals
+    if (!(element as any)._originalText) {
+      (element as any)._originalText = originalText;
+    }
+    
     const duration = options.duration || 1.0;
     const delay = options.delay || 0;
     
@@ -202,7 +212,10 @@ export function useCyberText() {
         start: "top 90%",
         toggleActions: "play none none none",
       } : undefined,
-      delay: delay
+      delay: delay,
+      onComplete: () => {
+        (element as any)._cyberTypewriterTl = null;
+      }
     });
 
     tl.to(progress, {
@@ -214,6 +227,9 @@ export function useCyberText() {
         element.innerText = originalText.slice(0, currentLength) + (currentLength < textLength ? '_' : '');
       }
     });
+
+    // Store reference to kill it later if needed
+    (element as any)._cyberTypewriterTl = tl;
 
     return tl;
   };

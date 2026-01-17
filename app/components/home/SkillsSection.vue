@@ -47,3 +47,4 @@ const skills = [
   }
 ];
 </script>
+

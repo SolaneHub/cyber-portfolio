@@ -4,7 +4,7 @@
     
     <div class="max-w-4xl relative z-10">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-16">
-        <div>
+        <div class="reveal-group">
           <h3 class="text-5xl md:text-7xl font-black text-white uppercase leading-none mb-8">
             <CyberReveal animation="typewriter" :duration="0.8" :auto-trigger="false">
               Let's <span class="text-cyber-red">talk</span>.

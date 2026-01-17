@@ -19,15 +19,18 @@ const sections: { id: string; type: Section }[] = [
 ];
 
 let ctx: gsap.Context;
+let lastRevealedSection = ref<Section | null>(null);
 
-const revealSectionElements = (panel: HTMLElement) => {
-  if (!panel) return;
-  const elements = panel.querySelectorAll('.cyber-reveal-ins, .project-item');
+const revealSectionElements = (panel: HTMLElement, sectionType: Section) => {
+  if (!panel || lastRevealedSection.value === sectionType) return;
+  
+  lastRevealedSection.value = sectionType;
+  const elements = panel.querySelectorAll('.cyber-reveal-ins');
   elements.forEach((el, idx) => {
     typewriterReveal(el as HTMLElement, undefined, { 
       autoTrigger: false, 
       duration: 0.8, 
-      delay: idx * 0.1 
+      delay: idx * 0.05 
     });
   });
 };
@@ -39,9 +42,16 @@ onMounted(async () => {
     const panels = gsap.utils.toArray('.scroll-panel') as HTMLElement[];
     if (panels.length === 0) return;
 
+    // 1. Initial State: Set up all panels to be hidden and correctly layered
+    panels.forEach((panel, i) => {
+      gsap.set(panel, { 
+        zIndex: 10 + i,
+        clipPath: i === 0 ? 'inset(0% 0% 0% 0%)' : 'inset(0% 100% 0% 0%)',
+        opacity: i === 0 ? 1 : 0 // Only the first panel is visible initially
+      });
+    });
+
     // Timeline Structure: 4 sections
-    // H1 (0.1), T1 (0.6), H2 (0.1), T2 (0.6), H3 (0.1), T3 (0.6), H4 (0.1)
-    // Total duration: 0.1 + (0.6 + 0.1) * 3 = 2.2 units
     const totalDur = 2.2;
     
     const tl = gsap.timeline({
@@ -67,22 +77,12 @@ onMounted(async () => {
         onUpdate: (self) => {
           const progress = self.progress;
           const unit = progress * totalDur;
-          const isForward = self.direction > 0;
           
           let index;
-          if (isForward) {
-            // Forward: change as soon as transition starts
-            if (unit >= 1.5) index = 3;
-            else if (unit >= 0.8) index = 2;
-            else if (unit >= 0.1) index = 1;
-            else index = 0;
-          } else {
-            // Backward: change as soon as backward transition starts
-            if (unit <= 0.7) index = 0;
-            else if (unit <= 1.4) index = 1;
-            else if (unit <= 2.1) index = 2;
-            else index = 3;
-          }
+          if (unit < 0.35) index = 0;
+          else if (unit < 1.05) index = 1;
+          else if (unit < 1.75) index = 2;
+          else index = 3;
           
           const section = sections[index];
           if (section && uiStore.activeSection !== section.type) {
@@ -92,50 +92,53 @@ onMounted(async () => {
       }
     });
 
-    // 1. Initial State & Preloader Handling
-    const firstPanel = panels[0];
-    if (firstPanel) {
-      gsap.set(firstPanel, { zIndex: 10 });
-      
-      const triggerInitial = () => {
-        // Small delay after preloader hides to ensure everything is ready
-        setTimeout(() => {
-          revealSectionElements(firstPanel);
-        }, 500);
-      };
-
-      if (uiStore.currentPhase === 'HOME') {
-        triggerInitial();
-      } else {
-        const unwatch = watch(() => uiStore.currentPhase, (phase) => {
-          if (phase === 'HOME') {
-            triggerInitial();
-            unwatch();
+    // Watch for section changes to trigger reveal
+    watch(() => uiStore.activeSection, (newSection, oldSection) => {
+        if (uiStore.currentPhase !== 'HOME') return;
+        
+        const newIndex = sections.findIndex(s => s.type === newSection);
+        const oldIndex = sections.findIndex(s => s.type === oldSection);
+        
+        if (newIndex !== -1 && panels[newIndex]) {
+          if (newIndex > oldIndex) {
+            revealSectionElements(panels[newIndex], newSection);
+          } else {
+            // Update tracker without animating when going back
+            lastRevealedSection.value = newSection;
           }
-        });
-      }
+        }
+    });
+
+    // Preloader Handling
+    if (uiStore.currentPhase === 'HOME') {
+      revealSectionElements(panels[0] as HTMLElement, 'ABOUT');
+    } else {
+      const unwatch = watch(() => uiStore.currentPhase, (phase) => {
+        if (phase === 'HOME') {
+          revealSectionElements(panels[0] as HTMLElement, 'ABOUT');
+          unwatch();
+        }
+      });
     }
 
-    // 2. Build Timeline (Step by step for 4 panels)
-    tl.to({}, { duration: 0.1 }); // Hold 1
+    // 2. Build Timeline: Each panel slides over the previous static ones
+    tl.to({}, { duration: 0.1 }); // Initial hold
 
     for (let i = 1; i < panels.length; i++) {
       const panel = panels[i] as HTMLElement;
-      const prevPanel = panels[i-1] as HTMLElement;
       const label = `step-${i}`;
 
       tl.addLabel(label)
-        .fromTo(panel, 
-          { clipPath: 'inset(0% 100% 0% 0%)', zIndex: 10 + i, opacity: 1 },
-          { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.6, ease: "power2.inOut" },
-          label
-        )
-        .to(prevPanel, {
-          opacity: 0, scale: 0.95, filter: 'blur(20px)',
-          duration: 0.6, ease: "power2.inOut"
+        // Ensure panel is visible exactly when it starts its slide
+        .to(panel, { opacity: 1, duration: 0.01 }, label)
+        // Slide animation using clipPath
+        .to(panel, { 
+          clipPath: 'inset(0% 0% 0% 0%)', 
+          duration: 0.6, 
+          ease: "power2.inOut" 
         }, label);
 
-      // Laser Bar
+      // Laser Bar Effect
       const drawingBar = document.createElement('div');
       drawingBar.className = 'absolute top-0 bottom-0 w-[3px] bg-cyber-yellow z-[100] shadow-[0_0_30px_#FCEE0A] pointer-events-none';
       panel.appendChild(drawingBar);
@@ -146,29 +149,7 @@ onMounted(async () => {
         label
       ).to(drawingBar, { opacity: 0, duration: 0.05 }, `${label}+=0.55`);
 
-      // Progressive Reveal
-      const revealElements = Array.from(panel.querySelectorAll('.cyber-reveal-ins, .project-item')) as HTMLElement[];
-      tl.fromTo(revealElements,
-        { opacity: 0 },
-        { 
-          opacity: 1, 
-          stagger: (idx, target: HTMLElement) => {
-             const rect = target.getBoundingClientRect();
-             const panelRect = panel.getBoundingClientRect();
-             const relativeLeft = (rect.left - panelRect.left) / panelRect.width;
-             return Math.max(0, relativeLeft * 0.5); 
-          },
-          duration: 0.01, 
-          ease: "none",
-          onStart: function() {
-            const el = this.targets()[0] as HTMLElement;
-            typewriterReveal(el, undefined, { autoTrigger: false, duration: 0.3 });
-          }
-        },
-        label
-      );
-
-      tl.to({}, { duration: 0.1 }); 
+      tl.to({}, { duration: 0.1 }); // Hold section
     }
   });
 });
@@ -211,7 +192,7 @@ onUnmounted(() => {
 .scroll-panel {
   width: 100%;
   height: 100vh;
-  will-change: clip-path, opacity, filter;
+  will-change: clip-path;
   background: var(--cyber-black);
   overflow: hidden;
 }
