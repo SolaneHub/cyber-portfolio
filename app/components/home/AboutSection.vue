@@ -12,14 +12,14 @@
         <!-- 2. Main Title -->
         <div class="reveal-group opacity-0 -translate-x-12 max-w-5xl">
           <h3 class="text-5xl md:text-7xl lg:text-9xl font-black leading-[0.9] uppercase tracking-tighter mb-8 text-white cursor-default">
-            <CyberReveal animation="scramble" :duration="0.8" tag="span" class="block hover:text-cyber-blue transition-colors duration-300">
+            <CyberReveal animation="typewriter" :duration="0.8" tag="span" :auto-trigger="false" class="block hover:text-cyber-blue transition-colors duration-300">
               Human soul,
             </CyberReveal>
             <CyberReveal 
-              animation="scramble" 
+              animation="typewriter" 
               :duration="1" 
-              :delay="0.2"
               tag="span" 
+              :auto-trigger="false"
               class="text-transparent stroke-cyber text-glow-blue block whitespace-nowrap" 
               :style="{ color: 'transparent' }"
             >
@@ -33,16 +33,19 @@
           <div class="font-mono text-gray-400 text-lg md:text-xl lg:text-2xl leading-relaxed space-y-8">
             <p>
               <span class="text-cyber-blue opacity-80 mr-2">> EXEC:</span> 
-              <span class="text-white opacity-90">LOAD_BIO_MODULE --VERBOSE</span>
+              <CyberReveal animation="typewriter" :duration="0.5" :auto-trigger="false" tag="span" class="text-white opacity-90">LOAD_BIO_MODULE --VERBOSE</CyberReveal>
             </p>
             <p>
-              I am <span class="text-cyber-blue font-bold shadow-cyan" :style="{ color: 'var(--cyber-blue)' }">Veronica</span>. 
-              <CyberReveal animation="scramble" :duration="1.5" tag="span">
-                A high-frequency developer specialized in bridging the gap between raw machine logic and visceral human experience.
-              </CyberReveal>
+              <CyberReveal animation="typewriter" :duration="0.5" :auto-trigger="false" tag="span">I am </CyberReveal>
+              <span class="text-cyber-blue font-bold shadow-cyan" :style="{ color: 'var(--cyber-blue)' }">
+                <CyberReveal animation="typewriter" :duration="0.5" :auto-trigger="false" tag="span">Veronica</CyberReveal>
+              </span>
+              <CyberReveal animation="typewriter" :duration="1.5" :auto-trigger="false" tag="span">. A high-frequency developer specialized in bridging the gap between raw machine logic and visceral human experience.</CyberReveal>
             </p>
             <p class="text-base md:text-lg opacity-70">
-              Passionate about pushing the boundaries of web technologies, creating immersive digital environments that resonate with the cyberpunk aesthetic and modern performance standards.
+              <CyberReveal animation="typewriter" :duration="1.5" :auto-trigger="false" tag="span">
+                Passionate about pushing the boundaries of web technologies, creating immersive digital environments that resonate with the cyberpunk aesthetic and modern performance standards.
+              </CyberReveal>
             </p>
           </div>
         </div>
@@ -51,15 +54,20 @@
         <div class="reveal-group opacity-0 -translate-x-12 w-full max-w-2xl mt-16">
           <div class="grid grid-cols-2 gap-12 border-t border-cyber-blue/20 pt-12">
             <div>
-              <div class="text-[10px] text-cyber-blue/60 mb-3 uppercase tracking-widest font-black">SYSTEM_STATUS</div>
+              <div class="text-[10px] text-cyber-blue/60 mb-3 uppercase tracking-widest font-black">
+                <CyberReveal animation="typewriter" :duration="0.4" :auto-trigger="false">SYSTEM_STATUS</CyberReveal>
+              </div>
               <div class="text-2xl md:text-3xl text-white font-bold tracking-tighter uppercase flex items-center gap-3">
-                <span class="w-3 h-3 rounded-full bg-green-500 animate-pulse shadow-[0_0_10px_#22C55E]"/> ONLINE
+                <span class="w-3 h-3 rounded-full bg-green-500 animate-pulse shadow-[0_0_10px_#22C55E]"/> 
+                <CyberReveal animation="typewriter" :duration="0.4" :auto-trigger="false">ONLINE</CyberReveal>
               </div>
             </div>
             <div>
-              <div class="text-[10px] text-cyber-red/60 mb-3 uppercase tracking-widest font-black">LOCAL_NODE</div>
+              <div class="text-[10px] text-cyber-red/60 mb-3 uppercase tracking-widest font-black">
+                <CyberReveal animation="typewriter" :duration="0.4" :auto-trigger="false">LOCAL_NODE</CyberReveal>
+              </div>
               <div class="text-2xl md:text-3xl text-white font-bold tracking-tighter uppercase">
-                EU_REGION // ITA
+                <CyberReveal animation="typewriter" :duration="0.4" :auto-trigger="false">EU_REGION // ITA</CyberReveal>
               </div>
             </div>
           </div>

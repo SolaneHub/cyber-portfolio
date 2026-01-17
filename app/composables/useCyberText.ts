@@ -46,6 +46,9 @@ export function useCyberText() {
       return chars[Math.floor(Math.random() * chars.length)];
     }).join('');
     
+    // Initial state: ensure visible
+    gsap.set(element, { opacity: 1 });
+
     // Animation object to tween
     const progress = { value: 0 };
 
@@ -187,10 +190,18 @@ export function useCyberText() {
     // Initial state: empty or showing a cursor
     element.innerText = '';
     
+    // Initial state: ensure visible
+    gsap.set(element, { opacity: 1 });
+    
     const progress = { value: 0 };
     const textLength = originalText.length;
 
     const tl = gsap.timeline({
+      scrollTrigger: options.autoTrigger !== false ? {
+        trigger: options.trigger || element,
+        start: "top 90%",
+        toggleActions: "play none none none",
+      } : undefined,
       delay: delay
     });
 

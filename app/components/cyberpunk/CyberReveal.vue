@@ -31,38 +31,28 @@ const textElement = ref<HTMLElement | null>(null);
 const { scrambleReveal, glitchReveal, scrubReveal, typewriterReveal } = useCyberText();
 
 const customClass = computed(() => {
-  return `${props.class} ${props.animation !== 'none' && props.autoTrigger ? 'opacity-0' : ''}`; 
+  return `cyber-reveal-ins ${props.class} ${props.animation !== 'none' ? 'opacity-0' : ''}`; 
 });
 
 onMounted(() => {
-  if (!textElement.value) return;
+  if (!textElement.value || !props.autoTrigger) return;
 
-  // Small timeout to ensure DOM is ready and slots are rendered
-  setTimeout(() => {
-    if (!textElement.value) return;
-    
-    // Make visible if we are managing opacity externally (autoTrigger=false)
-    if (props.autoTrigger) {
-       textElement.value.classList.remove('opacity-0');
-    }
+  const options = {
+    duration: props.duration,
+    delay: props.delay,
+    autoTrigger: props.autoTrigger
+  };
 
-    const options = {
-      duration: props.duration,
-      delay: props.delay,
-      autoTrigger: props.autoTrigger
-    };
-
-    if (props.animation === 'scramble') {
-      const content = props.text || textElement.value.innerText;
-      scrambleReveal(textElement.value, content, options);
-    } else if (props.animation === 'glitch') {
-      glitchReveal(textElement.value, options);
-    } else if (props.animation === 'scrub') {
-      scrubReveal(textElement.value, options);
-    } else if (props.animation === 'typewriter') {
-      const content = props.text || textElement.value.innerText;
-      typewriterReveal(textElement.value, content, options);
-    }
-  }, 100);
+  if (props.animation === 'scramble') {
+    const content = props.text || textElement.value.innerText;
+    scrambleReveal(textElement.value, content, options);
+  } else if (props.animation === 'glitch') {
+    glitchReveal(textElement.value, options);
+  } else if (props.animation === 'scrub') {
+    scrubReveal(textElement.value, options);
+  } else if (props.animation === 'typewriter') {
+    const content = props.text || textElement.value.innerText;
+    typewriterReveal(textElement.value, content, options);
+  }
 });
 </script>

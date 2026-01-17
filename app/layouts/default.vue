@@ -14,7 +14,8 @@ onMounted(() => {
   // 1. Inizializza Lenis
   const lenis = new Lenis({
     duration: 1.2, // Velocità dello scroll (più alto = più lento/morbido)
-    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) // Curva di inerzia
+    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Curva di inerzia
+    infinite: false
   })
 
   // 2. Sincronizza Lenis con GSAP ScrollTrigger
