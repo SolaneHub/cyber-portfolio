@@ -6,12 +6,12 @@
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-16">
         <div class="reveal-group">
           <h3 class="text-5xl md:text-7xl font-black text-white uppercase leading-none mb-8">
-            <CyberReveal animation="typewriter" :duration="0.8" :auto-trigger="false">
+            <CyberReveal tag="span" animation="typewriter" :duration="0.8" :auto-trigger="false">
               Let's <span class="text-cyber-red">talk</span>.
             </CyberReveal>
           </h3>
           <p class="text-gray-400 font-mono text-lg mb-12">
-            <CyberReveal animation="typewriter" :duration="1" :auto-trigger="false">
+            <CyberReveal tag="span" animation="typewriter" :duration="1" :auto-trigger="false">
               Available for freelance projects, collaborations, or just a digital handshake.
             </CyberReveal>
           </p>
@@ -20,12 +20,12 @@
             <a href="mailto:hello@example.com" class="group flex items-center gap-4 text-white hover:text-cyber-red transition-colors">
               <span class="w-12 h-[1px] bg-cyber-red/30 group-hover:w-16 transition-all" />
               <span class="font-mono uppercase tracking-widest">
-                <CyberReveal animation="typewriter" :duration="0.5" :auto-trigger="false">hello@example.com</CyberReveal>
+                <CyberReveal tag="span" animation="typewriter" :duration="0.5" :auto-trigger="false">hello@example.com</CyberReveal>
               </span>
             </a>
             <div class="flex gap-6 pt-8">
               <a v-for="link in socials" :key="link.name" :href="link.url" class="text-gray-500 hover:text-white transition-colors uppercase text-xs tracking-tighter">
-                <CyberReveal animation="typewriter" :duration="0.4" :auto-trigger="false">[{{ link.name }}]</CyberReveal>
+                <CyberReveal tag="span" animation="typewriter" :duration="0.4" :auto-trigger="false">[{{ link.name }}]</CyberReveal>
               </a>
             </div>
           </div>
@@ -38,19 +38,19 @@
           <form @submit.prevent class="space-y-6">
             <div class="space-y-2">
               <label class="block text-[10px] text-cyber-red/60 uppercase tracking-widest font-black">
-                 <CyberReveal animation="typewriter" :duration="0.3">IDENTIFIER</CyberReveal>
+                 <CyberReveal tag="span" animation="typewriter" :duration="0.3">IDENTIFIER</CyberReveal>
               </label>
               <input type="text" class="w-full bg-cyber-gray/20 border border-cyber-red/20 p-3 text-white font-mono focus:outline-none focus:border-cyber-red transition-colors" placeholder="NAME_OR_ALIAS">
             </div>
             <div class="space-y-2">
               <label class="block text-[10px] text-cyber-red/60 uppercase tracking-widest font-black">
-                 <CyberReveal animation="typewriter" :duration="0.3">FREQUENCY</CyberReveal>
+                 <CyberReveal tag="span" animation="typewriter" :duration="0.3">FREQUENCY</CyberReveal>
               </label>
               <input type="email" class="w-full bg-cyber-gray/20 border border-cyber-red/20 p-3 text-white font-mono focus:outline-none focus:border-cyber-red transition-colors" placeholder="EMAIL_ADDRESS">
             </div>
             <div class="space-y-2">
               <label class="block text-[10px] text-cyber-red/60 uppercase tracking-widest font-black">
-                 <CyberReveal animation="typewriter" :duration="0.3">ENCODED_MESSAGE</CyberReveal>
+                 <CyberReveal tag="span" animation="typewriter" :duration="0.3">ENCODED_MESSAGE</CyberReveal>
               </label>
               <textarea rows="4" class="w-full bg-cyber-gray/20 border border-cyber-red/20 p-3 text-white font-mono focus:outline-none focus:border-cyber-red transition-colors" placeholder="YOUR_TRANSMISSION"></textarea>
             </div>

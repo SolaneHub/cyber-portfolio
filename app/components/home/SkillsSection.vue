@@ -4,7 +4,7 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
         <div v-for="(category, index) in skills" :key="index" class="reveal-group space-y-6">
           <h3 class="text-2xl font-black text-white uppercase italic border-l-4 border-cyber-blue pl-4">
-            <CyberReveal animation="typewriter" :duration="0.6">
+            <CyberReveal tag="span" animation="typewriter" :duration="0.6">
               {{ category.name }}
             </CyberReveal>
           </h3>
@@ -14,7 +14,7 @@
               :key="skill"
               class="px-3 py-1 bg-cyber-blue/10 border border-cyber-blue/30 text-cyber-blue text-xs font-mono uppercase hover:bg-cyber-blue hover:text-black transition-colors"
             >
-              <CyberReveal animation="typewriter" :duration="0.4">
+              <CyberReveal tag="span" animation="typewriter" :duration="0.4">
                 {{ skill }}
               </CyberReveal>
             </span>
