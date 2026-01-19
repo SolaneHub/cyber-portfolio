@@ -33,17 +33,9 @@ onMounted(() => {
     });
 
     // 3. Calculate Scroll Distance
-    // We want to pin until we've scrolled through the entire projects list
-    // Total Pin = 1 screen (for wipe) + (ProjectsHeight - 1 screen) (for scroll)
-    const projectsHeight = projectsContent.value.offsetHeight;
+    // Pin ONLY for the wipe duration (1 screen)
     const viewportHeight = window.innerHeight;
-    const scrollDistance = projectsHeight - viewportHeight;
-    
-    // Safety check if projects are short
-    const safeScrollDist = Math.max(0, scrollDistance);
-    
-    // Total duration of the pinned experience
-    const totalScroll = viewportHeight + safeScrollDist; 
+    const totalScroll = viewportHeight; 
 
     const tl = gsap.timeline({
       scrollTrigger: {
@@ -51,80 +43,49 @@ onMounted(() => {
         start: "top top",
         end: `+=${totalScroll}`,
         pin: true,
-        scrub: 0.1, // Low scrub for responsiveness
-        anticipatePin: 1,
-        onUpdate: (self) => {
-           // Store update logic
-           const p = self.progress;
-           // Transition happens in the first small chunk of progress
-           const transitionPoint = viewportHeight / totalScroll;
-           
-           if (p > transitionPoint * 0.5 && uiStore.activeSection !== 'PROJECTS') {
-             uiStore.setActiveSection('PROJECTS');
-           } else if (p <= transitionPoint * 0.5 && uiStore.activeSection !== 'ABOUT') {
-             uiStore.setActiveSection('ABOUT');
-           }
-        }
+        scrub: true,
+        anticipatePin: 1
       }
     });
 
-    // --- PHASE 1: SCANNER WIPE (Over 100vh of scroll) ---
-    // We normalize the duration relative to the total scroll
-    const wipeDuration = viewportHeight; // 1 screen height for wipe
-
-    tl.to(laserBar, { opacity: 1, duration: wipeDuration * 0.05 }, 0)
+    // --- PHASE 1: SCANNER WIPE (100vh) ---
+    tl.to(laserBar, { opacity: 1, duration: 0.1 }, 0)
       .to(projectsContainer.value, { 
         clipPath: 'inset(0% 0% 0% 0%)', 
-        duration: wipeDuration, 
+        duration: 1, 
         ease: "none" 
       }, 0)
       .to(laserBar, { 
         left: '100%', 
-        duration: wipeDuration, 
+        duration: 1, 
         ease: "none" 
       }, 0)
-      .to(laserBar, { opacity: 0, duration: wipeDuration * 0.1 }, `>${wipeDuration * -0.1}`);
-
-    // --- PHASE 2: FAKE SCROLL (Remaining distance) ---
-    // Only if there is content to scroll
-    if (safeScrollDist > 0) {
-      tl.to(projectsContent.value, {
-        y: -safeScrollDist,
-        duration: safeScrollDist,
-        ease: "none"
-      }, `>${wipeDuration * 0}`); // Start immediately after wipe? Or overlap slightly?
-      // Typically we start scrolling AFTER wipe is done.
-      // Note: GSAP durations in timeline with scrub map 1:1 to scroll pixels if configured right, 
-      // but here we just need relative proportions. 
-      // Setting duration to the pixel value makes it proportional to the trigger 'end' value.
-    }
+      .to(laserBar, { opacity: 0, duration: 0.1 }, 0.9);
+      
+    // Phase 2 Removed: Native scroll takes over after unpin.
 
   });
-});
-
-onUnmounted(() => {
-  if (ctx) ctx.revert();
 });
 </script>
 
 <template>
   <div class="relative w-full bg-cyber-black">
     
-    <!-- Pinned Scanner Wrapper (Acts as a viewport) -->
-    <div ref="scannerWrapper" class="relative w-full h-screen overflow-hidden">
+    <!-- Pinned Scanner Wrapper -->
+    <div ref="scannerWrapper" class="scanner-wrapper relative w-full h-screen">
       
-      <!-- Layer 1: About (Static Background) -->
+      <!-- Layer 1: About -->
       <div class="absolute inset-0 z-10 w-full h-full">
          <CyberpunkSectionHeader section="ABOUT" />
          <HomeAboutSection />
       </div>
       
-      <!-- Layer 2: Projects Container (Clipped Overlay) -->
-      <div ref="projectsContainer" class="absolute inset-0 z-20 w-full h-full bg-cyber-black overflow-hidden">
+      <!-- Layer 2: Projects Container -->
+      <div ref="projectsContainer" class="absolute inset-0 z-20 w-full h-full bg-cyber-black overflow-hidden" style="clip-path: inset(0% 100% 0% 0%)">
          <CyberpunkSectionHeader section="PROJECTS" />
          
-         <!-- The actual long content that we will translate Y -->
-         <div ref="projectsContent" class="w-full h-auto">
+         <!-- Content inside -->
+         <div ref="projectsContent" class="w-full h-full overflow-y-auto custom-scrollbar">
             <ProjectsGallery />
          </div>
       </div>
