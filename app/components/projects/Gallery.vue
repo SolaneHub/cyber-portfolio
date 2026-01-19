@@ -20,22 +20,6 @@ onMounted(async () => {
       const text = item.querySelector('p');
       if (!img || !text) return;
 
-      // Pin the section to "block" scrolling
-      ScrollTrigger.create({
-        trigger: item,
-        start: "top top",
-        end: "+=100%", // Keeps it blocked for one full viewport of scroll
-        pin: true,
-        pinSpacing: true,
-        anticipatePin: 1,
-        snap: {
-          snapTo: 1,
-          duration: 0.5,
-          delay: 0,
-          ease: "power2.inOut"
-        }
-      });
-
       // Linked scroll settings for instantaneous response
       const linkedScroll = {
         trigger: item,
@@ -171,6 +155,75 @@ onUnmounted(() => {
             </div>
           </div>
         </div>
+
+        <!-- Camera Shot Section (Below & Centered) -->
+        <div class="mt-32 lg:mt-48 w-full flex flex-col items-center">
+          <div class="relative w-full lg:w-3/5 aspect-video overflow-hidden border border-white/5 bg-white/5 shadow-2xl group/camera">
+            <!-- Placeholder for 1920x1080 image -->
+            <img 
+              :src="project.image" 
+              class="w-full h-full object-cover grayscale opacity-50 group-hover/camera:grayscale-0 group-hover/camera:opacity-100 transition-all duration-1000"
+            />
+
+            <!-- Camera Viewfinder Overlay -->
+            <div class="absolute inset-0 pointer-events-none p-4 lg:p-8 flex flex-col justify-between">
+              <!-- Top UI -->
+              <div class="flex justify-between items-start font-mono text-[10px] lg:text-xs text-cyber-yellow tracking-widest uppercase">
+                <div class="flex flex-col gap-1">
+                  <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 bg-red-600 rounded-full animate-pulse"></span>
+                    <span>REC [00:42:18:04]</span>
+                  </div>
+                  <div class="opacity-60">RAW // 12-BIT // LOG_C</div>
+                </div>
+                <div class="text-right">
+                  <div>1920x1080 // 60FPS</div>
+                  <div class="opacity-60">STB: ACTIVE</div>
+                </div>
+              </div>
+
+              <!-- Center Crosshair -->
+              <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 flex items-center justify-center">
+                <div class="w-full h-px bg-cyber-yellow/20"></div>
+                <div class="h-full w-px bg-cyber-yellow/20 absolute"></div>
+                <div class="absolute w-8 h-8 border border-cyber-yellow/40 rounded-full"></div>
+              </div>
+
+              <!-- Bottom UI -->
+              <div class="flex justify-between items-end font-mono text-[10px] lg:text-xs text-cyber-yellow tracking-widest uppercase">
+                <div class="flex gap-8">
+                  <div class="flex flex-col">
+                    <span class="opacity-40 text-[8px]">ISO</span>
+                    <span>800</span>
+                  </div>
+                  <div class="flex flex-col">
+                    <span class="opacity-40 text-[8px]">SHUTTER</span>
+                    <span>1/125</span>
+                  </div>
+                  <div class="flex flex-col">
+                    <span class="opacity-40 text-[8px]">F-STOP</span>
+                    <span>f/2.8</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-4">
+                  <div class="w-12 h-4 border border-cyber-yellow/40 p-0.5">
+                    <div class="w-3/4 h-full bg-cyber-yellow/60"></div>
+                  </div>
+                  <span>BATT 75%</span>
+                </div>
+              </div>
+
+              <!-- Corner Borders -->
+              <div class="absolute top-4 left-4 w-12 h-12 border-t-2 border-l-2 border-cyber-yellow/40"></div>
+              <div class="absolute top-4 right-4 w-12 h-12 border-t-2 border-r-2 border-cyber-yellow/40"></div>
+              <div class="absolute bottom-4 left-4 w-12 h-12 border-b-2 border-l-2 border-cyber-yellow/40"></div>
+              <div class="absolute bottom-4 right-4 w-12 h-12 border-b-2 border-r-2 border-cyber-yellow/40"></div>
+            </div>
+
+            <!-- Scanner Bar (Decorative) -->
+            <div class="absolute top-0 left-0 w-full h-[2px] bg-cyber-yellow/20 shadow-[0_0_15px_#FCEE0A] animate-[scanner_4s_linear_infinite]"></div>
+          </div>
+        </div>
       </div>
     </div>
   </CyberSection>
@@ -185,5 +238,12 @@ onUnmounted(() => {
 @keyframes scrollText {
   0% { transform: translateX(100%); }
   100% { transform: translateX(-150%); }
+}
+
+@keyframes scanner {
+  0% { transform: translateY(0); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(100vh); opacity: 0; }
 }
 </style>

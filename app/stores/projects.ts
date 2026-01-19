@@ -20,7 +20,7 @@ export const useProjectStore = defineStore('project', () => {
     "PokeMMO Compendium": {
       name: "PokeMMO Compendium",
       description: "The ultimate interactive guide for PokéMMO players. Offering comprehensive battle strategies, advanced breeding and catch rate calculators, and user-specific team management. Built with a mobile-first approach and an advanced local CMS.",
-      year: "2023",
+      year: "2025",
       role: "Lead Developer",
       color: "#FF6347",
       approach: "Built with a focus on real-time data accuracy and user-driven feedback. We implemented a high-performance indexing system to handle thousands of concurrent queries on monster stats.",
