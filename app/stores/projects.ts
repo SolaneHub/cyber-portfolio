@@ -9,6 +9,7 @@ export interface ProjectData {
   color: string;
   approach: string;
   goals: string;
+  image: string;
 }
 
 export const useProjectStore = defineStore('project', () => {
@@ -18,12 +19,13 @@ export const useProjectStore = defineStore('project', () => {
   const projectsDetails: Record<string, ProjectData> = {
     "PokeMMO Compendium": {
       name: "PokeMMO Compendium",
-      description: "A comprehensive guide and database for the PokeMMO community. Features detailed statistics, spawn locations, and breeding calculators.",
+      description: "The ultimate interactive guide for PokéMMO players. Offering comprehensive battle strategies, advanced breeding and catch rate calculators, and user-specific team management. Built with a mobile-first approach and an advanced local CMS.",
       year: "2023",
       role: "Lead Developer",
       color: "#FF6347",
       approach: "Built with a focus on real-time data accuracy and user-driven feedback. We implemented a high-performance indexing system to handle thousands of concurrent queries on monster stats.",
-      goals: "To provide the most reliable resource for competitive players while maintaining a clean, accessible UI for newcomers to the PokeMMO ecosystem."
+      goals: "To provide the most reliable resource for competitive players while maintaining a clean, accessible UI for newcomers to the PokeMMO ecosystem.",
+      image: "/images/projects/pokemmohome.png"
     }
   };
 

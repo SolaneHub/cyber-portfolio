@@ -20,8 +20,8 @@
     </button>
   </nav>
 
-  <!-- Desktop Floating Navigation (Left Center) -->
-  <nav class="hidden lg:flex fixed left-8 top-1/2 -translate-y-1/2 flex-col gap-12 z-50 p-4">
+  <!-- Desktop Navigation (Fills the 20% aside) -->
+  <nav class="hidden lg:flex w-full h-full flex-col justify-center items-center gap-12 relative">
     
     <!-- Vertical Status Line Decor -->
     <div class="absolute left-1/2 top-0 -translate-x-1/2 w-[1px] h-full bg-gradient-to-b from-transparent via-cyber-blue/20 to-transparent pointer-events-none" />
@@ -31,24 +31,22 @@
         v-for="item in navItems" 
         :key="item.id"
         @click="scrollTo(item.id)"
-        class="group relative flex items-center"
+        class="group relative flex items-center justify-center gap-4 w-full"
       >
-        <!-- Label (Visible on hover or if active) -->
+        <!-- Index number (small) -->
         <span 
-          class="absolute left-12 text-[10px] font-black uppercase tracking-[0.3em] transition-all duration-500 whitespace-nowrap pointer-events-none"
-          :class="activeSection === item.id ? 'text-cyber-yellow opacity-100 translate-x-0' : 'text-gray-500 opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-2'"
+          class="text-[8px] font-mono transition-colors duration-300 min-w-[20px] text-right"
+          :class="activeSection === item.id ? 'text-cyber-yellow' : 'text-gray-700'"
         >
-          {{ item.label }}
+          0{{ item.index }}
         </span>
 
         <!-- Indicator Dot/Square -->
         <div class="relative flex items-center justify-center">
-          <!-- Active Glow -->
           <div 
             v-if="activeSection === item.id"
             class="absolute inset-0 bg-cyber-yellow/40 blur-md animate-pulse"
           />
-          
           <div 
             class="w-2 h-2 transition-all duration-500 rotate-45 border"
             :class="activeSection === item.id 
@@ -57,12 +55,12 @@
           />
         </div>
 
-        <!-- Index number (small) -->
+        <!-- Label (Visible on hover or if active) -->
         <span 
-          class="absolute -left-8 text-[8px] font-mono transition-colors duration-300"
-          :class="activeSection === item.id ? 'text-cyber-yellow' : 'text-gray-700'"
+          class="text-[10px] font-black uppercase tracking-[0.3em] transition-all duration-500 whitespace-nowrap min-w-[80px] text-left"
+          :class="activeSection === item.id ? 'text-cyber-yellow opacity-100' : 'text-gray-500 opacity-0 group-hover:opacity-100 group-hover:translate-x-1'"
         >
-          0{{ item.index }}
+          {{ item.label }}
         </span>
       </button>
     </div>
@@ -86,13 +84,14 @@ const props = defineProps<{
 
 const navItems = [
   { id: 'about', label: 'About', index: 1 },
-  { id: 'projects', label: 'Projects', index: 2 },
-  { id: 'skills', label: 'Skills', index: 3 },
-  { id: 'contact', label: 'Contact', index: 4 }
+  { id: 'projects', label: 'Projects', index: 2 }
 ];
 
 const scrollTo = (id: string) => {
-  gsap.to(window, {
+  const scrollContainer = document.getElementById('main-content');
+  if (!scrollContainer) return;
+
+  gsap.to(scrollContainer, {
     duration: 1.5,
     scrollTo: { y: `#${id}`, autoKill: false },
     ease: "power4.inOut"

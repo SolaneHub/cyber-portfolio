@@ -15,11 +15,7 @@ export function useSectionTracking(allowedIds?: string[]) {
     // Types must match the strings expected by uiStore.setActiveSection.
     const allSections: { id: string; type: Section }[] = [
       { id: 'about', type: 'ABOUT' },
-      { id: 'projects', type: 'PROJECTS' },
-      { id: 'skills', type: 'SKILLS' },
-      { id: 'contact', type: 'CONTACT' },
-      { id: 'passions', type: 'PASSIONS' },
-      { id: 'footer', type: 'FOOTER' }
+      { id: 'projects', type: 'PROJECTS' }
     ];
 
     const sections = allowedIds 

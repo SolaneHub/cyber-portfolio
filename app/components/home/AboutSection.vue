@@ -1,11 +1,11 @@
 <template>
-  <section ref="container" class="relative w-full min-h-screen bg-cyber-black text-white overflow-hidden flex items-center" :style="{ backgroundColor: 'var(--cyber-black)' }">
+  <div ref="container" class="relative w-full min-h-screen bg-cyber-black text-white overflow-hidden flex items-center" :style="{ backgroundColor: 'var(--cyber-black)' }">
       
     <!-- Content Wrapper -->
     <div class="w-full flex flex-col">
       
       <!-- Text Content -->
-      <div class="w-full flex flex-col justify-center relative z-20 px-8 pl-20 lg:pl-48 py-20 lg:py-32 lg:px-24 bg-cyber-black/95 backdrop-blur-sm font-cyber">
+      <CyberSection custom-class="bg-transparent backdrop-blur-none">
         <div class="absolute inset-0 bg-gradient-to-b from-transparent to-cyber-blue/5 pointer-events-none"/>
         <div class="absolute top-0 right-0 w-1/3 h-full bg-gradient-to-l from-cyber-yellow/10 to-transparent pointer-events-none"/>
 
@@ -37,7 +37,7 @@
             <p>
               <CyberReveal animation="typewriter" :duration="0.5" tag="span">I am </CyberReveal>
               <span class="text-cyber-blue font-bold shadow-cyan" :style="{ color: 'var(--cyber-blue)' }">
-                <CyberReveal animation="typewriter" :duration="0.5" tag="span">Veronica</CyberReveal>
+                <CyberReveal animation="typewriter" :duration="0.5" tag="span">Redacted</CyberReveal>
               </span>
               <CyberReveal animation="typewriter" :duration="1.5" tag="span">. A high-frequency developer specialized in bridging the gap between raw machine logic and visceral human experience.</CyberReveal>
             </p>
@@ -72,7 +72,7 @@
           </div>
         </div>
 
-      </div>
+      </CyberSection>
     </div>
 
     <!-- Decorative background elements -->
@@ -80,13 +80,14 @@
       <div class="absolute top-1/4 -right-20 text-[20vw] font-black text-white/5 select-none uppercase tracking-tighter rotate-90">VERONICA</div>
       <div class="absolute bottom-1/4 -left-20 text-[20vw] font-black text-white/5 select-none uppercase tracking-tighter -rotate-90">DEVELOPER</div>
     </div>
-  </section>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, watch } from 'vue';
 import { useUiStore } from '~/stores/ui';
 import CyberReveal from '~/components/cyberpunk/CyberReveal.vue';
+import CyberSection from '~/components/cyberpunk/CyberSection.vue';
 import { useCyberText } from '~/composables/useCyberText';
 import gsap from 'gsap';
 
