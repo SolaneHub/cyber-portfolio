@@ -13,42 +13,109 @@ onMounted(async () => {
   await nextTick();
   
   ctx = gsap.context(() => {
+    // 1. Animation for project items
     const items = document.querySelectorAll('.project-item');
-    
     items.forEach((item) => {
-      const img = item.querySelector('img');
-      const text = item.querySelector('p');
-      if (!img || !text) return;
+      const header = item.querySelector('.project-header') as HTMLElement;
+      const infoBody = item.querySelector('.project-info-body') as HTMLElement;
+      const gallerySection = item.querySelector('.gallery-section') as HTMLElement;
+      const img = item.querySelector('.project-image-frame img');
+      const text = item.querySelector('.project-description-text');
+      
+      if (!img || !text || !header || !infoBody || !gallerySection) return;
 
-      // Linked scroll settings for instantaneous response
-      const linkedScroll = {
+      // PIN HEADER
+      ScrollTrigger.create({
         trigger: item,
+        start: "top top",
+        endTrigger: gallerySection,
+        end: "bottom top", 
+        pin: header,
+        pinSpacing: false,
+        anticipatePin: 1
+      });
+
+      // FADE OUT INFO BODY
+      gsap.to(infoBody, {
+        scrollTrigger: {
+          trigger: gallerySection,
+          start: "top bottom", 
+          end: "top 20%",    
+          scrub: true,
+        },
+        opacity: 0,
+        y: -150, 
+        pointerEvents: 'none',
+        ease: "power1.inOut"
+      });
+
+      // Entry animation for infoBody
+      const infoScroll = {
+        trigger: infoBody,
         start: "top bottom",
-        end: "top top",
-        scrub: true, // Instant mapping to scroll position
+        end: "top 30%",
+        scrub: 1,
       };
 
-      // Text animation: starts from exactly 907
       gsap.fromTo(text,
-        { y: 907, opacity: 0 },
+        { y: 50, opacity: 0 },
         {
           y: 0,
           opacity: 1,
           ease: "none",
-          scrollTrigger: linkedScroll
+          scrollTrigger: infoScroll
         }
       );
 
-      // Image animation: starts from exactly 2.0 scale
       gsap.fromTo(img, 
-        { scale: 2.0, filter: 'grayscale(100%)' },
+        { scale: 1.5, filter: 'grayscale(100%)' },
         {
           scale: 1.0,
           filter: 'grayscale(0%)',
           ease: "none",
-          scrollTrigger: linkedScroll
+          scrollTrigger: infoScroll
         }
       );
+
+      // 2. Animation for Digital Gallery Frames (Stacking in center)
+      const frames = Array.from(gallerySection.querySelectorAll('.gallery-frame'));
+      if (frames.length === 0) return;
+
+      // Timeline con Pinning
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: gallerySection,
+          start: "top 5%", 
+          end: "+=1200", // Distanza ridotta per renderlo più veloce
+          scrub: true,   // Scrub diretto (0.5 o true) per massima reattività
+          pin: true,
+          anticipatePin: 1
+        }
+      });
+
+      // Reset iniziale
+      gsap.set(frames, { autoAlpha: 0, y: 600, scale: 0.8 });
+
+      frames.forEach((frame, i) => {
+        tl.fromTo(frame, 
+          { 
+            autoAlpha: 0, 
+            y: 600, 
+            scale: 0.8,
+            rotation: i % 2 === 0 ? 15 : -15 
+          },
+          {
+            autoAlpha: 1,
+            y: 0,
+            scale: 1,
+            rotation: (i % 2 === 0 ? 2 : -2) + (Math.random() * 2 - 1),
+            duration: 1,
+            ease: "none", // Segue lo scroll linearmente senza blocchi
+            immediateRender: false
+          }, i * 0.8); // Più veloci ad apparire una dopo l'altra
+      });
+      
+      tl.to({}, { duration: 0.5 });
     });
   });
 });
@@ -64,164 +131,96 @@ onUnmounted(() => {
       <div 
         v-for="(project, id) in store.details" 
         :key="id"
-        class="project-item group relative py-20 lg:py-32 border-b border-white/5 last:border-b-0 flex flex-col gap-8 min-h-screen"
+        class="project-item group relative border-b border-white/5 last:border-b-0 flex flex-col"
       >
-        <!-- Project Number / Index -->
-        <div class="absolute left-0 top-12 flex items-center gap-4 z-30">
-          <span class="text-[10px] font-mono text-white/30 tracking-widest uppercase">Project_</span>
-          <span class="text-xl font-cyber text-cyber-yellow">01</span>
-        </div>
+        <!-- Project Header -->
+        <div class="project-header relative z-[100] w-full bg-cyber-black pt-20 lg:pt-32 pb-10">
+          <div class="absolute left-0 top-12 flex items-center gap-4 z-30">
+            <span class="text-[10px] font-mono text-white/30 tracking-widest uppercase">Project_</span>
+            <span class="text-xl font-cyber text-cyber-yellow">01</span>
+          </div>
 
-        <!-- Top Header: Title & Info -->
-        <div class="relative z-20 w-full">
-          <h3 class="text-4xl lg:text-7xl font-cyber mb-4 transition-colors duration-500 uppercase tracking-tighter">
-            {{ project.name }}
-          </h3>
-          <div class="flex items-center gap-6 font-mono text-sm lg:text-base tracking-widest text-white/50">
-            <span>{{ project.year }}</span>
-            <span class="w-12 h-px bg-white/20"></span>
-            <span class="uppercase">{{ project.role }}</span>
+          <div class="relative z-20 w-full">
+            <h3 class="text-4xl lg:text-7xl font-cyber mb-4 transition-colors duration-500 uppercase tracking-tighter">
+              {{ project.name }}
+            </h3>
+            <div class="flex items-center gap-6 font-mono text-sm lg:text-base tracking-widest text-white/50">
+              <span>{{ project.year }}</span>
+              <span class="w-12 h-px bg-white/20"></span>
+              <span class="uppercase">{{ project.role }}</span>
+            </div>
           </div>
         </div>
 
-        <!-- Bottom Content: Description & Image side by side -->
-        <div class="flex flex-col lg:flex-row gap-4 lg:gap-8 items-start w-full justify-start">
-          <!-- Text Content (Left) -->
-          <div class="relative z-20 w-full lg:w-1/3 shrink-0">
-            <p class="text-white/40 font-mono text-sm lg:text-lg leading-relaxed">
-              {{ project.description }}
-            </p>
-          </div>
+        <!-- Part 1: Info Body -->
+        <div class="project-info-body relative z-10 w-full flex flex-col gap-8 py-20">
+          <div 
+            class="flex flex-col lg:flex-row gap-4 lg:gap-8 items-start w-full"
+            :class="id === 'PokeMMO Compendium' ? 'justify-between' : 'justify-start'"
+          >
+            <div class="relative z-20 w-full lg:w-1/3 shrink-0">
+              <p class="project-description-text text-white/40 font-mono text-base lg:text-xl leading-relaxed">
+                {{ project.description }}
+              </p>
+            </div>
 
-          <!-- Image Frame (Right) -->
-          <div class="w-full lg:w-[45%] z-[9999]">
-            <div class="project-image-frame relative aspect-[16/9] overflow-hidden bg-white/5 border border-white/10 shadow-2xl group/img cursor-pointer">
-              <img 
-                :src="project.image" 
-                :alt="project.name"
-                class="w-full h-full object-cover grayscale transition-all duration-1000 group-hover/img:grayscale-0"
-              />
-              
-              <!-- Cyberpunk Hover Overlay (Extreme Detail) -->
-              <div class="absolute inset-0 pointer-events-none opacity-0 group-hover/img:opacity-100 transition-opacity duration-300 overflow-hidden">
-                <!-- Glitchy Yellow Tint & Scanlines -->
-                <div class="absolute inset-0 bg-cyber-yellow/10 mix-blend-color-dodge"></div>
-                <div class="absolute inset-0 bg-scanlines opacity-30"></div>
-                
-                <!-- HUD: Corner Coordinates -->
-                <div class="absolute top-2 left-2 flex flex-col font-mono text-[8px] text-cyber-yellow/80 leading-none">
-                  <span>LAT: 35.6895° N</span>
-                  <span>LON: 139.6917° E</span>
-                </div>
-                <div class="absolute bottom-2 left-2 flex flex-col font-mono text-[8px] text-cyber-yellow/80 leading-none">
-                  <span>FRM_BUFF: 1024_01</span>
-                  <span>SYNC: ACTIVE</span>
-                </div>
-
-                <!-- HUD: Side Status Bars -->
-                <div class="absolute left-2 top-1/2 -translate-y-1/2 flex flex-col gap-1">
-                  <div v-for="i in 4" :key="i" class="w-1 h-4 border border-cyber-yellow/30" :class="{'bg-cyber-yellow/50 animate-pulse': i < 3}"></div>
-                </div>
-                <div class="absolute right-2 top-1/2 -translate-y-1/2 flex flex-col gap-1 items-end">
-                  <span class="text-[6px] font-mono text-cyber-yellow/60 uppercase">Load_Proc</span>
-                  <div class="w-8 h-1 bg-cyber-yellow/20 relative overflow-hidden">
-                    <div class="absolute inset-0 bg-cyber-yellow animate-[loading_2s_infinite]"></div>
-                  </div>
-                </div>
-
-                <!-- HUD: Central Targeting (Reduced) -->
-                <div class="absolute inset-8 border border-cyber-yellow/5"></div>
-                <div class="absolute top-0 left-0 w-6 h-6 border-t border-l border-cyber-yellow"></div>
-                <div class="absolute top-0 right-0 w-6 h-6 border-t border-r border-cyber-yellow"></div>
-                <div class="absolute bottom-0 left-0 w-6 h-6 border-b border-l border-cyber-yellow"></div>
-                <div class="absolute bottom-0 right-0 w-6 h-6 border-b border-r border-cyber-yellow"></div>
-                
-                <!-- HUD: Top Right Status -->
-                <div class="absolute top-2 right-2 text-right">
-                  <div class="text-[10px] font-mono text-cyber-yellow font-bold tracking-widest uppercase flex items-center gap-2 justify-end">
-                    <span class="w-2 h-2 rounded-full bg-cyber-yellow animate-pulse shadow-[0_0_8px_#FCEE0A]"></span>
-                    LINK_ESTABLISHED
-                  </div>
-                  <div class="text-[8px] font-mono text-cyber-yellow/60 uppercase">Rec_Stream: 4K_60FPS</div>
-                </div>
-
-                <!-- HUD: Bottom Scrolling Data -->
-                <div class="absolute bottom-2 right-2 w-32 h-4 overflow-hidden border-t border-cyber-yellow/20 pt-1">
-                  <div class="text-[6px] font-mono text-cyber-yellow/40 animate-[scrollText_5s_linear_infinite] whitespace-nowrap">
-                    SYSTEM_BOOT_V.2.0.77 // ENCRYPTING_SESSION // UPLOADING_CONSCIOUSNESS...
-                  </div>
+            <div 
+              class="w-full z-[40]"
+              :class="id === 'PokeMMO Compendium' ? 'lg:w-[55%]' : 'lg:w-[45%]'"
+            >
+              <div class="project-image-frame relative aspect-[16/9] overflow-hidden bg-white/5 border border-white/10 shadow-2xl group/img cursor-pointer">
+                <img 
+                  :src="project.image" 
+                  :alt="project.name"
+                  class="w-full h-full object-cover grayscale group-hover/img:grayscale-0"
+                />
+                <div class="absolute inset-0 pointer-events-none opacity-0 group-hover/img:opacity-100 transition-opacity duration-300 overflow-hidden">
+                  <div class="absolute inset-0 bg-cyber-yellow/10 mix-blend-color-dodge"></div>
+                  <div class="absolute inset-0 bg-scanlines opacity-30"></div>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Camera Shot Section (Below & Centered) -->
-        <div class="mt-32 lg:mt-48 w-full flex flex-col items-center">
-          <div class="relative w-full lg:w-3/5 aspect-video overflow-hidden border border-white/5 bg-white/5 shadow-2xl group/camera">
-            <!-- Placeholder for 1920x1080 image -->
-            <img 
-              :src="project.image" 
-              class="w-full h-full object-cover grayscale opacity-50 group-hover/camera:grayscale-0 group-hover/camera:opacity-100 transition-all duration-1000"
-            />
+        <!-- Part 2: Gallery Section -->
+        <div v-if="project.gallery" class="gallery-section relative z-[60] w-full bg-cyber-black py-64 lg:py-96 min-h-screen">
+          <div class="gallery-container w-full flex justify-center pb-20 mt-0">
+            <div class="relative w-full max-w-4xl h-[400px] lg:h-[600px] flex justify-center items-center">
+              <div 
+                v-for="(img, idx) in project.gallery" 
+                :key="idx"
+                class="gallery-frame absolute hover:z-[150] group/frame"
+                :style="{
+                  zIndex: idx + 10
+                }"
+              >
+                <!-- Frame Container -->
+                <div class="relative p-2 bg-cyber-black border border-white/10 shadow-[0_0_30px_rgba(0,0,0,0.5)] group-hover/frame:border-cyber-blue/50 group-hover/frame:shadow-[0_0_40px_rgba(0,243,255,0.2)] transition-colors duration-300">
+                  <div class="absolute top-0 left-0 w-full p-1 flex justify-between items-center opacity-40 group-hover/frame:opacity-100 transition-opacity">
+                     <span class="text-[6px] font-mono text-white tracking-tighter">IMG_0{{ idx + 1 }}.RAW</span>
+                     <span class="text-[6px] font-mono text-cyber-blue">SECURED</span>
+                  </div>
+                  
+                  <div class="w-48 lg:w-80 aspect-[4/5] lg:aspect-[3/4] overflow-hidden bg-white/5">
+                    <img 
+                      :src="img" 
+                      class="w-full h-full object-cover grayscale opacity-70 group-hover/frame:grayscale-0 group-hover/frame:opacity-100 transition-all duration-700"
+                    />
+                  </div>
 
-            <!-- Camera Viewfinder Overlay -->
-            <div class="absolute inset-0 pointer-events-none p-4 lg:p-8 flex flex-col justify-between">
-              <!-- Top UI -->
-              <div class="flex justify-between items-start font-mono text-[10px] lg:text-xs text-cyber-yellow tracking-widest uppercase">
-                <div class="flex flex-col gap-1">
-                  <div class="flex items-center gap-2">
-                    <span class="w-3 h-3 bg-red-600 rounded-full animate-pulse"></span>
-                    <span>REC [00:42:18:04]</span>
+                  <div class="mt-1 flex justify-between items-end opacity-20 group-hover/frame:opacity-80 transition-opacity">
+                    <div class="flex gap-0.5">
+                      <div v-for="i in 3" :key="i" class="w-1 h-1 bg-cyber-blue/40"></div>
+                    </div>
+                    <span class="text-[5px] font-mono">NODE_0{{ idx }}</span>
                   </div>
-                  <div class="opacity-60">RAW // 12-BIT // LOG_C</div>
-                </div>
-                <div class="text-right">
-                  <div>1920x1080 // 60FPS</div>
-                  <div class="opacity-60">STB: ACTIVE</div>
-                </div>
-              </div>
 
-              <!-- Center Crosshair -->
-              <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 flex items-center justify-center">
-                <div class="w-full h-px bg-cyber-yellow/20"></div>
-                <div class="h-full w-px bg-cyber-yellow/20 absolute"></div>
-                <div class="absolute w-8 h-8 border border-cyber-yellow/40 rounded-full"></div>
-              </div>
-
-              <!-- Bottom UI -->
-              <div class="flex justify-between items-end font-mono text-[10px] lg:text-xs text-cyber-yellow tracking-widest uppercase">
-                <div class="flex gap-8">
-                  <div class="flex flex-col">
-                    <span class="opacity-40 text-[8px]">ISO</span>
-                    <span>800</span>
-                  </div>
-                  <div class="flex flex-col">
-                    <span class="opacity-40 text-[8px]">SHUTTER</span>
-                    <span>1/125</span>
-                  </div>
-                  <div class="flex flex-col">
-                    <span class="opacity-40 text-[8px]">F-STOP</span>
-                    <span>f/2.8</span>
-                  </div>
-                </div>
-                <div class="flex items-center gap-4">
-                  <div class="w-12 h-4 border border-cyber-yellow/40 p-0.5">
-                    <div class="w-3/4 h-full bg-cyber-yellow/60"></div>
-                  </div>
-                  <span>BATT 75%</span>
+                  <div class="absolute -top-1 -left-1 w-2 h-2 border-t border-l border-white/20 group-hover/frame:border-cyber-blue transition-colors"></div>
+                  <div class="absolute -bottom-1 -right-1 w-2 h-2 border-b border-r border-white/20 group-hover/frame:border-cyber-blue transition-colors"></div>
                 </div>
               </div>
-
-              <!-- Corner Borders -->
-              <div class="absolute top-4 left-4 w-12 h-12 border-t-2 border-l-2 border-cyber-yellow/40"></div>
-              <div class="absolute top-4 right-4 w-12 h-12 border-t-2 border-r-2 border-cyber-yellow/40"></div>
-              <div class="absolute bottom-4 left-4 w-12 h-12 border-b-2 border-l-2 border-cyber-yellow/40"></div>
-              <div class="absolute bottom-4 right-4 w-12 h-12 border-b-2 border-r-2 border-cyber-yellow/40"></div>
             </div>
-
-            <!-- Scanner Bar (Decorative) -->
-            <div class="absolute top-0 left-0 w-full h-[2px] bg-cyber-yellow/20 shadow-[0_0_15px_#FCEE0A] animate-[scanner_4s_linear_infinite]"></div>
           </div>
         </div>
       </div>

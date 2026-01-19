@@ -2,7 +2,7 @@
   <section 
     :class="[
       'w-full flex flex-col justify-center relative',
-      'pr-2 lg:pr-4 py-20 lg:py-32',
+      'lg:px-[12%] pr-2 py-20 lg:py-32',
       'bg-cyber-black/95 backdrop-blur-sm font-cyber min-h-screen',
       customClass
     ]"

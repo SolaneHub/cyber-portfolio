@@ -72,7 +72,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="h-screen w-full flex overflow-hidden bg-cyber-black text-white selection:bg-cyber-yellow selection:text-cyber-black relative font-cyber">
+  <div class="h-screen w-full overflow-hidden bg-cyber-black text-white selection:bg-cyber-yellow selection:text-cyber-black relative font-cyber">
     
     <!-- Overlays & Effects (Fixed) -->
     <div class="fixed inset-0 pointer-events-none z-[9998] opacity-[0.05] noise-bg"/>
@@ -81,19 +81,18 @@ onBeforeUnmount(() => {
     
     <CoreTheCursor />
 
-    <!-- Left Column: Navbar (16% Width) -->
+    <!-- Navbar (Fixed above everything) -->
     <aside 
       v-if="uiStore.isHome()" 
-      class="hidden lg:block w-[16%] h-full shrink-0 bg-cyber-black/50 backdrop-blur-md relative z-[50]"
+      class="hidden lg:block fixed left-0 top-0 w-[12%] h-full bg-cyber-black/50 backdrop-blur-md z-[100]"
     >
       <CoreSideNavigation :active-section="uiStore.activeSection.toLowerCase()" />
     </aside>
 
-    <!-- Right Column: Content (80% Width) -->
+    <!-- Main Content (Full Width) -->
     <main 
       id="main-content"
-      class="relative h-full overflow-y-auto overflow-x-hidden custom-scrollbar"
-      :class="uiStore.isHome() ? 'flex-1 min-w-0' : 'w-full'"
+      class="relative h-full w-full overflow-y-auto overflow-x-hidden custom-scrollbar"
     >
       <slot />
     </main>

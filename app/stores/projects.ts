@@ -10,6 +10,7 @@ export interface ProjectData {
   approach: string;
   goals: string;
   image: string;
+  gallery?: string[];
 }
 
 export const useProjectStore = defineStore('project', () => {
@@ -25,7 +26,14 @@ export const useProjectStore = defineStore('project', () => {
       color: "#FF6347",
       approach: "Built with a focus on real-time data accuracy and user-driven feedback. We implemented a high-performance indexing system to handle thousands of concurrent queries on monster stats.",
       goals: "To provide the most reliable resource for competitive players while maintaining a clean, accessible UI for newcomers to the PokeMMO ecosystem.",
-      image: "/images/projects/pokemmohome.png"
+      image: "/images/projects/pokemmohome.png",
+      gallery: [
+        "/images/projects/pokemmohome.png",
+        "/images/projects/pokemmohome.png",
+        "/images/projects/pokemmohome.png",
+        "/images/projects/pokemmohome.png",
+        "/images/projects/pokemmohome.png"
+      ]
     }
   };
 
