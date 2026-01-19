@@ -3,7 +3,7 @@ import { useUiStore, type Section } from '~/stores/ui';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-export function useSectionTracking() {
+export function useSectionTracking(allowedIds?: string[]) {
   const uiStore = useUiStore();
   let triggers: ScrollTrigger[] = [];
 
@@ -13,7 +13,7 @@ export function useSectionTracking() {
     // List of sections to track. 
     // IDs must match the DOM elements in the template.
     // Types must match the strings expected by uiStore.setActiveSection.
-    const sections: { id: string; type: Section }[] = [
+    const allSections: { id: string; type: Section }[] = [
       { id: 'about', type: 'ABOUT' },
       { id: 'projects', type: 'PROJECTS' },
       { id: 'skills', type: 'SKILLS' },
@@ -21,6 +21,10 @@ export function useSectionTracking() {
       { id: 'passions', type: 'PASSIONS' },
       { id: 'footer', type: 'FOOTER' }
     ];
+
+    const sections = allowedIds 
+      ? allSections.filter(s => allowedIds.includes(s.id))
+      : allSections;
 
     sections.forEach(({ id, type }) => {
       const element = document.getElementById(id);

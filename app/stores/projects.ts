@@ -73,6 +73,7 @@ export const useProjectStore = defineStore('project', () => {
   return {
     selectedProject,
     isTransitioning,
+    details: projectsDetails,
     openProject,
     closeProject
   };

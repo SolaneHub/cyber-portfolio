@@ -38,19 +38,19 @@
           <form @submit.prevent class="space-y-6">
             <div class="space-y-2">
               <label class="block text-[10px] text-cyber-red/60 uppercase tracking-widest font-black">
-                 <CyberReveal animation="typewriter" :duration="0.3" :auto-trigger="false">IDENTIFIER</CyberReveal>
+                 <CyberReveal animation="typewriter" :duration="0.3">IDENTIFIER</CyberReveal>
               </label>
               <input type="text" class="w-full bg-cyber-gray/20 border border-cyber-red/20 p-3 text-white font-mono focus:outline-none focus:border-cyber-red transition-colors" placeholder="NAME_OR_ALIAS">
             </div>
             <div class="space-y-2">
               <label class="block text-[10px] text-cyber-red/60 uppercase tracking-widest font-black">
-                 <CyberReveal animation="typewriter" :duration="0.3" :auto-trigger="false">FREQUENCY</CyberReveal>
+                 <CyberReveal animation="typewriter" :duration="0.3">FREQUENCY</CyberReveal>
               </label>
               <input type="email" class="w-full bg-cyber-gray/20 border border-cyber-red/20 p-3 text-white font-mono focus:outline-none focus:border-cyber-red transition-colors" placeholder="EMAIL_ADDRESS">
             </div>
             <div class="space-y-2">
               <label class="block text-[10px] text-cyber-red/60 uppercase tracking-widest font-black">
-                 <CyberReveal animation="typewriter" :duration="0.3" :auto-trigger="false">ENCODED_MESSAGE</CyberReveal>
+                 <CyberReveal animation="typewriter" :duration="0.3">ENCODED_MESSAGE</CyberReveal>
               </label>
               <textarea rows="4" class="w-full bg-cyber-gray/20 border border-cyber-red/20 p-3 text-white font-mono focus:outline-none focus:border-cyber-red transition-colors" placeholder="YOUR_TRANSMISSION"></textarea>
             </div>

@@ -92,14 +92,9 @@ const navItems = [
 ];
 
 const scrollTo = (id: string) => {
-  const item = navItems.find(n => n.id === id);
-  if (!item) return;
-  
-  const targetScroll = (item.index - 1) * window.innerHeight;
-  
   gsap.to(window, {
     duration: 1.5,
-    scrollTo: { y: targetScroll, autoKill: false },
+    scrollTo: { y: `#${id}`, autoKill: false },
     ease: "power4.inOut"
   });
 };
