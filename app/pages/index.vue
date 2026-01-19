@@ -138,16 +138,18 @@ onMounted(async () => {
           ease: "power2.inOut" 
         }, label);
 
-      // Laser Bar Effect
-      const drawingBar = document.createElement('div');
-      drawingBar.className = 'absolute top-0 bottom-0 w-[3px] bg-cyber-yellow z-[100] shadow-[0_0_30px_#FCEE0A] pointer-events-none';
-      panel.appendChild(drawingBar);
+      // Laser Bar Effect - Only for Projects section
+      if (i === 1) {
+        const drawingBar = document.createElement('div');
+        drawingBar.className = 'absolute top-0 bottom-0 w-[3px] bg-cyber-yellow z-[100] shadow-[0_0_30px_#FCEE0A] pointer-events-none';
+        panel.appendChild(drawingBar);
 
-      tl.fromTo(drawingBar,
-        { left: '-1%', opacity: 1 },
-        { left: '101%', duration: 0.6, ease: "power2.inOut" },
-        label
-      ).to(drawingBar, { opacity: 0, duration: 0.05 }, `${label}+=0.55`);
+        tl.fromTo(drawingBar,
+          { left: '-1%', opacity: 1 },
+          { left: '101%', duration: 0.6, ease: "power2.inOut" },
+          label
+        ).to(drawingBar, { opacity: 0, duration: 0.05 }, `${label}+=0.55`);
+      }
 
       tl.to({}, { duration: 0.1 }); // Hold section
     }
