@@ -66,8 +66,8 @@
     </div>
 
     <!-- Rotation Decor -->
-    <div class="absolute -left-12 top-1/2 -translate-y-1/2 -rotate-90 origin-center whitespace-nowrap pointer-events-none">
-       <span class="text-[8px] font-mono text-cyber-blue/30 tracking-[1em] uppercase">SYSTEM_INTERFACE_ACTIVE</span>
+    <div class="absolute right-16 top-1/2 -translate-y-1/2 -rotate-90 origin-center whitespace-nowrap pointer-events-none">
+       <span class="text-[8px] font-mono text-cyber-blue/20 tracking-[1em] uppercase">SYSTEM_INTERFACE_ACTIVE</span>
     </div>
   </nav>
 </template>
