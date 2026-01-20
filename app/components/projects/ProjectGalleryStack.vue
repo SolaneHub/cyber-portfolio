@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, computed } from 'vue';
+import { onMounted, onUnmounted, ref, computed } from 'vue';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -22,6 +22,7 @@ const captions = [
 const sectionRef = ref<HTMLElement | null>(null);
 const wrapperRef = ref<HTMLElement | null>(null);
 const selectedIndex = ref<number | null>(null);
+let ctx: gsap.Context; // GSAP Context for cleanup
 
 const toggleFullscreen = (index: number | null) => {
   selectedIndex.value = index;
@@ -35,110 +36,120 @@ const toggleFullscreen = (index: number | null) => {
 onMounted(() => {
   if (!sectionRef.value || !wrapperRef.value) return;
 
-  setTimeout(() => {
-    const frames = gsap.utils.toArray<HTMLElement>(sectionRef.value!.querySelectorAll('.gallery-frame'));
-    const photosContainer = sectionRef.value!.querySelector('.photos-container');
-    const linksContainer = sectionRef.value!.querySelector('.links-container');
-    const scroller = document.getElementById('main-content');
+  // Use gsap.context for proper scoping and cleanup
+  ctx = gsap.context(() => {
+    // Wait for DOM layout stability
+    setTimeout(() => {
+        const frames = gsap.utils.toArray<HTMLElement>('.gallery-frame');
+        const photosContainer = sectionRef.value!.querySelector('.photos-container');
+        const linksContainer = sectionRef.value!.querySelector('.links-container');
+        const scroller = document.getElementById('main-content');
 
-    // INITIAL STATE
-    frames.forEach((frame, i) => {
-      if (i > 0) {
-        gsap.set(frame, { yPercent: 250 });
-      }
-    });
-    
-    if (linksContainer) {
-      gsap.set(linksContainer, { opacity: 0, y: 100 });
-    }
-    if (photosContainer) {
-      gsap.set(photosContainer, { opacity: 0, scale: 0.9 });
-    }
+        // INITIAL STATE
+        frames.forEach((frame, i) => {
+          if (i > 0) {
+            gsap.set(frame, { yPercent: 250 });
+          }
+        });
+        
+        if (linksContainer) {
+          gsap.set(linksContainer, { opacity: 0, y: 100 });
+        }
+        if (photosContainer) {
+          gsap.set(photosContainer, { opacity: 0, scale: 0.9 });
+        }
 
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: sectionRef.value,
-        pin: wrapperRef.value,
-        scroller: scroller || window,
-        start: "top 25%",
-        end: `+=${(frames.length + 0.3) * 60}%`, // Very tight exit phase
-        scrub: 0.5,
-        pinType: 'transform',
-        anticipatePin: 1,
-        invalidateOnRefresh: true
-      }
-    });
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: sectionRef.value,
+            pin: wrapperRef.value,
+            scroller: scroller || window,
+            start: "top 25%",
+            end: `+=${(frames.length + 0.3) * 60}%`, 
+            scrub: 0.5,
+            pinType: 'transform',
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+            fastScrollEnd: true, // Performance boost
+            preventOverlaps: true // Performance boost
+          }
+        });
 
-    // 0. INITIAL FADE IN
-    if (photosContainer) {
-      tl.to(photosContainer, {
-        opacity: 1,
-        scale: 1,
-        duration: 0.4,
-        ease: "power2.out"
-      });
-    }
+        // 0. INITIAL FADE IN
+        if (photosContainer) {
+          tl.to(photosContainer, {
+            opacity: 1,
+            scale: 1,
+            duration: 0.4,
+            ease: "power2.out"
+          });
+        }
 
-    // 1. STACKING ANIMATION
-    frames.forEach((frame, i) => {
-      if (i === 0) return;
+        // 1. STACKING ANIMATION
+        frames.forEach((frame, i) => {
+          if (i === 0) return;
 
-      const label = `frame-${i}`;
-      tl.addLabel(label, "-=0.2"); // Tighter overlap
+          const label = `frame-${i}`;
+          tl.addLabel(label, "-=0.2"); 
 
-      tl.to(frame, {
-        yPercent: 0,
-        xPercent: 0, 
-        rotation: -6 + Math.random() * 12,
-        ease: "power1.out",
-        duration: 0.6
-      }, label);
+          tl.to(frame, {
+            yPercent: 0,
+            xPercent: 0, 
+            rotation: -6 + Math.random() * 12,
+            ease: "power1.out",
+            duration: 0.6
+          }, label);
 
-      const underlying = frames.slice(0, i);
-      tl.to(underlying, {
-        xPercent: (idx, target) => {
-           const trueIdx = frames.indexOf(target as HTMLElement);
-           const depth = i - trueIdx;
-           return -4 * depth + (trueIdx % 2 === 0 ? -2 : 2); 
-        },
-        yPercent: (idx, target) => {
-           const trueIdx = frames.indexOf(target as HTMLElement);
-           return (trueIdx % 3 - 1) * 3; 
-        },
-        rotation: (idx, target) => {
-           const trueIdx = frames.indexOf(target as HTMLElement);
-           return (trueIdx % 2 === 0 ? -3 : 3) * (i - trueIdx);
-        },
-        scale: (idx, target) => {
-           const trueIdx = frames.indexOf(target as HTMLElement);
-           const depth = i - trueIdx;
-           return Math.max(0.8, 1 - (depth * 0.05));
-        },
-        duration: 0.35,
-        ease: "power1.out"
-      }, `${label}+=0.2`);
-    });
+          const underlying = frames.slice(0, i);
+          tl.to(underlying, {
+            xPercent: (idx, target) => {
+               const trueIdx = frames.indexOf(target as HTMLElement);
+               const depth = i - trueIdx;
+               return -4 * depth + (trueIdx % 2 === 0 ? -2 : 2); 
+            },
+            yPercent: (idx, target) => {
+               const trueIdx = frames.indexOf(target as HTMLElement);
+               return (trueIdx % 3 - 1) * 3; 
+            },
+            rotation: (idx, target) => {
+               const trueIdx = frames.indexOf(target as HTMLElement);
+               return (trueIdx % 2 === 0 ? -3 : 3) * (i - trueIdx);
+            },
+            scale: (idx, target) => {
+               const trueIdx = frames.indexOf(target as HTMLElement);
+               const depth = i - trueIdx;
+               return Math.max(0.8, 1 - (depth * 0.05));
+            },
+            duration: 0.35,
+            ease: "power1.out"
+          }, `${label}+=0.2`);
+        });
 
-    // 2. EXIT ANIMATION: SNAP to links
-    if (photosContainer && linksContainer) {
-      tl.to(photosContainer, {
-        y: -150,
-        opacity: 0,
-        filter: 'blur(20px)',
-        duration: 0.2, // Very fast
-        ease: "power2.in"
-      }, "+=0.01");
+        // 2. EXIT ANIMATION: SNAP to links
+        if (photosContainer && linksContainer) {
+          tl.to(photosContainer, {
+            y: -150,
+            opacity: 0,
+            filter: 'blur(20px)',
+            duration: 0.2, 
+            ease: "power2.in"
+          }, "+=0.01");
 
-      tl.to(linksContainer, {
-        opacity: 1,
-        y: -200, 
-        duration: 0.2,
-        ease: "power2.out"
-      }, "-=0.1");
-    }
+          tl.to(linksContainer, {
+            opacity: 1,
+            y: -200, 
+            duration: 0.2,
+            ease: "power2.out"
+          }, "-=0.1");
+        }
+        
+        ScrollTrigger.refresh();
+    }, 200);
+  }, sectionRef.value); // Scope to sectionRef
+});
 
-    ScrollTrigger.refresh();
-  }, 200); // Increased timeout slightly for safety
+onUnmounted(() => {
+  ctx?.revert(); // Cleanup GSAP animations
 });
 </script>
 
