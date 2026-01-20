@@ -22,11 +22,11 @@ export const useProjectStore = defineStore('project', () => {
   const projectsDetails: Record<string, ProjectData> = {
     "PokeMMO Compendium": {
       name: "PokeMMO Compendium",
-      description: "The ultimate interactive guide for PokéMMO players. Offering comprehensive battle strategies, advanced breeding and catch rate calculators, and user-specific team management. Built with a mobile-first approach and an advanced local CMS.",
+      description: "An ambitious full-stack ecosystem designed and engineered exclusively by me. This platform provides PokéMMO players with high-precision battle analytics, advanced breeding algorithms, and real-time data management. Every architectural layer, from the responsive UI to the high-performance data indexing, was independently developed to deliver a seamless user experience.",
       year: "2025",
-      role: "Lead Developer",
+      role: "Solo Full Stack Developer",
       color: "#FF6347",
-      approach: "Built with a focus on real-time data accuracy and user-driven feedback. We implemented a high-performance indexing system to handle thousands of concurrent queries on monster stats.",
+      approach: "Built from scratch with a focus on technical autonomy, implementing complex monster stat indexing and real-time calculation engines without external dependencies.",
       goals: "To provide the most reliable resource for competitive players while maintaining a clean, accessible UI for newcomers to the PokeMMO ecosystem.",
       image: "/images/projects/pokemmo_home.png",
       websiteUrl: "https://solanehub.github.io/PokeMMO-Compendium/",
