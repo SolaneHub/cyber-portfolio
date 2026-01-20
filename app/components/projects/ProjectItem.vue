@@ -45,6 +45,39 @@ onMounted(async () => {
       ScrollTrigger.refresh();
     }, 500);
 
+    // Entry animation for infoBody
+    const infoScroll = {
+      trigger: item,
+      start: "top bottom",
+      end: "top 20%",
+      scrub: 1,
+      invalidateOnRefresh: true
+    };
+
+    // Text Reveal
+    gsap.fromTo(text,
+      { y: 100, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        ease: "power2.out",
+        scrollTrigger: infoScroll,
+        immediateRender: false
+      }
+    );
+
+    // Image Reveal
+    gsap.fromTo(img, 
+      { scale: 1.2, filter: 'grayscale(100%)' },
+      {
+        scale: 1.0,
+        filter: 'grayscale(0%)',
+        ease: "power2.out",
+        scrollTrigger: infoScroll,
+        immediateRender: false
+      }
+    );
+
     // FADE OUT INFO BODY
     gsap.to(infoBody, {
       scrollTrigger: {
@@ -59,33 +92,6 @@ onMounted(async () => {
       ease: "power1.inOut"
     });
 
-    // Entry animation for infoBody
-    const infoScroll = {
-      trigger: infoBody,
-      start: "top bottom",
-      end: "top 30%",
-      scrub: 1,
-    };
-
-    gsap.fromTo(text,
-      { y: 450, opacity: 0 },
-      {
-        y: 0,
-        opacity: 1,
-        ease: "none",
-        scrollTrigger: infoScroll
-      }
-    );
-
-    gsap.fromTo(img, 
-      { scale: 1.5, filter: 'grayscale(100%)' },
-      {
-        scale: 1.0,
-        filter: 'grayscale(0%)',
-        ease: "none",
-        scrollTrigger: infoScroll
-      }
-    );
 
   }, itemRef.value);
 });
