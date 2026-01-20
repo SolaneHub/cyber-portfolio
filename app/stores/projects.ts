@@ -28,11 +28,11 @@ export const useProjectStore = defineStore('project', () => {
       goals: "To provide the most reliable resource for competitive players while maintaining a clean, accessible UI for newcomers to the PokeMMO ecosystem.",
       image: "/images/projects/pokemmohome.png",
       gallery: [
-        "/images/projects/pokemmohome.png",
-        "/images/projects/pokemmohome.png",
-        "/images/projects/pokemmohome.png",
-        "/images/projects/pokemmohome.png",
-        "/images/projects/pokemmohome.png"
+        "/images/projects/pokemmo_pokedex.png",
+        "/images/projects/pokemmo_screen_01.png",
+        "/images/projects/pokemmo_screen_02.png",
+        "/images/projects/pokemmo_screen_03.png",
+        "/images/projects/pokemmo_screen_04.png"
       ]
     }
   };

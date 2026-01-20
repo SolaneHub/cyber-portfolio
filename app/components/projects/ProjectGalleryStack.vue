@@ -9,6 +9,14 @@ defineProps<{
   images: string[];
 }>();
 
+const captions = [
+  'POKÉDEX',
+  'BREEDING',
+  'CATCH_CALCULATOR',
+  'PICKUP',
+  'ELITE_FOUR'
+];
+
 const sectionRef = ref<HTMLElement | null>(null);
 const wrapperRef = ref<HTMLElement | null>(null);
 
@@ -19,10 +27,10 @@ onMounted(() => {
     const frames = gsap.utils.toArray<HTMLElement>(sectionRef.value!.querySelectorAll('.gallery-frame'));
     const scroller = document.getElementById('main-content');
 
-    // INITIAL STATE: Hide all frames except first
+    // INITIAL STATE: Hide all frames except first (only move them down, keep opacity 1)
     frames.forEach((frame, i) => {
       if (i > 0) {
-        gsap.set(frame, { yPercent: 120, opacity: 0 }); // Start lower
+        gsap.set(frame, { yPercent: 250 }); // Start much lower
       }
     });
 
@@ -31,9 +39,9 @@ onMounted(() => {
         trigger: sectionRef.value, // The tall section tracks the scroll
         pin: wrapperRef.value,     // We pin the inner wrapper
         scroller: scroller || window,
-        start: "top 15%",
-        end: `+=${frames.length * 100}%`, // Scroll distance
-        scrub: 1,
+        start: "top 25%",
+        end: `+=${frames.length * 60}%`, // Reduced distance for faster stacking
+        scrub: 0.5, // Faster response
         pinType: 'transform', // Force transform pinning for custom scrollers
         anticipatePin: 1,
         invalidateOnRefresh: true
@@ -44,14 +52,44 @@ onMounted(() => {
     frames.forEach((frame, i) => {
       if (i === 0) return;
 
+      const label = `frame-${i}`;
+      tl.addLabel(label);
+
+      // 1. Incoming Frame: Enters to CENTER (with more random rotation)
       tl.to(frame, {
         yPercent: 0,
-        opacity: 1,
-        xPercent: -3 * i, // Increased shift slightly
-        rotation: -2 + Math.random() * 4,
+        // opacity: 1, // Removed opacity transition
+        xPercent: 0, 
+        rotation: -6 + Math.random() * 12, // Increased rotation range (-6 to +6)
         ease: "power2.out",
-        duration: 1
-      });
+        duration: 0.6
+      }, label);
+
+
+      // 2. Underlying Frames: Scatter behind
+      const underlying = frames.slice(0, i);
+      
+      tl.to(underlying, {
+        xPercent: (idx, target) => {
+           const trueIdx = frames.indexOf(target as HTMLElement);
+           const depth = i - trueIdx;
+           // Scatter left with some random variation based on index parity
+           return -4 * depth + (trueIdx % 2 === 0 ? -2 : 2); 
+        },
+        yPercent: (idx, target) => {
+           const trueIdx = frames.indexOf(target as HTMLElement);
+           // Slight vertical scatter
+           return (trueIdx % 3 - 1) * 3; 
+        },
+        rotation: (idx, target) => {
+           const trueIdx = frames.indexOf(target as HTMLElement);
+           // Add extra rotation to underlying cards
+           return (trueIdx % 2 === 0 ? -3 : 3) * (i - trueIdx);
+        },
+        duration: 0.6,
+        ease: "power2.out",
+        overwrite: 'auto'
+      }, label);
     });
 
     ScrollTrigger.refresh();
@@ -64,7 +102,7 @@ onMounted(() => {
   <div ref="sectionRef" class="gallery-section relative w-full bg-cyber-black">
     
     <!-- PINNED WRAPPER: Stays fixed on screen -->
-    <div ref="wrapperRef" class="gallery-wrapper w-full h-screen flex flex-col items-center justify-start pt-32 lg:pt-48 overflow-hidden">
+    <div ref="wrapperRef" class="gallery-wrapper w-full h-screen flex flex-col items-center justify-start pt-16 lg:pt-24 overflow-hidden">
       
       <!-- Photos Container (Moved up with margin-bottom) -->
       <div class="relative w-full max-w-4xl h-[400px] lg:h-[600px] flex justify-center items-center mb-20 lg:mb-32">
@@ -75,7 +113,7 @@ onMounted(() => {
           :style="{ zIndex: idx + 10 }"
         >
           <!-- Frame Design -->
-          <div class="relative p-3 bg-cyber-gray border-2 border-white/5 shadow-[0_0_50px_rgba(0,0,0,0.8)] group/frame transition-colors duration-300 w-64 lg:w-96 clip-cyber-polaroid">
+          <div class="relative p-3 bg-cyber-gray border-2 border-white/5 shadow-[0_0_50px_rgba(0,0,0,0.8)] group/frame transition-colors duration-300 w-[90vw] max-w-lg lg:max-w-5xl clip-cyber-polaroid">
             
             <!-- Tech Header -->
             <div class="absolute top-0 left-0 w-full h-1 bg-cyber-yellow/50"></div>
@@ -88,10 +126,10 @@ onMounted(() => {
             </div>
             
             <!-- Photo Area -->
-            <div class="relative w-full aspect-[4/5] overflow-hidden bg-black border border-white/10 group-hover/frame:border-cyber-blue/50 transition-colors">
+            <div class="cyber-image-hover relative w-full aspect-video overflow-hidden bg-black border border-white/10 group-hover/frame:border-cyber-blue/50 transition-colors">
               <img 
                 :src="img" 
-                class="w-full h-full object-cover grayscale opacity-80 group-hover/frame:grayscale-0 group-hover/frame:opacity-100 transition-all duration-700"
+                class="w-full h-full object-cover grayscale opacity-80 group-hover/frame:grayscale-0 group-hover/frame:opacity-100"
               />
               <!-- Scanline Overlay -->
               <div class="absolute inset-0 bg-scanlines opacity-10 pointer-events-none"></div>
@@ -103,7 +141,7 @@ onMounted(() => {
             <!-- Polaroid Caption Area -->
             <div class="mt-3 px-1 pb-2">
               <div class="flex justify-between items-end border-b border-white/10 pb-1 mb-1">
-                <span class="text-xs font-cyber text-white tracking-wide">EVIDENCE_#{{ 9400 + idx }}</span>
+                <span class="text-xs font-cyber text-white tracking-wide">{{ captions[idx] || `EVIDENCE_#${9400 + idx}` }}</span>
                 <span class="text-[8px] font-mono text-cyber-blue">NIGHT_CITY_DB</span>
               </div>
               <p class="text-[8px] font-mono text-white/50 leading-tight">

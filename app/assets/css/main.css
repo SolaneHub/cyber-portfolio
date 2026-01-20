@@ -59,3 +59,91 @@ body.project-overlay-open {
 .lenis.lenis-scrolling iframe {
   pointer-events: none;
 }
+
+/* CYBER IMAGE HOVER EFFECT (Ultimate CP2077 Style) */
+.cyber-image-hover {
+  position: relative;
+  background-color: transparent;
+  overflow: hidden;
+  z-index: 10;
+  /* Animated warning stripes background */
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--cyber-yellow),
+    var(--cyber-yellow) 10px,
+    #e5d300 10px,
+    #e5d300 20px
+  );
+  background-size: 200% 200%;
+  background-position: 0 0;
+}
+
+/* Black shutter to hide the yellow background initially */
+.cyber-image-hover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--cyber-black);
+  z-index: 15;
+  transition: opacity 0.2s ease;
+  opacity: 1;
+}
+
+/* Cyber Tint Overlay (The "Matrix" look) */
+.cyber-image-hover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(0, 240, 255, 0.1), transparent 40%),
+              linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+  pointer-events: none;
+  z-index: 25;
+  mix-blend-mode: hard-light;
+  opacity: 0.8;
+  transition: opacity 0.4s ease;
+}
+
+.cyber-image-hover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Base state: Desaturated, high contrast, slightly blue */
+  filter: grayscale(0.4) contrast(1.2) brightness(0.9) sepia(0.2) hue-rotate(180deg);
+  transition: transform 0.4s cubic-bezier(0.2, 0, 0.2, 1), 
+              filter 0.4s ease, 
+              box-shadow 0.4s ease;
+  will-change: transform, filter;
+  transform-origin: center center;
+  z-index: 20;
+  position: relative;
+}
+
+/* --- HOVER STATE --- */
+
+/* Reveal yellow background */
+.cyber-image-hover:hover::before {
+  opacity: 0;
+}
+
+/* Animate background */
+.cyber-image-hover:hover {
+  animation: bg-scroll 2s linear infinite;
+}
+
+/* Remove tint overlay to show true colors */
+.cyber-image-hover:hover::after {
+  opacity: 0;
+}
+
+/* Transform Image: Shrink, Full Color, Neon Glow */
+.cyber-image-hover:hover img {
+  transform: scale(0.96);
+  filter: grayscale(0) contrast(1.1) brightness(1.1) sepia(0) hue-rotate(0deg);
+  box-shadow: 0 0 0 1px var(--cyber-blue), 0 0 20px rgba(0, 240, 255, 0.5);
+}
+
+@keyframes bg-scroll {
+  0% { background-position: 0 0; }
+  100% { background-position: 50px 50px; }
+}

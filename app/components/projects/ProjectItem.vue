@@ -68,7 +68,7 @@ onMounted(async () => {
     };
 
     gsap.fromTo(text,
-      { y: 50, opacity: 0 },
+      { y: 450, opacity: 0 },
       {
         y: 0,
         opacity: 1,

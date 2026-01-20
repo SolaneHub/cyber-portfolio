@@ -14,7 +14,7 @@ const formatIndex = (idx: number) => {
 <template>
   <div class="project-intro-wrapper">
     <!-- Project Header -->
-    <div class="project-header relative z-[100] w-full bg-cyber-black pt-20 lg:pt-32 pb-10">
+    <div class="project-header relative z-[100] w-full bg-transparent pt-20 lg:pt-32 pb-10">
       <div class="absolute left-0 top-12 flex items-center gap-4 z-30">
         <span class="text-[10px] font-mono text-white/30 tracking-widest uppercase">Project_</span>
         <span class="text-xl font-cyber text-cyber-yellow">{{ formatIndex(index) }}</span>
@@ -33,7 +33,7 @@ const formatIndex = (idx: number) => {
     </div>
 
     <!-- Part 1: Info Body -->
-    <div class="project-info-body relative z-10 w-full flex flex-col gap-8 py-20">
+    <div class="project-info-body relative z-10 w-full flex flex-col gap-8 pt-20 pb-40 lg:pb-60">
       <div 
         class="flex flex-col lg:flex-row gap-4 lg:gap-8 items-start w-full"
         :class="project.name === 'PokeMMO Compendium' ? 'justify-between' : 'justify-start'"
@@ -48,16 +48,12 @@ const formatIndex = (idx: number) => {
           class="w-full z-[40]"
           :class="project.name === 'PokeMMO Compendium' ? 'lg:w-[55%]' : 'lg:w-[45%]'"
         >
-          <div class="project-image-frame relative aspect-[16/9] overflow-hidden bg-white/5 border border-white/10 shadow-2xl group/img cursor-pointer">
+          <div class="cyber-image-hover project-image-frame relative aspect-[16/9] overflow-hidden bg-white/5 border border-white/10 shadow-2xl cursor-pointer">
             <img 
               :src="project.image" 
               :alt="project.name"
-              class="w-full h-full object-cover grayscale group-hover/img:grayscale-0"
+              class="w-full h-full object-cover"
             />
-            <div class="absolute inset-0 pointer-events-none opacity-0 group-hover/img:opacity-100 transition-opacity duration-300 overflow-hidden">
-              <div class="absolute inset-0 bg-cyber-yellow/10 mix-blend-color-dodge"></div>
-              <div class="absolute inset-0 bg-scanlines opacity-30"></div>
-            </div>
           </div>
         </div>
       </div>
