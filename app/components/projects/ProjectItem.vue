@@ -35,7 +35,7 @@ onMounted(async () => {
         trigger: item,
         start: "top top",
         endTrigger: gallerySection, // Use the gallery section (which expands) as the end
-        end: "bottom bottom", 
+        end: "bottom+=300px bottom", // Extend pin duration to cover the exit animation
         pin: header,
         pinSpacing: false,
         anticipatePin: 1,
@@ -101,6 +101,11 @@ onUnmounted(() => {
     class="project-item group relative border-b border-white/5 last:border-b-0 flex flex-col"
   >
     <ProjectIntro :project="project" :index="index" />
-    <ProjectGalleryStack v-if="project.gallery" :images="project.gallery" />
+    <ProjectGalleryStack 
+      v-if="project.gallery" 
+      :images="project.gallery" 
+      :website-url="project.websiteUrl"
+      :github-url="project.githubUrl"
+    />
   </div>
 </template>

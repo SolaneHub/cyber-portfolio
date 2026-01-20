@@ -11,6 +11,8 @@ export interface ProjectData {
   goals: string;
   image: string;
   gallery?: string[];
+  websiteUrl?: string;
+  githubUrl?: string;
 }
 
 export const useProjectStore = defineStore('project', () => {
@@ -27,6 +29,8 @@ export const useProjectStore = defineStore('project', () => {
       approach: "Built with a focus on real-time data accuracy and user-driven feedback. We implemented a high-performance indexing system to handle thousands of concurrent queries on monster stats.",
       goals: "To provide the most reliable resource for competitive players while maintaining a clean, accessible UI for newcomers to the PokeMMO ecosystem.",
       image: "/images/projects/pokemmo_home.png",
+      websiteUrl: "https://solanehub.github.io/PokeMMO-Compendium/",
+      githubUrl: "https://github.com/SolaneHub/PokeMMO-Compendium",
       gallery: [
         "/images/projects/pokemmo_pokedex.png",
         "/images/projects/pokemmo_breeding.png",

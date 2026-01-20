@@ -7,6 +7,8 @@ gsap.registerPlugin(ScrollTrigger);
 
 const props = defineProps<{
   images: string[];
+  websiteUrl?: string;
+  githubUrl?: string;
 }>();
 
 const captions = [
@@ -35,78 +37,105 @@ onMounted(() => {
 
   setTimeout(() => {
     const frames = gsap.utils.toArray<HTMLElement>(sectionRef.value!.querySelectorAll('.gallery-frame'));
+    const photosContainer = sectionRef.value!.querySelector('.photos-container');
+    const linksContainer = sectionRef.value!.querySelector('.links-container');
     const scroller = document.getElementById('main-content');
 
-    // INITIAL STATE: Hide all frames except first (only move them down, keep opacity 1)
+    // INITIAL STATE
     frames.forEach((frame, i) => {
       if (i > 0) {
-        gsap.set(frame, { yPercent: 250 }); // Start much lower
+        gsap.set(frame, { yPercent: 250 });
       }
     });
+    
+    if (linksContainer) {
+      gsap.set(linksContainer, { opacity: 0, y: 100 });
+    }
+    if (photosContainer) {
+      gsap.set(photosContainer, { opacity: 0, scale: 0.9 });
+    }
 
     const tl = gsap.timeline({
       scrollTrigger: {
-        trigger: sectionRef.value, // The tall section tracks the scroll
-        pin: wrapperRef.value,     // We pin the inner wrapper
+        trigger: sectionRef.value,
+        pin: wrapperRef.value,
         scroller: scroller || window,
         start: "top 25%",
-        end: `+=${frames.length * 60}%`, // Reduced distance for faster stacking
-        scrub: 0.5, // Faster response
-        pinType: 'transform', // Force transform pinning for custom scrollers
+        end: `+=${(frames.length + 0.3) * 60}%`, // Very tight exit phase
+        scrub: 0.5,
+        pinType: 'transform',
         anticipatePin: 1,
         invalidateOnRefresh: true
       }
     });
 
-    // ANIMATION
+    // 0. INITIAL FADE IN
+    if (photosContainer) {
+      tl.to(photosContainer, {
+        opacity: 1,
+        scale: 1,
+        duration: 0.4,
+        ease: "power2.out"
+      });
+    }
+
+    // 1. STACKING ANIMATION
     frames.forEach((frame, i) => {
       if (i === 0) return;
 
       const label = `frame-${i}`;
-      tl.addLabel(label);
+      tl.addLabel(label, "-=0.2"); // Tighter overlap
 
-      // 1. Incoming Frame: Enters to CENTER (with more random rotation)
       tl.to(frame, {
         yPercent: 0,
-        // opacity: 1, // Removed opacity transition
         xPercent: 0, 
-        rotation: -6 + Math.random() * 12, // Increased rotation range (-6 to +6)
-        ease: "power2.out",
+        rotation: -6 + Math.random() * 12,
+        ease: "power1.out",
         duration: 0.6
       }, label);
 
-
-      // 2. Underlying Frames: Scatter behind
       const underlying = frames.slice(0, i);
-      
       tl.to(underlying, {
         xPercent: (idx, target) => {
            const trueIdx = frames.indexOf(target as HTMLElement);
            const depth = i - trueIdx;
-           // Scatter left with some random variation based on index parity
            return -4 * depth + (trueIdx % 2 === 0 ? -2 : 2); 
         },
         yPercent: (idx, target) => {
            const trueIdx = frames.indexOf(target as HTMLElement);
-           // Slight vertical scatter
            return (trueIdx % 3 - 1) * 3; 
         },
         rotation: (idx, target) => {
            const trueIdx = frames.indexOf(target as HTMLElement);
-           // Add extra rotation to underlying cards
            return (trueIdx % 2 === 0 ? -3 : 3) * (i - trueIdx);
         },
         scale: (idx, target) => {
            const trueIdx = frames.indexOf(target as HTMLElement);
            const depth = i - trueIdx;
-           // Decrease scale as they get deeper
            return Math.max(0.8, 1 - (depth * 0.05));
         },
-        duration: 0.6,
-        ease: "power2.out",
-        overwrite: 'auto'
-      }, label);
+        duration: 0.35,
+        ease: "power1.out"
+      }, `${label}+=0.2`);
     });
+
+    // 2. EXIT ANIMATION: SNAP to links
+    if (photosContainer && linksContainer) {
+      tl.to(photosContainer, {
+        y: -150,
+        opacity: 0,
+        filter: 'blur(20px)',
+        duration: 0.2, // Very fast
+        ease: "power2.in"
+      }, "+=0.01");
+
+      tl.to(linksContainer, {
+        opacity: 1,
+        y: -200, 
+        duration: 0.2,
+        ease: "power2.out"
+      }, "-=0.1");
+    }
 
     ScrollTrigger.refresh();
   }, 200); // Increased timeout slightly for safety
@@ -121,7 +150,7 @@ onMounted(() => {
     <div ref="wrapperRef" class="gallery-wrapper w-full h-screen flex flex-col items-center justify-start pt-16 lg:pt-24 overflow-hidden">
       
       <!-- Photos Container (Moved up with margin-bottom) -->
-      <div class="relative w-full max-w-4xl h-[400px] lg:h-[600px] flex justify-center items-center mb-20 lg:mb-32">
+      <div class="photos-container relative w-full max-w-4xl h-[400px] lg:h-[600px] flex justify-center items-center mb-20 lg:mb-32">
         <div 
           v-for="(img, idx) in images" 
           :key="idx"
@@ -183,6 +212,39 @@ onMounted(() => {
             <div class="absolute -bottom-1 -right-1 w-4 h-4 bg-cyber-yellow clip-corner-br"></div>
           </div>
         </div>
+      </div>
+
+      <!-- PROJECT LINKS -->
+      <div class="links-container relative w-full max-w-lg lg:max-w-xl flex flex-col sm:flex-row gap-4 px-6 z-20">
+        <a 
+          v-if="websiteUrl"
+          :href="websiteUrl" 
+          target="_blank"
+          class="flex-1 group/link relative py-3 px-6 bg-cyber-yellow/10 border border-cyber-yellow/30 hover:bg-cyber-yellow hover:border-cyber-yellow transition-all duration-300 flex items-center justify-center gap-3 overflow-hidden"
+        >
+          <div class="absolute inset-0 bg-cyber-yellow opacity-0 group-hover/link:opacity-20 animate-pulse"></div>
+          <span class="font-cyber text-xs tracking-widest text-cyber-yellow group-hover/link:text-black transition-colors">VISIT_STATION</span>
+          <div class="w-2 h-2 bg-cyber-yellow group-hover/link:bg-black rotate-45"></div>
+          <!-- Decorative corners -->
+          <div class="absolute top-0 left-0 w-2 h-2 border-t border-l border-cyber-yellow group-hover/link:border-black"></div>
+          <div class="absolute bottom-0 right-0 w-2 h-2 border-b border-r border-cyber-yellow group-hover/link:border-black"></div>
+        </a>
+
+        <a 
+          v-if="githubUrl"
+          :href="githubUrl" 
+          target="_blank"
+          class="flex-1 group/link relative py-3 px-6 bg-white/5 border border-white/20 hover:bg-white hover:border-white transition-all duration-300 flex items-center justify-center gap-3 overflow-hidden"
+        >
+          <div class="absolute inset-0 bg-white opacity-0 group-hover/link:opacity-10 animate-pulse"></div>
+          <span class="font-cyber text-xs tracking-widest text-white group-hover/link:text-black transition-colors">ACCESS_SOURCE</span>
+          <svg class="w-4 h-4 fill-white group-hover/link:fill-black transition-colors" viewBox="0 0 24 24">
+            <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+          </svg>
+          <!-- Decorative corners -->
+          <div class="absolute top-0 left-0 w-2 h-2 border-t border-l border-white group-hover/link:border-black"></div>
+          <div class="absolute bottom-0 right-0 w-2 h-2 border-b border-r border-white group-hover/link:border-black"></div>
+        </a>
       </div>
 
     </div>
