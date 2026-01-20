@@ -29,8 +29,10 @@ export function useSectionTracking(allowedIds?: string[]) {
         // Update active section when it occupies the center of the viewport
         const trigger = ScrollTrigger.create({
           trigger: element,
-          start: 'top center',
-          end: 'bottom center',
+          scroller: '#main-content', // Explicitly define scroller because layout sets defaults later
+          start: 'top 60%', // Adjusted from 'top center' to activate a bit earlier
+          end: 'bottom 60%',
+          refreshPriority: 1, // Ensure this is calculated before internal pins
           onToggle: (self) => {
             if (self.isActive) {
               uiStore.setActiveSection(type);

@@ -103,13 +103,13 @@ body.project-overlay-open {
   transition: opacity 0.4s ease;
 }
 
+/* Base state: Grayscale */
 .cyber-image-hover img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* Base state: Desaturated, high contrast, slightly blue */
-  filter: grayscale(0.4) contrast(1.2) brightness(0.9) sepia(0.2) hue-rotate(180deg);
+  filter: grayscale(1) contrast(1.1) brightness(0.9);
   transition: transform 0.4s cubic-bezier(0.2, 0, 0.2, 1), 
               filter 0.4s ease, 
               box-shadow 0.4s ease;
@@ -131,7 +131,8 @@ body.project-overlay-open {
   animation: bg-scroll 2s linear infinite;
 }
 
-/* Remove tint overlay to show true colors */
+/* Keep tint overlay or remove it? User said "remove colored effect", 
+   so let's keep it as is (it disappears on hover anyway) */
 .cyber-image-hover:hover::after {
   opacity: 0;
 }
@@ -139,11 +140,26 @@ body.project-overlay-open {
 /* Transform Image: Shrink, Full Color, Neon Glow */
 .cyber-image-hover:hover img {
   transform: scale(0.96);
-  filter: grayscale(0) contrast(1.1) brightness(1.1) sepia(0) hue-rotate(0deg);
+  filter: grayscale(0) contrast(1) brightness(1) !important;
   box-shadow: 0 0 0 1px var(--cyber-blue), 0 0 20px rgba(0, 240, 255, 0.5);
 }
 
 @keyframes bg-scroll {
   0% { background-position: 0 0; }
   100% { background-position: 50px 50px; }
+}
+
+/* CYBER UTILITIES */
+.clip-cyber-polaroid {
+  clip-path: polygon(
+    0 0, 
+    100% 0, 
+    100% calc(100% - 15px), 
+    calc(100% - 15px) 100%, 
+    0 100%
+  );
+}
+
+.clip-corner-br {
+  clip-path: polygon(100% 0, 0 100%, 100% 100%);
 }

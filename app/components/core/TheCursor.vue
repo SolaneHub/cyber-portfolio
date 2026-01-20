@@ -149,7 +149,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="hidden md:block pointer-events-none fixed inset-0 z-[9999]">
+  <div class="hidden md:block pointer-events-none fixed inset-0 z-[20000]">
     
     <!-- Digital Trail (Artifacts) -->
     <div 

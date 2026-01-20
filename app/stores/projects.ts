@@ -26,13 +26,13 @@ export const useProjectStore = defineStore('project', () => {
       color: "#FF6347",
       approach: "Built with a focus on real-time data accuracy and user-driven feedback. We implemented a high-performance indexing system to handle thousands of concurrent queries on monster stats.",
       goals: "To provide the most reliable resource for competitive players while maintaining a clean, accessible UI for newcomers to the PokeMMO ecosystem.",
-      image: "/images/projects/pokemmohome.png",
+      image: "/images/projects/pokemmo_home.png",
       gallery: [
         "/images/projects/pokemmo_pokedex.png",
-        "/images/projects/pokemmo_screen_01.png",
-        "/images/projects/pokemmo_screen_02.png",
-        "/images/projects/pokemmo_screen_03.png",
-        "/images/projects/pokemmo_screen_04.png"
+        "/images/projects/pokemmo_breeding.png",
+        "/images/projects/pokemmo_calculator.png",
+        "/images/projects/pokemmo_pickup.png",
+        "/images/projects/pokemmo_elite.png"
       ]
     }
   };

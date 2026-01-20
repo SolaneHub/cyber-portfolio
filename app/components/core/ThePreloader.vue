@@ -55,6 +55,12 @@ import { useUiStore } from '~/stores/ui';
 import { useCyberText } from '~/composables/useCyberText';
 import gsap from 'gsap';
 
+interface LogOptions {
+  isError?: boolean;
+  isWarning?: boolean;
+  isImpact?: boolean;
+}
+
 const uiStore = useUiStore();
 
 // UI State derived from Store
@@ -162,6 +168,8 @@ const addLog = async (text: string, options: LogOptions = {}) => {
   logs.value.push(logEntry);
   
   const currentLog = logs.value[logs.value.length - 1];
+  if (!currentLog) return;
+
   let i = 0;
   const typingSpeed = options.isError ? 2 : 6; // Significantly faster
 
