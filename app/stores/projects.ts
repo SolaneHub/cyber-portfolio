@@ -51,6 +51,9 @@ export const useProjectStore = defineStore('project', () => {
       image: "/images/projects/pokemmo_home.png", // Placeholder image
       gallery: [
         "/images/projects/pokemmo_home.png",
+        "/images/projects/pokemmo_home.png",
+        "/images/projects/pokemmo_home.png",
+        "/images/projects/pokemmo_home.png",
         "/images/projects/pokemmo_home.png"
       ]
     },
@@ -65,6 +68,9 @@ export const useProjectStore = defineStore('project', () => {
       image: "/images/projects/pokemmo_home.png", // Placeholder image
       gallery: [
         "/images/projects/pokemmo_home.png",
+        "/images/projects/pokemmo_home.png",
+        "/images/projects/pokemmo_home.png",
+        "/images/projects/pokemmo_home.png",
         "/images/projects/pokemmo_home.png"
       ]
     },
@@ -78,6 +84,9 @@ export const useProjectStore = defineStore('project', () => {
       goals: "To transform raw data into actionable insights through a clean, data-driven dashboard experience.",
       image: "/images/projects/pokemmo_home.png", // Placeholder image
       gallery: [
+        "/images/projects/pokemmo_home.png",
+        "/images/projects/pokemmo_home.png",
+        "/images/projects/pokemmo_home.png",
         "/images/projects/pokemmo_home.png",
         "/images/projects/pokemmo_home.png"
       ]

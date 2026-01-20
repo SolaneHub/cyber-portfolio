@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { ref } from 'vue';
 import type { ProjectData } from '~/stores/projects';
 
 defineProps<{
@@ -46,20 +46,14 @@ const toggleFullscreen = (value: boolean) => {
 
     <!-- Part 1: Info Body -->
     <div class="project-info-body relative z-10 w-full flex flex-col gap-8 pt-20 pb-40 lg:pb-60">
-      <div 
-        class="flex flex-col lg:flex-row gap-4 lg:gap-8 items-start w-full"
-        :class="project.name === 'PokeMMO Compendium' ? 'justify-between' : 'justify-start'"
-      >
+      <div class="flex flex-col lg:flex-row gap-4 lg:gap-8 items-start w-full justify-between">
         <div class="relative z-20 w-full lg:w-1/3 shrink-0">
           <p class="project-description-text text-white/40 font-mono text-base lg:text-xl leading-relaxed">
             {{ project.description }}
           </p>
         </div>
 
-        <div 
-          class="w-full z-[40]"
-          :class="project.name === 'PokeMMO Compendium' ? 'lg:w-[55%]' : 'lg:w-[45%]'"
-        >
+        <div class="w-full z-[40] lg:w-[55%]">
           <!-- Polaroid Frame Design -->
           <div class="relative p-3 bg-white/5 backdrop-blur-sm border-2 border-white/10 shadow-[0_0_50px_rgba(0,0,0,0.8)] group/frame transition-colors duration-300 w-full clip-cyber-polaroid">
             

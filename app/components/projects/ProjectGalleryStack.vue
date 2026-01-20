@@ -40,7 +40,8 @@ onMounted(() => {
   ctx = gsap.context(() => {
     // Wait for DOM layout stability
     setTimeout(() => {
-        const frames = gsap.utils.toArray<HTMLElement>('.gallery-frame');
+        // SCOPED SELECTION FIX: Only select frames inside this component instance
+        const frames = gsap.utils.toArray<HTMLElement>(sectionRef.value!.querySelectorAll('.gallery-frame'));
         const photosContainer = sectionRef.value!.querySelector('.photos-container');
         const linksContainer = sectionRef.value!.querySelector('.links-container');
         const scroller = document.getElementById('main-content');
@@ -65,13 +66,13 @@ onMounted(() => {
             pin: wrapperRef.value,
             scroller: scroller || window,
             start: "top 25%",
-            end: `+=${(frames.length + 0.3) * 60}%`, 
+            end: `+=${(frames.length + 0.3) * 40}%`, // Reduced duration for snappier feel
             scrub: 0.5,
             pinType: 'transform',
             anticipatePin: 1,
             invalidateOnRefresh: true,
-            fastScrollEnd: true, // Performance boost
-            preventOverlaps: true // Performance boost
+            fastScrollEnd: true, // Re-added for responsiveness
+            preventOverlaps: true 
           }
         });
 
@@ -105,7 +106,8 @@ onMounted(() => {
             xPercent: (idx, target) => {
                const trueIdx = frames.indexOf(target as HTMLElement);
                const depth = i - trueIdx;
-               return -4 * depth + (trueIdx % 2 === 0 ? -2 : 2); 
+               // Cap the scatter to avoid moving too far left (-16% max)
+               return Math.max(-16, -4 * depth + (trueIdx % 2 === 0 ? -2 : 2)); 
             },
             yPercent: (idx, target) => {
                const trueIdx = frames.indexOf(target as HTMLElement);
