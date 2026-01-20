@@ -22,11 +22,15 @@
     </svg>
 
     <!-- Background Code Stream -->
-    <div v-if="!isComplete" class="absolute inset-0 opacity-10 pointer-events-none overflow-hidden">
-      <div v-for="(line, i) in codeLines" :key="i" class="code-line" :style="line.style">
+    <div v-if="!isComplete" class="absolute inset-0 opacity-20 pointer-events-none overflow-hidden">
+      <div v-for="(line, i) in codeLines" :key="i" class="code-line" :style="{ left: line.left, opacity: line.opacity }">
         {{ line.char }}
       </div>
     </div>
+
+    <!-- IMPACT FLASH OVERLAY -->
+    <div ref="flashOverlay" class="absolute inset-0 z-[80] pointer-events-none bg-white opacity-0"/>
+    <div ref="glitchOverlay" class="absolute inset-0 z-[70] pointer-events-none bg-cyber-red/20 opacity-0 mix-blend-overlay"/>
 
     <!-- TERMINAL WRAPPER -->
     <div 
@@ -48,6 +52,8 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, computed } from 'vue';
 import { useUiStore } from '~/stores/ui';
+import { useCyberText } from '~/composables/useCyberText';
+import gsap from 'gsap';
 
 const uiStore = useUiStore();
 
@@ -58,7 +64,11 @@ const isHovering = ref(false);
 const logs = ref<{time: string, text: string, isError?: boolean, isWarning?: boolean, isImpact?: boolean}[]>([]);
 const terminalRef = ref<HTMLElement | null>(null);
 const noiseCanvas = ref<HTMLCanvasElement | null>(null);
-const codeLines = ref<{style: {left: string, animationDuration: string}, char: string}[]>([]);
+const flashOverlay = ref<HTMLElement | null>(null);
+const glitchOverlay = ref<HTMLElement | null>(null);
+const codeLines = ref<{left: string, char: string, opacity: number}[]>([]);
+
+const { applyShake } = useCyberText();
 
 let noiseId: number;
 
@@ -71,6 +81,45 @@ const languages = [
 ];
 
 const getRandomChar = () => String.fromCharCode(0x30A0 + Math.random() * 96); 
+
+const startCodeStream = () => {
+  const lines = document.querySelectorAll('.code-line');
+  lines.forEach((line, idx) => {
+    const duration = 0.8 + Math.random() * 2.5; // Faster fall
+    
+    gsap.set(line, { y: -100 });
+
+    const animateLine = () => {
+      // Occasional speed burst
+      const isFast = Math.random() > 0.7;
+      const currentDuration = isFast ? duration / 2 : duration;
+
+      gsap.fromTo(line, 
+        { y: -100 }, 
+        { 
+          y: '110vh', 
+          duration: currentDuration, 
+          ease: 'none',
+          onComplete: () => {
+            if (codeLines.value[idx]) {
+              codeLines.value[idx].char = getRandomChar();
+              codeLines.value[idx].opacity = 0.1 + Math.random() * 0.5;
+            }
+            animateLine();
+          }
+        }
+      );
+    };
+
+    animateLine();
+
+    setInterval(() => {
+        if (codeLines.value[idx]) {
+            codeLines.value[idx].char = getRandomChar();
+        }
+    }, 40 + Math.random() * 100);
+  });
+};
 
 // TV Static Noise Generator
 const setupNoise = () => {
@@ -105,29 +154,55 @@ const setupNoise = () => {
   render();
 };
 
-interface LogOptions {
-  isError?: boolean;
-  isWarning?: boolean;
-  isImpact?: boolean;
-}
-
-const addLog = (text: string, options: LogOptions = {}) => {
+const addLog = async (text: string, options: LogOptions = {}) => {
   const now = new Date();
   const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}.${now.getMilliseconds().toString().padStart(3, '0')}`;
-  logs.value.push({ time: timeStr, text, ...options });
   
-  if (terminalRef.value) {
-    setTimeout(() => {
-      if(terminalRef.value) {
-          terminalRef.value.scrollTop = terminalRef.value.scrollHeight;
+  const logEntry = { time: timeStr, text: '', ...options };
+  logs.value.push(logEntry);
+  
+  const currentLog = logs.value[logs.value.length - 1];
+  let i = 0;
+  const typingSpeed = options.isError ? 2 : 6; // Significantly faster
+
+  while (i < text.length) {
+    if (text[i] === '<') {
+      const closingBracket = text.indexOf('>', i);
+      if (closingBracket !== -1) {
+        currentLog.text += text.substring(i, closingBracket + 1);
+        i = closingBracket + 1;
+        continue;
       }
-    }, 10);
+    }
+    
+    currentLog.text += text[i];
+    i++;
+
+    if (terminalRef.value) {
+      terminalRef.value.scrollTop = terminalRef.value.scrollHeight;
+    }
+    
+    await delay(typingSpeed);
   }
 };
 
-const triggerImpact = () => {
-  document.body.classList.add('shake-screen');
-  setTimeout(() => document.body.classList.remove('shake-screen'), 300);
+const triggerImpact = (severity: 'light' | 'heavy' = 'light') => {
+  const intensity = severity === 'heavy' ? 25 : 12;
+  applyShake(document.body, intensity);
+  
+  if (flashOverlay.value) {
+    gsap.fromTo(flashOverlay.value, 
+      { opacity: severity === 'heavy' ? 0.8 : 0.3 }, 
+      { opacity: 0, duration: 0.4, ease: 'power2.out' }
+    );
+  }
+
+  if (glitchOverlay.value && severity === 'heavy') {
+    gsap.fromTo(glitchOverlay.value,
+      { opacity: 1 },
+      { opacity: 0, duration: 0.6, ease: 'rough({ strength: 2, points: 20 })' }
+    );
+  }
 };
 
 const startSequence = async () => {
@@ -136,43 +211,45 @@ const startSequence = async () => {
 
   const lang = languages[Math.floor(Math.random() * languages.length)]!;
   
-  await delay(800);
-  addLog(`INITIALIZING ${lang.name} INJECTION SEQUENCE...`);
-  await delay(600);
-  addLog(`TARGET LOCKED: <span class="text-white">DOM_MAIN_CONTAINER</span>`);
-  await delay(800);
-  
-  addLog(`> ${lang.snippet}`);
   await delay(400);
-  addLog(`EXECUTING...`, { isWarning: true });
-  await delay(1000);
-  triggerImpact();
-  addLog(`ERROR: ${lang.error}`, { isError: true, isImpact: true });
+  await addLog(`INITIALIZING ${lang.name} INJECTION SEQUENCE...`);
+  await delay(200);
+  await addLog(`TARGET LOCKED: <span class="text-white">DOM_MAIN_CONTAINER</span>`);
+  await delay(300);
   
-  await delay(800);
-  addLog(`RETRYING WITH FORCE PARAMETERS...`);
+  await addLog(`> ${lang.snippet}`);
+  await delay(200);
+  await addLog(`EXECUTING...`, { isWarning: true });
   await delay(600);
+  triggerImpact('light');
+  await addLog(`ERROR: ${lang.error}`, { isError: true, isImpact: true });
   
-  addLog(`> ${lang.snippet} --force`);
   await delay(400);
-  addLog(`OVERCLOCKING...`, { isWarning: true });
-  await delay(1200);
-  triggerImpact();
-  addLog(`CRITICAL FAILURE: INTEGRITY AT 34%`, { isError: true, isImpact: true });
+  await addLog(`RETRYING WITH FORCE PARAMETERS...`);
+  await delay(300);
   
+  await addLog(`> ${lang.snippet} --force`);
+  await delay(200);
+  await addLog(`OVERCLOCKING...`, { isWarning: true });
   await delay(800);
-  addLog(`BYPASSING SAFETY PROTOCOLS...`);
-  await delay(500);
-  addLog(`INJECTING ZERO-DAY EXPLOIT...`);
-  await delay(1500);
+  triggerImpact('heavy');
+  await addLog(`CRITICAL FAILURE: INTEGRITY AT 34%`, { isError: true, isImpact: true });
   
-  addLog(`SYSTEM BREACH DETECTED.`, { isImpact: true });
-  addLog(`<span class="text-cyber-green font-black text-3xl uppercase text-glow-green">Access Granted</span>`, { isImpact: true });
+  await delay(400);
+  await addLog(`BYPASSING SAFETY PROTOCOLS...`);
+  await delay(300);
+  await addLog(`INJECTING ZERO-DAY EXPLOIT...`);
+  await delay(800);
   
-  await delay(1000);
+  triggerImpact('light');
+  await addLog(`SYSTEM BREACH DETECTED.`, { isImpact: true });
+  await addLog(`<span class="text-cyber-green font-black text-3xl uppercase text-glow-green">Access Granted</span>`, { isImpact: true });
+  
+  await delay(600);
   // SEQUENCE COMPLETE: Transition to Home
   uiStore.advanceToHome();
 };
+
 
 const delay = (ms: number) => new Promise(r => setTimeout(r, ms));
 
@@ -183,13 +260,16 @@ onMounted(() => {
   }
 
   // Generate code lines only on client to avoid hydration mismatch
-  codeLines.value = Array.from({ length: 15 }, () => ({
-    style: {
-      left: `${Math.random() * 100}%`,
-      animationDuration: `${0.5 + Math.random()}s`
-    },
-    char: getRandomChar()
+  codeLines.value = Array.from({ length: 25 }, () => ({
+    left: `${Math.random() * 100}%`,
+    char: getRandomChar(),
+    opacity: 0.1 + Math.random() * 0.5
   }));
+
+  // Wait for next tick to ensure DOM is ready for GSAP
+  setTimeout(() => {
+    startCodeStream();
+  }, 0);
 
   setupNoise();
   startSequence();
@@ -222,32 +302,13 @@ onUnmounted(() => {
   mix-blend-mode: overlay;
 }
 
-.shake {
-  animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
-}
-
-@keyframes shake {
-  10%, 90% { transform: translate3d(-1px, 0, 0); }
-  20%, 80% { transform: translate3d(2px, 0, 0); }
-  30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
-  40%, 60% { transform: translate3d(4px, 0, 0); }
-}
-
 .code-line {
   position: absolute;
-  top: -20px;
+  top: 0;
   color: #00FF41;
   font-size: 14px;
-  animation: fall linear infinite;
   writing-mode: vertical-rl;
-}
-
-@keyframes fall {
-  to { transform: translateY(100vh); }
-}
-
-:global(.shake-screen) {
-  animation: shake 0.3s ease-in-out;
+  text-shadow: 0 0 8px rgba(0, 255, 65, 0.5);
 }
 
 .animate-pulse-slow {

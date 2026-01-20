@@ -234,10 +234,43 @@ export function useCyberText() {
     return tl;
   };
 
+  /**
+   * Apply a powerful shake and tilt effect to an element
+   */
+  const applyShake = (element: HTMLElement | string, intensity: number = 5) => {
+    const target = typeof element === 'string' ? document.querySelector(element) : element;
+    if (!target) return;
+
+    const tl = gsap.timeline();
+
+    tl.to(target, {
+      duration: 0.05,
+      x: `random(-${intensity * 2}, ${intensity * 2})`,
+      y: `random(-${intensity * 2}, ${intensity * 2})`,
+      rotation: `random(-${intensity / 2}, ${intensity / 2})`,
+      filter: `hue-rotate(${intensity * 10}deg) brightness(${1 + intensity / 10})`,
+      repeat: 8,
+      yoyo: true,
+      ease: "none",
+      onComplete: () => {
+        gsap.set(target, { x: 0, y: 0, rotation: 0, filter: 'none' });
+      }
+    });
+
+    // Add a quick color flash if intensity is high
+    if (intensity > 5) {
+      gsap.fromTo(target, 
+        { backgroundColor: 'rgba(255, 0, 60, 0.2)' }, 
+        { backgroundColor: 'rgba(0, 0, 0, 0)', duration: 0.4 }
+      );
+    }
+  };
+
   return {
     scrambleReveal,
     glitchReveal,
     scrubReveal,
-    typewriterReveal
+    typewriterReveal,
+    applyShake
   };
 }

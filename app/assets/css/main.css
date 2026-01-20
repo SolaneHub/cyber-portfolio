@@ -59,17 +59,3 @@ body.project-overlay-open {
 .lenis.lenis-scrolling iframe {
   pointer-events: none;
 }
-
-@keyframes scan {
-  from { transform: translateY(-100%); }
-  to { transform: translateY(500%); }
-}
-
-@keyframes glitch-anim {
-  0% { transform: translate(0); }
-  20% { transform: translate(-2px, 2px); }
-  40% { transform: translate(-2px, -2px); }
-  60% { transform: translate(2px, 2px); }
-  80% { transform: translate(2px, -2px); }
-  100% { transform: translate(0); }
-}
