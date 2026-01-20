@@ -28,16 +28,22 @@ onMounted(async () => {
     
     if (!header || !infoBody || !gallerySection || !img || !text) return;
 
-    // PIN HEADER
-    ScrollTrigger.create({
-      trigger: item,
-      start: "top top",
-      endTrigger: gallerySection,
-      end: "bottom top", 
-      pin: header,
-      pinSpacing: false,
-      anticipatePin: 1
-    });
+    // Wait for Gallery Stack to pin and expand height
+    setTimeout(() => {
+      // PIN HEADER
+      ScrollTrigger.create({
+        trigger: item,
+        start: "top top",
+        endTrigger: gallerySection, // Use the gallery section (which expands) as the end
+        end: "bottom bottom", 
+        pin: header,
+        pinSpacing: false,
+        anticipatePin: 1,
+        refreshPriority: -1 // Calculate this AFTER the gallery pin
+      });
+      
+      ScrollTrigger.refresh();
+    }, 500);
 
     // FADE OUT INFO BODY
     gsap.to(infoBody, {
@@ -81,45 +87,6 @@ onMounted(async () => {
       }
     );
 
-    // Animation for Digital Gallery Frames (Stacking in center)
-    const frames = Array.from(gallerySection.querySelectorAll('.gallery-frame'));
-    if (frames.length === 0) return;
-
-    // Timeline con Pinning
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: gallerySection,
-        start: "top 5%", 
-        end: "+=1200", 
-        scrub: true,   
-        pin: true,
-        anticipatePin: 1
-      }
-    });
-
-    // Reset iniziale
-    gsap.set(frames, { autoAlpha: 0, y: 600, scale: 0.8 });
-
-    frames.forEach((frame, i) => {
-      tl.fromTo(frame, 
-        { 
-          autoAlpha: 0, 
-          y: 600, 
-          scale: 0.8,
-          rotation: i % 2 === 0 ? 15 : -15 
-        },
-        {
-          autoAlpha: 1,
-          y: 0,
-          scale: 1,
-          rotation: (i % 2 === 0 ? 2 : -2) + (Math.random() * 2 - 1),
-          duration: 1,
-          ease: "none",
-          immediateRender: false
-        }, i * 0.8);
-    });
-    
-    tl.to({}, { duration: 0.5 });
   }, itemRef.value);
 });
 
