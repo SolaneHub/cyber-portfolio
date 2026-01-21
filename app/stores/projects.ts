@@ -1,21 +1,18 @@
-import { defineStore } from 'pinia';
-import { ref } from 'vue';
+import { defineStore } from "pinia";
+import { ref } from "vue";
 
 export interface ProjectData {
   name: string;
   description: string;
   year: string;
   role: string;
-  color: string;
-  approach: string;
-  goals: string;
   image: string;
   gallery?: string[];
   websiteUrl?: string;
   githubUrl?: string;
 }
 
-export const useProjectStore = defineStore('project', () => {
+export const useProjectStore = defineStore("project", () => {
   const selectedProject = ref<ProjectData | null>(null);
   const isTransitioning = ref(false);
 
@@ -23,69 +20,51 @@ export const useProjectStore = defineStore('project', () => {
   const projectsDetails: Record<string, ProjectData> = {
     "DDM Solutions": {
       name: "DDM Solutions",
-      description: "An enterprise-grade platform focused on digital data management and strategic workflow optimization. DDM Solutions provides businesses with the tools needed to analyze, manage, and visualize large datasets effectively.",
-      year: "2023",
-      role: "Solo Full Stack Developer",
-      color: "#00FF41",
-      approach: "Leveraged advanced data visualization libraries and a microservices architecture to ensure scalability and real-time processing of enterprise data.",
-      goals: "To transform raw data into actionable insights through a clean, data-driven dashboard experience.",
-      image: "/images/projects/pokemmo_home.png", // Placeholder image
-      websiteUrl: "https://ddm-solutions.example.com",
-      githubUrl: "https://github.com/your-username/ddm-solutions",
+      description:
+        "Corporate website developed using WordPress and Elementor for DDM Solutions, a company based in Padua. The project focused on creating a clear, professional, and responsive web presence to showcase the company’s services and identity.",
+      year: "2025",
+      role: "Web Developer",
+      image: "/images/projects/ddm_home.png",
+      websiteUrl: "https://ddmsolutions.it/",
       gallery: [
-        "/images/projects/pokemmo_home.png",
-        "/images/projects/pokemmo_home.png",
-        "/images/projects/pokemmo_home.png",
-        "/images/projects/pokemmo_home.png",
-        "/images/projects/pokemmo_home.png"
-      ]
+        "/images/projects/ddm_modulo.png",
+        "/images/projects/ddm_stories.png",
+        "/images/projects/ddm_faq.png",
+      ],
     },
-    "Garaging": {
+    Garaging: {
       name: "Garaging",
-      description: "A comprehensive management system for automotive enthusiasts and professionals. Garaging offers real-time tracking of vehicle maintenance, inventory, and service scheduling within a sleek, modern interface.",
-      year: "2024",
-      role: "Solo Full Stack Developer",
-      color: "#FF003C",
-      approach: "Implemented a robust relational database structure to handle complex vehicle history and maintenance logs with instant retrieval capabilities.",
-      goals: "To simplify garage management through automation and provide users with a centralized hub for all automotive data.",
-      image: "/images/projects/pokemmo_home.png", // Placeholder image
-      websiteUrl: "https://garaging.example.com",
-      githubUrl: "https://github.com/your-username/garaging",
+      description:
+        "Corporate website developed for Garaging, a startup based in Verona. The project involved improving the Events page by adding date filtering and search functionality, as well as creating a flexible template-based feature that allows clients to choose between different layouts to build their own web pages.",
+      year: "2025",
+      role: "Web Developer",
+      image: "/images/projects/garaging_home.png",
+      websiteUrl: "https://garaging.it/",
       gallery: [
-        "/images/projects/pokemmo_home.png",
-        "/images/projects/pokemmo_home.png",
-        "/images/projects/pokemmo_home.png",
-        "/images/projects/pokemmo_home.png",
-        "/images/projects/pokemmo_home.png"
-      ]
+        "/images/projects/garaging_host.png",
+        "/images/projects/garaging_guest.png",
+        "/images/projects/garaging_events.png",
+      ],
     },
-    "AppME": {
+    AppME: {
       name: "AppME",
-      description: "A specialized mobile solution designed to streamline personalized user experiences. Built with a focus on performance and intuitive UI/UX, AppME bridges the gap between complex backend data and elegant mobile interaction.",
+      description:
+        "Internal web platform developed at MWD for managing and generating QR codes for clients. The project involved both frontend and backend development, including the creation and modification of API endpoints. On the frontend side, I improved the Links page by implementing advanced filtering features such as search by name, filtering by category and tags, and enhanced navigation through pagination and a load-more system to increase the number of visible results.",
       year: "2024",
-      role: "Solo Full Stack Developer",
-      color: "#00F0FF",
-      approach: "Focused on a 'mobile-first' architecture using cross-platform technologies to ensure consistency and high performance across all devices.",
-      goals: "To deliver a highly scalable mobile application that prioritizes user engagement through advanced interactive elements.",
-      image: "/images/projects/pokemmo_home.png", // Placeholder image
-      websiteUrl: "https://appme.example.com",
-      githubUrl: "https://github.com/your-username/appme",
+      role: "Full Stack Developer",
+      image: "/images/projects/appme_home.png",
       gallery: [
-        "/images/projects/pokemmo_home.png",
-        "/images/projects/pokemmo_home.png",
-        "/images/projects/pokemmo_home.png",
-        "/images/projects/pokemmo_home.png",
-        "/images/projects/pokemmo_home.png"
-      ]
+        "/images/projects/appme_links.png",
+        "/images/projects/appme_links2.png",
+        "/images/projects/appme_categories.png",
+      ],
     },
     "PokeMMO Compendium": {
       name: "PokeMMO Compendium",
-      description: "An ambitious full-stack ecosystem designed and engineered exclusively by me. This platform provides PokéMMO players with high-precision battle analytics, advanced breeding algorithms, and real-time data management. Every architectural layer, from the responsive UI to the high-performance data indexing, was independently developed to deliver a seamless user experience.",
+      description:
+        "An ambitious full-stack ecosystem designed and engineered exclusively by me. This platform provides PokéMMO players with high-precision battle analytics, advanced breeding algorithms, and real-time data management. Every architectural layer, from the responsive UI to the high-performance data indexing, was independently developed to deliver a seamless user experience.",
       year: "2025",
-      role: "Solo Full Stack Developer",
-      color: "#FF6347",
-      approach: "Built from scratch with a focus on technical autonomy, implementing complex monster stat indexing and real-time calculation engines without external dependencies.",
-      goals: "To provide the most reliable resource for competitive players while maintaining a clean, accessible UI for newcomers to the PokeMMO ecosystem.",
+      role: "Full Stack Developer",
       image: "/images/projects/pokemmo_home.png",
       websiteUrl: "https://solanehub.github.io/PokeMMO-Compendium/",
       githubUrl: "https://github.com/SolaneHub/PokeMMO-Compendium",
@@ -94,19 +73,19 @@ export const useProjectStore = defineStore('project', () => {
         "/images/projects/pokemmo_breeding.png",
         "/images/projects/pokemmo_calculator.png",
         "/images/projects/pokemmo_pickup.png",
-        "/images/projects/pokemmo_elite.png"
-      ]
-    }
+        "/images/projects/pokemmo_elite.png",
+      ],
+    },
   };
 
-  const openProject = (projectName: string, color: string) => {
+  const openProject = (projectName: string) => {
     // Check if we have details for this project (ignore generic skill bubbles)
     if (projectsDetails[projectName]) {
-      selectedProject.value = { ...projectsDetails[projectName], color };
+      selectedProject.value = projectsDetails[projectName];
       isTransitioning.value = true;
     } else {
-        // Fallback for skills or other bubbles if we want to show something generic or nothing
-        console.log("Clicked generic bubble:", projectName);
+      // Fallback for skills or other bubbles if we want to show something generic or nothing
+      console.log("Clicked generic bubble:", projectName);
     }
   };
 
@@ -120,6 +99,6 @@ export const useProjectStore = defineStore('project', () => {
     isTransitioning,
     details: projectsDetails,
     openProject,
-    closeProject
+    closeProject,
   };
 });
