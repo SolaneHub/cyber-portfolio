@@ -7,6 +7,7 @@ export interface ProjectData {
   year: string;
   role: string;
   image: string;
+  technologies: string[];
   gallery?: string[];
   websiteUrl?: string;
   githubUrl?: string;
@@ -25,6 +26,7 @@ export const useProjectStore = defineStore("project", () => {
       year: "2025",
       role: "Web Developer",
       image: "/images/projects/ddm_home.png",
+      technologies: ["WordPress", "Elementor"],
       websiteUrl: "https://ddmsolutions.it/",
       gallery: [
         "/images/projects/ddm_modulo.png",
@@ -39,6 +41,7 @@ export const useProjectStore = defineStore("project", () => {
       year: "2025",
       role: "Web Developer",
       image: "/images/projects/garaging_home.png",
+      technologies: ["WordPress", "PHP", "SASS"],
       websiteUrl: "https://garaging.it/",
       gallery: [
         "/images/projects/garaging_host.png",
@@ -53,6 +56,7 @@ export const useProjectStore = defineStore("project", () => {
       year: "2025",
       role: "Full Stack Developer",
       image: "/images/projects/appme_home.png",
+      technologies: ["Vue.js", "Tailwind CSS", "Kotlin", "Spring Boot"],
       gallery: [
         "/images/projects/appme_links.png",
         "/images/projects/appme_links2.png",
@@ -66,6 +70,7 @@ export const useProjectStore = defineStore("project", () => {
       year: "2025",
       role: "Full Stack Developer",
       image: "/images/projects/pokemmo_home.png",
+      technologies: ["React.js", "Tailwind CSS", "Firebase"],
       websiteUrl: "https://solanehub.github.io/PokeMMO-Compendium/",
       githubUrl: "https://github.com/SolaneHub/PokeMMO-Compendium",
       gallery: [

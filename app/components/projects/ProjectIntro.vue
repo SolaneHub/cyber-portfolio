@@ -1,6 +1,10 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, onMounted, onUnmounted, nextTick } from 'vue';
 import type { ProjectData } from '~/stores/projects';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
 
 defineProps<{
   project: ProjectData;
@@ -8,6 +12,8 @@ defineProps<{
 }>();
 
 const isFullscreen = ref(false);
+const techContainerRef = ref<HTMLElement | null>(null);
+let ctx: gsap.Context;
 
 const formatIndex = (idx: number) => {
   return (idx + 1).toString().padStart(2, '0');
@@ -21,6 +27,83 @@ const toggleFullscreen = (value: boolean) => {
     document.body.style.overflow = '';
   }
 };
+
+onMounted(async () => {
+  await nextTick();
+  
+  if (techContainerRef.value) {
+    ctx = gsap.context(() => {
+      const capsules = techContainerRef.value!.querySelectorAll('.tech-capsule');
+      
+      gsap.fromTo(capsules, 
+        { 
+          y: 20, 
+          opacity: 0
+        },
+        {
+          scrollTrigger: {
+            trigger: techContainerRef.value,
+            start: "top 85%",
+            toggleActions: "play none none reverse"
+          },
+          y: 0,
+          opacity: 1,
+          duration: 0.5,
+          stagger: 0.05,
+          ease: "power2.out"
+        }
+      );
+
+      // Hover Animations
+      capsules.forEach(capsule => {
+        const hoverIn = () => {
+          gsap.to(capsule, {
+            y: -4,
+            borderColor: 'rgba(0, 240, 255, 0.6)',
+            backgroundColor: 'rgba(0, 240, 255, 0.1)',
+            duration: 0.2,
+            ease: 'power2.out'
+          });
+          const dot = capsule.querySelector('.tech-dot');
+          if (dot) {
+            gsap.to(dot, {
+              backgroundColor: '#00F0FF',
+              scale: 1.5,
+              boxShadow: '0 0 8px #00F0FF',
+              duration: 0.2
+            });
+          }
+        };
+
+        const hoverOut = () => {
+          gsap.to(capsule, {
+            y: 0,
+            borderColor: 'rgba(255, 255, 255, 0.1)',
+            backgroundColor: 'rgba(255, 255, 255, 0.05)',
+            duration: 0.2,
+            ease: 'power2.out'
+          });
+          const dot = capsule.querySelector('.tech-dot');
+          if (dot) {
+            gsap.to(dot, {
+              backgroundColor: 'rgba(0, 240, 255, 0.5)',
+              scale: 1,
+              boxShadow: 'none',
+              duration: 0.2
+            });
+          }
+        };
+
+        capsule.addEventListener('mouseenter', hoverIn);
+        capsule.addEventListener('mouseleave', hoverOut);
+      });
+    }, techContainerRef.value);
+  }
+});
+
+onUnmounted(() => {
+  if (ctx) ctx.revert();
+});
 </script>
 
 <template>
@@ -48,9 +131,28 @@ const toggleFullscreen = (value: boolean) => {
     <div class="project-info-body relative z-10 w-full flex flex-col gap-8 pt-20 pb-40 lg:pb-60">
       <div class="flex flex-col lg:flex-row gap-4 lg:gap-8 items-start w-full justify-between">
         <div class="relative z-20 w-full lg:w-1/3 shrink-0">
-          <p class="project-description-text text-white/40 font-mono text-base lg:text-xl leading-relaxed">
+          <p class="project-description-text text-white/40 font-mono text-base lg:text-xl leading-relaxed mb-8">
             {{ project.description }}
           </p>
+
+          <!-- Tech Capsules -->
+          <div ref="techContainerRef" class="flex flex-wrap gap-2 pt-4 border-t border-white/5">
+            <div 
+              v-for="tech in project.technologies" 
+              :key="tech"
+              class="tech-capsule group/tech opacity-0 relative px-3 py-1 bg-white/5 border border-white/10 transition-colors duration-300 overflow-hidden cursor-crosshair"
+            >
+              <!-- Hover background animation -->
+              <div class="absolute inset-0 bg-cyber-blue/10 translate-y-full group-hover/tech:translate-y-0 transition-transform duration-300"></div>
+              
+              <div class="relative flex items-center gap-2">
+                <div class="tech-dot w-1 h-1 bg-cyber-blue/50 transition-colors"></div>
+                <span class="text-[10px] font-mono text-white/60 group-hover:text-white uppercase tracking-wider">
+                  {{ tech }}
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div class="w-full z-[40] lg:w-[55%]">
