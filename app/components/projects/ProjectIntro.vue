@@ -70,12 +70,12 @@ const toggleFullscreen = (value: boolean) => {
             <!-- Photo Area -->
             <div 
               @click="toggleFullscreen(true)"
-              class="cyber-image-hover project-image-frame relative aspect-video overflow-hidden bg-black border border-white/10 group-hover/frame:border-cyber-blue/50 transition-colors cursor-pointer group/image"
+              class="cyber-image-hover project-image-frame relative aspect-video overflow-hidden bg-black border border-white/10 cursor-pointer group/image"
             >
               <img 
                 :src="project.image" 
                 :alt="project.name"
-                class="w-full h-full object-cover grayscale opacity-80 group-hover/frame:grayscale-0 group-hover/frame:opacity-100"
+                class="w-full h-full object-cover"
               />
               
               <!-- MAXIMIZE OVERLAY (Icon) -->

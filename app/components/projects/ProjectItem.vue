@@ -25,73 +25,65 @@ onMounted(async () => {
     const gallerySection = item.querySelector('.gallery-section') as HTMLElement;
     const img = item.querySelector('.project-image-frame img');
     const text = item.querySelector('.project-description-text');
-    
-    if (!header || !infoBody || !gallerySection || !img || !text) return;
+    const scroller = document.getElementById('main-content');
+    const imageFrame = item.querySelector('.project-image-frame');
 
-    // Wait for Gallery Stack to pin and expand height
-    setTimeout(() => {
-      // PIN HEADER
-      ScrollTrigger.create({
-        trigger: item,
-        start: "top top",
-        endTrigger: gallerySection, // Use the gallery section (which expands) as the end
-        end: "bottom+=300px bottom", // Extend pin duration to cover the exit animation
-        pin: header,
-        pinSpacing: false,
-        anticipatePin: 1,
-        refreshPriority: -1 // Calculate this AFTER the gallery pin
-      });
-      
-      ScrollTrigger.refresh();
-    }, 500);
+    if (!header || !infoBody || !gallerySection || !img || !text || !imageFrame) return;
 
-    // Entry animation for infoBody
-    const infoScroll = {
+    // 1. INITIAL STATES (GSAP ONLY)
+    gsap.set(img, { 
+      scale: 1.4, 
+      filter: 'grayscale(100%)',
+      opacity: 0.8 
+    });
+    gsap.set(text, { y: 400, opacity: 0 });
+
+    // 2. PIN HEADER
+    ScrollTrigger.create({
       trigger: item,
-      start: "top bottom",
-      end: "top 20%",
-      scrub: 1,
-      invalidateOnRefresh: true
-    };
-
-    // Text Reveal
-    gsap.fromTo(text,
-      { y: 100, opacity: 0 },
-      {
-        y: 0,
-        opacity: 1,
-        ease: "power2.out",
-        scrollTrigger: infoScroll,
-        immediateRender: false
-      }
-    );
-
-    // Image Reveal
-    gsap.fromTo(img, 
-      { scale: 1.2, filter: 'grayscale(100%)' },
-      {
-        scale: 1.0,
-        filter: 'grayscale(0%)',
-        ease: "power2.out",
-        scrollTrigger: infoScroll,
-        immediateRender: false
-      }
-    );
-
-    // FADE OUT INFO BODY
-    gsap.to(infoBody, {
-      scrollTrigger: {
-        trigger: gallerySection,
-        start: "top bottom", 
-        end: "top 20%",    
-        scrub: true,
-      },
-      opacity: 0,
-      y: -150, 
-      pointerEvents: 'none',
-      ease: "power1.inOut"
+      scroller: scroller || window,
+      start: "top top",
+      endTrigger: gallerySection, 
+      end: "bottom+=300px bottom",
+      pin: header,
+      pinSpacing: false,
+      anticipatePin: 1,
+      pinType: 'transform',
+      refreshPriority: -1 
     });
 
+    // 3. SCROLL TIMELINE (Sincronizzata con Lenis)
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: item,
+        scroller: scroller || window,
+        start: "top bottom",
+        end: "top top",
+        scrub: 0.1, // Minimal smoothing for fluid sync without catchup lag
+        invalidateOnRefresh: true,
+        fastScrollEnd: true
+      }
+    });
+
+    tl.to(text, {
+      y: 0,
+      opacity: 1,
+      ease: "none"
+    }, 0);
+
+    tl.to(img, {
+      scale: 1,
+      filter: 'grayscale(0%)',
+      opacity: 1,
+      ease: "none"
+    }, 0);
+
+    // 4. HOVER ANIMATIONS (GSAP ONLY)
+    const hoverTl = gsap.timeline({ paused: true });
+    hoverTl.to(imageFrame, { borderColor: 'rgba(0, 240, 255, 0.5)', duration: 0.3 });
+    
+    item.addEventListener('mouseenter', () => hoverTl.play());
+    item.addEventListener('mouseleave', () => hoverTl.reverse());
 
   }, itemRef.value);
 });
@@ -102,16 +94,9 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div 
-    ref="itemRef"
-    class="project-item group relative border-b border-white/5 last:border-b-0 flex flex-col"
-  >
+  <div ref="itemRef" class="project-item group relative border-b border-white/5 last:border-b-0 flex flex-col">
     <ProjectIntro :project="project" :index="index" />
-    <ProjectGalleryStack 
-      v-if="project.gallery" 
-      :images="project.gallery" 
-      :website-url="project.websiteUrl"
-      :github-url="project.githubUrl"
-    />
+    <ProjectGalleryStack v-if="project.gallery" :images="project.gallery" :website-url="project.websiteUrl"
+      :github-url="project.githubUrl" />
   </div>
 </template>

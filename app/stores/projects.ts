@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import { ref, markRaw } from 'vue';
+import { ref } from 'vue';
 
 export interface ProjectData {
   name: string;
@@ -20,7 +20,7 @@ export const useProjectStore = defineStore('project', () => {
   const isTransitioning = ref(false);
 
   // Marked as raw to avoid deep reactivity overhead since this data is static
-  const projectsDetails: Record<string, ProjectData> = markRaw({
+  const projectsDetails: Record<string, ProjectData> = {
     "DDM Solutions": {
       name: "DDM Solutions",
       description: "An enterprise-grade platform focused on digital data management and strategic workflow optimization. DDM Solutions provides businesses with the tools needed to analyze, manage, and visualize large datasets effectively.",
@@ -97,7 +97,7 @@ export const useProjectStore = defineStore('project', () => {
         "/images/projects/pokemmo_elite.png"
       ]
     }
-  });
+  };
 
   const openProject = (projectName: string, color: string) => {
     // Check if we have details for this project (ignore generic skill bubbles)
