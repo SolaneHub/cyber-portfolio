@@ -5,7 +5,7 @@ import { useSectionTracking } from '~/composables/useSectionTracking';
 const uiStore = useUiStore();
 
 // Track sections for navigation highlighting
-useSectionTracking(['about', 'projects']);
+useSectionTracking(['about', 'projects', 'passions']);
 </script>
 
 <template>
@@ -16,8 +16,13 @@ useSectionTracking(['about', 'projects']);
     </section>
     
     <!-- Projects Section -->
-    <section id="projects">
+    <section id="projects" class="pb-96">
       <ProjectsGallery />
+    </section>
+
+    <!-- Passions Section -->
+    <section id="passions">
+      <HomePassionsSection />
     </section>
   </div>
 </template>

@@ -84,7 +84,8 @@ const props = defineProps<{
 
 const navItems = [
   { id: 'about', label: 'About', index: 1 },
-  { id: 'projects', label: 'Projects', index: 2 }
+  { id: 'projects', label: 'Projects', index: 2 },
+  { id: 'passions', label: 'Passions', index: 3 }
 ];
 
 const scrollTo = (id: string) => {

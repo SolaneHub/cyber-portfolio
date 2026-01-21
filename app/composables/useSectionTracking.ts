@@ -15,7 +15,8 @@ export function useSectionTracking(allowedIds?: string[]) {
     // Types must match the strings expected by uiStore.setActiveSection.
     const allSections: { id: string; type: Section }[] = [
       { id: 'about', type: 'ABOUT' },
-      { id: 'projects', type: 'PROJECTS' }
+      { id: 'projects', type: 'PROJECTS' },
+      { id: 'passions', type: 'PASSIONS' }
     ];
 
     const sections = allowedIds 
@@ -30,9 +31,9 @@ export function useSectionTracking(allowedIds?: string[]) {
         const trigger = ScrollTrigger.create({
           trigger: element,
           scroller: '#main-content', // Explicitly define scroller because layout sets defaults later
-          start: 'top 60%', // Adjusted from 'top center' to activate a bit earlier
-          end: 'bottom 60%',
-          refreshPriority: 1, // Ensure this is calculated before internal pins
+          start: 'top 40%', // Adjusted to center to avoid early activation
+          end: 'bottom 40%',
+          refreshPriority: -10, // Calculate AFTER internal pins have expanded the document
           onToggle: (self) => {
             if (self.isActive) {
               uiStore.setActiveSection(type);

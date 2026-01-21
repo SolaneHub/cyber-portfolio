@@ -50,7 +50,7 @@ export const useProjectStore = defineStore("project", () => {
       name: "AppME",
       description:
         "Internal web platform developed at MWD for managing and generating QR codes for clients. The project involved both frontend and backend development, including the creation and modification of API endpoints. On the frontend side, I improved the Links page by implementing advanced filtering features such as search by name, filtering by category and tags, and enhanced navigation through pagination and a load-more system to increase the number of visible results.",
-      year: "2024",
+      year: "2025",
       role: "Full Stack Developer",
       image: "/images/projects/appme_home.png",
       gallery: [
