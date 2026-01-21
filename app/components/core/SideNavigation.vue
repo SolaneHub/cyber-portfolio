@@ -21,53 +21,56 @@
   </nav>
 
   <!-- Desktop Navigation (Fills the 20% aside) -->
-  <nav class="hidden lg:flex w-full h-full flex-col justify-center items-center gap-12 relative">
+  <nav class="hidden lg:flex w-full h-full flex-col justify-center items-start pl-8 relative">
     
     <!-- Vertical Status Line Decor -->
-    <div class="absolute left-1/2 top-0 -translate-x-1/2 w-[1px] h-full bg-gradient-to-b from-transparent via-cyber-blue/20 to-transparent pointer-events-none" />
+    <div class="absolute left-4 top-0 w-[1px] h-full bg-gradient-to-b from-transparent via-cyber-blue/20 to-transparent pointer-events-none" />
 
-    <div class="flex flex-col gap-10 relative">
+    <div class="flex flex-col gap-12 relative z-10">
       <button 
         v-for="item in navItems" 
         :key="item.id"
         @click="scrollTo(item.id)"
-        class="group relative flex items-center justify-center gap-4 w-full"
+        class="group flex items-center gap-6"
       >
-        <!-- Index number (small) -->
+        <!-- Index number -->
         <span 
-          class="text-[8px] font-mono transition-colors duration-300 min-w-[20px] text-right"
+          class="text-[10px] font-mono transition-colors duration-300 w-6 text-right"
           :class="activeSection === item.id ? 'text-cyber-yellow' : 'text-gray-700'"
         >
           0{{ item.index }}
         </span>
 
-        <!-- Indicator Dot/Square -->
-        <div class="relative flex items-center justify-center">
+        <!-- Diamond Indicator -->
+        <div class="relative flex items-center justify-center w-4 h-4">
+          <!-- Glow effect for active -->
           <div 
             v-if="activeSection === item.id"
             class="absolute inset-0 bg-cyber-yellow/40 blur-md animate-pulse"
           />
           <div 
-            class="w-2 h-2 transition-all duration-500 rotate-45 border"
+            class="w-2.5 h-2.5 transition-all duration-500 rotate-45 border"
             :class="activeSection === item.id 
-              ? 'bg-cyber-yellow border-cyber-yellow shadow-[0_0_10px_#FCEE0A] scale-125' 
-              : 'bg-transparent border-gray-600 group-hover:border-cyber-blue group-hover:bg-cyber-blue/20'"
+              ? 'bg-cyber-yellow border-cyber-yellow shadow-[0_0_15px_#FCEE0A] scale-110' 
+              : 'bg-transparent border-gray-600 group-hover:border-cyber-blue/50'"
           />
         </div>
 
-        <!-- Label (Visible on hover or if active) -->
-        <span 
-          class="text-[10px] font-black uppercase tracking-[0.3em] transition-all duration-500 whitespace-nowrap min-w-[80px] text-left"
-          :class="activeSection === item.id ? 'text-cyber-yellow opacity-100' : 'text-gray-500 opacity-0 group-hover:opacity-100 group-hover:translate-x-1'"
-        >
-          {{ item.label }}
-        </span>
+        <!-- Label -->
+        <div class="relative h-4 flex items-center">
+          <span 
+            class="text-[12px] font-black uppercase tracking-[0.2em] transition-all duration-500 whitespace-nowrap"
+            :class="activeSection === item.id ? 'text-cyber-yellow translate-x-0' : 'text-gray-500 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0'"
+          >
+            {{ item.label }}
+          </span>
+        </div>
       </button>
     </div>
 
     <!-- Rotation Decor -->
-    <div class="absolute right-16 top-1/2 -translate-y-1/2 -rotate-90 origin-center whitespace-nowrap pointer-events-none">
-       <span class="text-[8px] font-mono text-cyber-blue/20 tracking-[1em] uppercase">SYSTEM_INTERFACE_ACTIVE</span>
+    <div class="absolute left-2 top-[64%] -rotate-90 origin-left whitespace-nowrap pointer-events-none">
+       <span class="text-[9px] font-mono text-cyber-blue/20 tracking-[1em] uppercase">SYSTEM_INTERFACE_ACTIVE</span>
     </div>
   </nav>
 </template>
