@@ -228,36 +228,85 @@ onUnmounted(() => {
       </div>
 
       <!-- PROJECT LINKS -->
-      <div class="links-container relative w-full max-w-lg lg:max-w-xl flex flex-col sm:flex-row gap-4 px-6 z-20">
+      <div class="links-container relative w-full max-w-lg lg:max-w-xl flex flex-col sm:flex-row gap-6 px-6 z-20">
+        <!-- VISIT SITE BUTTON -->
         <a 
           v-if="websiteUrl"
           :href="websiteUrl" 
           target="_blank"
-          class="flex-1 group/link relative py-3 px-6 bg-cyber-yellow/10 border border-cyber-yellow/30 hover:bg-cyber-yellow hover:border-cyber-yellow transition-all duration-300 flex items-center justify-center gap-3 overflow-hidden"
+          class="flex-1 group/btn relative py-4 px-8 bg-black border-l-4 border-cyber-yellow overflow-hidden transition-all duration-300 hover:shadow-[0_0_20px_rgba(242,255,0,0.3)] clip-path-cyber"
         >
-          <div class="absolute inset-0 bg-cyber-yellow opacity-0 group-hover/link:opacity-20 animate-pulse"></div>
-          <span class="font-cyber text-xs tracking-widest text-cyber-yellow group-hover/link:text-black transition-colors">VISIT_STATION</span>
-          <div class="w-2 h-2 bg-cyber-yellow group-hover/link:bg-black rotate-45"></div>
-          <!-- Decorative corners -->
-          <div class="absolute top-0 left-0 w-2 h-2 border-t border-l border-cyber-yellow group-hover/link:border-black"></div>
-          <div class="absolute bottom-0 right-0 w-2 h-2 border-b border-r border-cyber-yellow group-hover/link:border-black"></div>
+          <!-- Background Glitch Effect -->
+          <div class="absolute inset-0 bg-cyber-yellow opacity-0 group-hover/btn:opacity-100 translate-x-[-100%] group-hover/btn:translate-x-0 transition-transform duration-500 skew-x-[-20deg]"></div>
+          
+          <!-- Decorative Grid -->
+          <div class="absolute inset-0 opacity-10 group-hover/btn:opacity-20 pointer-events-none" 
+               style="background-image: radial-gradient(circle, #f2ff00 1px, transparent 1px); background-size: 10px 10px;"></div>
+
+          <!-- Content -->
+          <div class="relative flex items-center justify-center gap-3">
+            <span class="font-cyber text-sm tracking-[0.2em] text-cyber-yellow group-hover/btn:text-black transition-colors duration-300">
+              LAUNCH_PROJECT
+            </span>
+            <div class="w-2 h-2 bg-cyber-yellow group-hover/btn:bg-black rotate-45 animate-pulse"></div>
+          </div>
+
+          <!-- Corner Tags -->
+          <div class="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-cyber-yellow group-hover/btn:border-black"></div>
+          <div class="absolute bottom-0 left-0 w-2 h-2 bg-cyber-yellow group-hover/btn:bg-black"></div>
+          
+          <!-- Technical HUD Text -->
+          <span class="absolute bottom-1 right-2 text-[6px] font-mono text-cyber-yellow/40 group-hover/btn:text-black/40 uppercase tracking-tighter">
+            EST_CONNECTION: SECURE
+          </span>
         </a>
 
+        <!-- GITHUB BUTTON -->
         <a 
           v-if="githubUrl"
           :href="githubUrl" 
           target="_blank"
-          class="flex-1 group/link relative py-3 px-6 bg-white/5 border border-white/20 hover:bg-white hover:border-white transition-all duration-300 flex items-center justify-center gap-3 overflow-hidden"
+          class="flex-1 group/btn relative py-4 px-8 bg-black border-l-4 border-cyber-blue overflow-hidden transition-all duration-300 hover:shadow-[0_0_20px_rgba(0,255,255,0.2)] clip-path-cyber"
         >
-          <div class="absolute inset-0 bg-white opacity-0 group-hover/link:opacity-10 animate-pulse"></div>
-          <span class="font-cyber text-xs tracking-widest text-white group-hover/link:text-black transition-colors">ACCESS_SOURCE</span>
-          <svg class="w-4 h-4 fill-white group-hover/link:fill-black transition-colors" viewBox="0 0 24 24">
-            <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
-          </svg>
-          <!-- Decorative corners -->
-          <div class="absolute top-0 left-0 w-2 h-2 border-t border-l border-white group-hover/link:border-black"></div>
-          <div class="absolute bottom-0 right-0 w-2 h-2 border-b border-r border-white group-hover/link:border-black"></div>
+          <!-- Background Glitch Effect -->
+          <div class="absolute inset-0 bg-cyber-blue opacity-0 group-hover/btn:opacity-100 translate-x-[100%] group-hover/btn:translate-x-0 transition-transform duration-500 skew-x-[20deg]"></div>
+          
+          <!-- Scanline overlay -->
+          <div class="absolute inset-0 bg-scanlines opacity-5 group-hover/btn:opacity-20 pointer-events-none"></div>
+
+          <!-- Content -->
+          <div class="relative flex items-center justify-center gap-3">
+            <svg class="w-5 h-5 fill-cyber-blue group-hover/btn:fill-black transition-colors duration-300" viewBox="0 0 24 24">
+              <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+            </svg>
+            <span class="font-cyber text-sm tracking-[0.2em] text-cyber-blue group-hover/btn:text-black transition-colors duration-300">
+              SOURCE_CODE
+            </span>
+          </div>
+
+          <!-- Corner Tags -->
+          <div class="absolute top-0 right-0 w-2 h-2 bg-cyber-blue group-hover/btn:bg-black"></div>
+          <div class="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-cyber-blue group-hover/btn:border-black"></div>
+
+          <!-- Technical HUD Text -->
+          <span class="absolute top-1 left-2 text-[6px] font-mono text-cyber-blue/40 group-hover/btn:text-black/40 uppercase tracking-tighter">
+            REPOS: PUBLIC_ACCESS
+          </span>
         </a>
+
+        <!-- NO ACCESS MESSAGE -->
+        <div 
+          v-if="!websiteUrl && !githubUrl"
+          class="w-full py-4 px-8 bg-cyber-red/10 border-l-4 border-cyber-red flex flex-col items-center justify-center gap-2 clip-path-cyber"
+        >
+          <div class="flex items-center gap-3">
+            <div class="w-2 h-2 bg-cyber-red animate-ping"></div>
+            <span class="font-cyber text-sm tracking-[0.2em] text-cyber-red">ACCESS_DENIED</span>
+          </div>
+          <span class="text-[8px] font-mono text-white/40 uppercase tracking-widest text-center">
+            PROJECT_DATA_ENCRYPTED // CONTACT_ADMIN_FOR_DECRYPTION_KEY
+          </span>
+        </div>
       </div>
 
     </div>
@@ -330,6 +379,17 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+.clip-path-cyber {
+  clip-path: polygon(
+    0% 0%, 
+    95% 0%, 
+    100% 25%, 
+    100% 100%, 
+    5% 100%, 
+    0% 75%
+  );
+}
+
 .cyber-modal-enter-active,
 .cyber-modal-leave-active {
   transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.19, 1, 0.22, 1);
