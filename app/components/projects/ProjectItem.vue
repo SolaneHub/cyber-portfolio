@@ -56,7 +56,7 @@ onMounted(async () => {
 
     // Text Reveal
     gsap.fromTo(text,
-      { y: 100, opacity: 0 },
+      { y: 900, opacity: 0 },
       {
         y: 0,
         opacity: 1,

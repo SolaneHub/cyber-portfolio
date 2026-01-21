@@ -66,7 +66,7 @@ onMounted(() => {
             pin: wrapperRef.value,
             scroller: scroller || window,
             start: "top 25%",
-            end: `+=${(frames.length + 0.3) * 40}%`, // Reduced duration for snappier feel
+            end: `+=${(frames.length + 0.8) * 40}%`, // Increased from 0.3 to 0.8 for more scroll space at the end
             scrub: 0.5,
             pinType: 'transform',
             anticipatePin: 1,
@@ -157,7 +157,7 @@ onUnmounted(() => {
 
 <template>
   <!-- TRACK: Defines the scroll area -->
-  <div ref="sectionRef" class="gallery-section relative w-full bg-transparent z-10">
+  <div ref="sectionRef" class="gallery-section relative w-full bg-transparent z-10 pb-40 lg:pb-64">
     
     <!-- PINNED WRAPPER: Stays fixed on screen -->
     <div ref="wrapperRef" class="gallery-wrapper w-full h-screen flex flex-col items-center justify-start pt-16 lg:pt-24 overflow-hidden">

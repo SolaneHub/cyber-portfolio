@@ -30,6 +30,8 @@ export const useProjectStore = defineStore('project', () => {
       approach: "Leveraged advanced data visualization libraries and a microservices architecture to ensure scalability and real-time processing of enterprise data.",
       goals: "To transform raw data into actionable insights through a clean, data-driven dashboard experience.",
       image: "/images/projects/pokemmo_home.png", // Placeholder image
+      websiteUrl: "https://ddm-solutions.example.com",
+      githubUrl: "https://github.com/your-username/ddm-solutions",
       gallery: [
         "/images/projects/pokemmo_home.png",
         "/images/projects/pokemmo_home.png",
@@ -47,6 +49,8 @@ export const useProjectStore = defineStore('project', () => {
       approach: "Implemented a robust relational database structure to handle complex vehicle history and maintenance logs with instant retrieval capabilities.",
       goals: "To simplify garage management through automation and provide users with a centralized hub for all automotive data.",
       image: "/images/projects/pokemmo_home.png", // Placeholder image
+      websiteUrl: "https://garaging.example.com",
+      githubUrl: "https://github.com/your-username/garaging",
       gallery: [
         "/images/projects/pokemmo_home.png",
         "/images/projects/pokemmo_home.png",
@@ -64,6 +68,8 @@ export const useProjectStore = defineStore('project', () => {
       approach: "Focused on a 'mobile-first' architecture using cross-platform technologies to ensure consistency and high performance across all devices.",
       goals: "To deliver a highly scalable mobile application that prioritizes user engagement through advanced interactive elements.",
       image: "/images/projects/pokemmo_home.png", // Placeholder image
+      websiteUrl: "https://appme.example.com",
+      githubUrl: "https://github.com/your-username/appme",
       gallery: [
         "/images/projects/pokemmo_home.png",
         "/images/projects/pokemmo_home.png",
