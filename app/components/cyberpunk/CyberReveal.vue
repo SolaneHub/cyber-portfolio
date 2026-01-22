@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, type Component } from 'vue'
 import { useCyberText } from '~/composables/useCyberText'
 
 interface Props {
-  tag?: string
+  tag?: string | Component
   animation?: 'scramble' | 'glitch' | 'scrub' | 'typewriter' | 'none'
   text?: string // Optional: if provided, overrides slot content for scramble/typewriter effects
   duration?: number
@@ -37,19 +37,22 @@ onMounted(() => {
     autoTrigger: props.autoTrigger,
   }
 
-  if (props.animation === 'scramble') {
-    const content = props.text || textElement.value.innerText
-    scrambleReveal(textElement.value, content, options)
-  }
-  else if (props.animation === 'glitch') {
-    glitchReveal(textElement.value, options)
-  }
-  else if (props.animation === 'scrub') {
-    scrubReveal(textElement.value, options)
-  }
-  else if (props.animation === 'typewriter') {
-    const content = props.text || textElement.value.innerText
-    typewriterReveal(textElement.value, content, options)
+  // Determine content to animate
+  const content = props.text || textElement.value.innerText
+
+  switch (props.animation) {
+    case 'scramble':
+      scrambleReveal(textElement.value, content, options)
+      break
+    case 'glitch':
+      glitchReveal(textElement.value, options)
+      break
+    case 'scrub':
+      scrubReveal(textElement.value, options)
+      break
+    case 'typewriter':
+      typewriterReveal(textElement.value, content, options)
+      break
   }
 })
 </script>
