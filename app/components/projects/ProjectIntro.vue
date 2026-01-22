@@ -147,11 +147,19 @@ onMounted(async () => {
               opacity: 0,
               scale: 0.95,
             })
+            // Image inside: Off (Black and clipped to center)
             const img = frame.querySelector('img')
+            const iris = frame.querySelector('.project-reveal-iris')
             if (img) {
               gsap.set(img, {
-                filter: 'brightness(0) grayscale(1)',
-                clipPath: 'circle(0% at 50% 50%)',
+                filter: 'brightness(1) grayscale(0) contrast(1)',
+                clipPath: 'inset(50%)',
+              })
+            }
+            if (iris) {
+              gsap.set(iris, {
+                clipPath: 'inset(50%)',
+                opacity: 1,
               })
             }
           }
@@ -180,6 +188,7 @@ onMounted(async () => {
           const firstFrame = frames[0]
           if (firstFrame) {
             const firstFrameImg = firstFrame.querySelector('img')
+            const firstFrameIris = firstFrame.querySelector('.project-reveal-iris')
 
             tl.to(firstFrame, {
               opacity: 1,
@@ -188,22 +197,31 @@ onMounted(async () => {
               ease: 'power2.out',
             })
 
-            if (firstFrameImg) {
-              const turnOnLabel = 'turnOn'
-              tl.addLabel(turnOnLabel)
+            // 1. REVEAL ANIMATION (Rectangular Iris Reveal)
+            const turnOnLabel = 'turnOn'
+            tl.addLabel(turnOnLabel)
 
-              tl.to(firstFrameImg, {
-                clipPath: 'circle(150% at 50% 50%)',
-                filter: 'brightness(1.5) grayscale(0) contrast(1.2)',
-                duration: 0.7,
+            if (firstFrameIris) {
+              tl.to(firstFrameIris, {
+                clipPath: 'inset(0%)',
+                duration: 1,
                 ease: 'expo.inOut',
               }, turnOnLabel)
+            }
 
+            if (firstFrameImg) {
               tl.to(firstFrameImg, {
-                filter: 'brightness(1) grayscale(0) contrast(1)',
-                duration: 0.1,
-                ease: 'power2.out',
-              })
+                clipPath: 'inset(0%)',
+                duration: 1,
+                ease: 'expo.inOut',
+              }, `${turnOnLabel}+=0.1`)
+            }
+
+            if (firstFrameIris) {
+              tl.to(firstFrameIris, {
+                opacity: 0,
+                duration: 0.2,
+              }, `${turnOnLabel}+=0.9`)
             }
           }
         }
@@ -348,6 +366,13 @@ onUnmounted(() => {
                   class="cyber-image-hover relative w-full aspect-video overflow-hidden border border-white/10 group-hover/frame:border-cyber-blue/50 cursor-pointer group/image"
                   @click="toggleFullscreen(i)"
                 >
+                  <!-- New Reveal Iris Layer (Yellow Warning Stripes) -->
+                  <div
+                    v-if="i === 0"
+                    class="project-reveal-iris absolute inset-0 z-20 pointer-events-none"
+                    style="background-image: repeating-linear-gradient(45deg, #FCEE0A, #FCEE0A 10px, #e5d300 10px, #e5d300 20px); background-size: 200% 200%;"
+                  />
+
                   <img
                     :src="img"
                     class="w-full h-full object-cover grayscale opacity-80 group-hover/frame:grayscale-0 group-hover/frame:opacity-100"
