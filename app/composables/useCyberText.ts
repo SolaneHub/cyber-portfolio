@@ -21,6 +21,10 @@ interface CyberHTMLElement extends HTMLElement {
 }
 
 export function useCyberText() {
+  const getScroller = () => {
+    return document.getElementById('main-content') || window
+  }
+
   /**
    * Scramble Text Effect (Matrix/Cyberpunk style)
    * Decodes text from random characters to the final string.
@@ -37,30 +41,24 @@ export function useCyberText() {
     const duration = options.duration || 1.5
     const delay = options.delay || 0
 
-    // Split text into an array for processing
     const textArray = originalText.split('')
 
-    // Helper to set text content without destroying child nodes if possible,
-    // but for this specific effect, we usually replace the whole text node.
-    // We'll assume the element contains *only* text for this effect.
-    // Better: Start with random chars respecting spaces
     element.innerText = textArray.map((char) => {
       if (char === ' ' || char === '\n' || char === '\t') return char
       return chars[Math.floor(Math.random() * chars.length)]
     }).join('')
 
-    // Initial state: ensure visible
     gsap.set(element, { opacity: 1 })
 
-    // Animation object to tween
     const progress = { value: 0 }
 
     const tl = gsap.timeline({
       scrollTrigger: options.autoTrigger !== false
         ? {
             trigger: options.trigger || element,
-            start: 'top 85%', // Trigger when element is near bottom of viewport
-            toggleActions: 'play none none reverse', // Replay on scroll back? Maybe just "play none none none"
+            scroller: getScroller(),
+            start: 'top 85%',
+            toggleActions: 'play none none reverse',
           }
         : undefined,
       delay: delay,
@@ -77,21 +75,17 @@ export function useCyberText() {
         for (let i = 0; i < textArray.length; i++) {
           const originalChar = textArray[i]
 
-          // Preserve spaces and special whitespace to maintain word structure
           if (originalChar === ' ' || originalChar === '\n' || originalChar === '\t') {
             result += originalChar
             continue
           }
 
-          // If progress is far enough, show the real character
-          // We can map progress 0->1 to index 0->length
           const revealThreshold = i / textArray.length
 
           if (p >= revealThreshold) {
             result += originalChar
           }
           else {
-            // Otherwise show random char
             result += chars[Math.floor(Math.random() * chars.length)]
           }
         }
@@ -104,7 +98,6 @@ export function useCyberText() {
 
   /**
    * Glitch Text Effect
-   * Rapidly shifts text position and visibility
    */
   const glitchReveal = (element: HTMLElement, options: CyberTextOptions = {}) => {
     if (!element) return
@@ -113,29 +106,27 @@ export function useCyberText() {
       scrollTrigger: options.autoTrigger !== false
         ? {
             trigger: options.trigger || element,
+            scroller: getScroller(),
             start: 'top 85%',
           }
         : undefined,
       delay: options.delay || 0,
     })
 
-    // Initial state
     gsap.set(element, { opacity: 0, scale: 0.9 })
 
-    // Glitch sequence
     tl.to(element, { opacity: 1, scale: 1, duration: 0.1 })
       .to(element, { x: -5, skewX: 20, color: '#00f0ff', duration: 0.05 })
       .to(element, { x: 5, skewX: -20, color: '#fcee0a', duration: 0.05 })
       .to(element, { x: 0, skewX: 0, color: 'inherit', duration: 0.05 })
       .to(element, { opacity: 0.5, duration: 0.05 })
-      .to(element, { opacity: 1, duration: 0.05 }) // End clean
+      .to(element, { opacity: 1, duration: 0.05 })
 
     return tl
   }
 
   /**
    * Scrub Reveal Effect
-   * Ties animation progress (blur, y-offset, opacity, skew) directly to scroll position.
    */
   const scrubReveal = (element: HTMLElement, options: CyberTextOptions = {}) => {
     if (!element) return
@@ -143,13 +134,13 @@ export function useCyberText() {
     const tl = gsap.timeline({
       scrollTrigger: {
         trigger: options.trigger || element,
+        scroller: getScroller(),
         start: 'top 95%',
         end: 'top 60%',
-        scrub: 1, // Smooth scrub
+        scrub: 1,
       },
     })
 
-    // Initial state: blurred, shifted, and transparent
     gsap.set(element, {
       opacity: 0,
       y: 30,
@@ -166,7 +157,6 @@ export function useCyberText() {
       ease: 'none',
     })
 
-    // Add a quick glitch flash at the end of the reveal
     tl.to(element, {
       x: 2,
       skewX: 5,
@@ -189,13 +179,11 @@ export function useCyberText() {
 
     const el = element as CyberHTMLElement
 
-    // Kill existing typewriter animation on this element if any
     if (el._cyberTypewriterTl) {
       el._cyberTypewriterTl.kill()
     }
 
     const originalText = finalText || el._originalText || element.innerText
-    // Store original text to restore it on subsequent reveals
     if (!el._originalText) {
       el._originalText = originalText
     }
@@ -203,10 +191,7 @@ export function useCyberText() {
     const duration = options.duration || 1.0
     const delay = options.delay || 0
 
-    // Initial state: empty or showing a cursor
     element.innerText = ''
-
-    // Initial state: ensure visible
     gsap.set(element, { opacity: 1 })
 
     const progress = { value: 0 }
@@ -216,6 +201,7 @@ export function useCyberText() {
       scrollTrigger: options.autoTrigger !== false
         ? {
             trigger: options.trigger || element,
+            scroller: getScroller(),
             start: 'top 90%',
             toggleActions: 'play none none none',
           }
@@ -236,15 +222,11 @@ export function useCyberText() {
       },
     })
 
-    // Store reference to kill it later if needed
     el._cyberTypewriterTl = tl
 
     return tl
   }
 
-  /**
-   * Apply a powerful shake and tilt effect to an element
-   */
   const applyShake = (element: HTMLElement | string, intensity: number = 5) => {
     const target = typeof element === 'string' ? document.querySelector(element) : element
     if (!target) return
@@ -265,7 +247,6 @@ export function useCyberText() {
       },
     })
 
-    // Add a quick color flash if intensity is high
     if (intensity > 5) {
       gsap.fromTo(target,
         { backgroundColor: 'rgba(255, 0, 60, 0.2)' },
