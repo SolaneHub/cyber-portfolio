@@ -28,22 +28,27 @@ onMounted(() => {
 
   const elements = container.value.querySelectorAll('.reveal-group')
 
-  // Play immediately on mount to establish stable layout
-  gsap.to(elements, {
-    opacity: 1,
-    x: 0,
-    duration: 1.2,
-    stagger: 0.2,
-    ease: 'power4.out',
-  })
-
-  // Sync text reveal with preloader
+  // Sync animations with preloader
   if (uiStore.currentPhase === 'HOME') {
+    gsap.to(elements, {
+      opacity: 1,
+      x: 0,
+      duration: 1.2,
+      stagger: 0.2,
+      ease: 'power4.out',
+    })
     triggerAllReveals()
   }
   else {
     const unwatch = watch(() => uiStore.currentPhase, (phase) => {
       if (phase === 'HOME') {
+        gsap.to(elements, {
+          opacity: 1,
+          x: 0,
+          duration: 1.2,
+          stagger: 0.2,
+          ease: 'power4.out',
+        })
         triggerAllReveals()
         unwatch()
       }

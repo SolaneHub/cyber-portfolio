@@ -174,41 +174,41 @@ onMounted(async () => {
           },
         })
 
-                if (frames.length > 0) {
-                  const firstFrame = frames[0]
-                  if (firstFrame) {
-                    const firstFrameImg = firstFrame.querySelector('img')
-                    
-                    // 0. FADE IN FRAME (Borders/UI appear, Screen is "Off")
-                    tl.to(firstFrame, {
-                      opacity: 1,
-                      scale: 1,
-                      duration: 0.3,
-                      ease: 'power2.out',
-                    })
-        
-                    // 1. TV TURN ON ANIMATION (Image Content: Inside -> Out)
-                    if (firstFrameImg) {
-                      const turnOnLabel = 'turnOn'
-                      tl.addLabel(turnOnLabel)
-        
-                      // Open the aperture
-                      tl.to(firstFrameImg, {
-                        clipPath: 'circle(150% at 50% 50%)', // Expand to full
-                        filter: 'brightness(1.2) grayscale(0) contrast(1.2)', // Flash bright
-                        duration: 0.7,
-                        ease: 'expo.inOut',
-                      }, turnOnLabel)
-        
-                      // Stabilize brightness
-                      tl.to(firstFrameImg, {
-                        filter: 'brightness(1) grayscale(0) contrast(1)',
-                        duration: 0.1,
-                        ease: 'power2.out',
-                      })
-                    }
-                  }
-                }
+        if (frames.length > 0) {
+          const firstFrame = frames[0]
+          if (firstFrame) {
+            const firstFrameImg = firstFrame.querySelector('img')
+
+            // 0. FADE IN FRAME (Borders/UI appear, Screen is "Off")
+            tl.to(firstFrame, {
+              opacity: 1,
+              scale: 1,
+              duration: 0.3,
+              ease: 'power2.out',
+            })
+
+            // 1. TV TURN ON ANIMATION (Image Content: Inside -> Out)
+            if (firstFrameImg) {
+              const turnOnLabel = 'turnOn'
+              tl.addLabel(turnOnLabel)
+
+              // Open the aperture
+              tl.to(firstFrameImg, {
+                clipPath: 'circle(150% at 50% 50%)', // Expand to full
+                filter: 'brightness(1.2) grayscale(0) contrast(1.2)', // Flash bright
+                duration: 0.7,
+                ease: 'expo.inOut',
+              }, turnOnLabel)
+
+              // Stabilize brightness
+              tl.to(firstFrameImg, {
+                filter: 'brightness(1) grayscale(0) contrast(1)',
+                duration: 0.1,
+                ease: 'power2.out',
+              })
+            }
+          }
+        }
         // 2. STACKING ANIMATION (Delayed until after turn on)
         frames.forEach((frame, i) => {
           if (i === 0) return
