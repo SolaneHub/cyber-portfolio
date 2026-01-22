@@ -10,10 +10,13 @@ const linkedinUrl = 'https://www.linkedin.com/in/simonelostimolo/'
     :id="'contact'"
     custom-class="flex flex-col items-center justify-center py-32 min-h-[80vh]"
   >
-    <!-- Background Decor -->
-    <div class="absolute inset-0 overflow-hidden pointer-events-none opacity-[0.03]">
-      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[25vw] font-black text-white whitespace-nowrap select-none">
-        CONTACT_NODE
+    <!-- Decorative background elements -->
+    <div class="absolute top-0 left-0 w-full h-full pointer-events-none opacity-20">
+      <div class="absolute top-10 left-10 text-[15vw] font-black text-white/5 select-none uppercase tracking-tighter">
+        ESTABLISH
+      </div>
+      <div class="absolute bottom-10 right-10 text-[15vw] font-black text-white/5 select-none uppercase tracking-tighter text-right">
+        CONNECTION
       </div>
     </div>
 

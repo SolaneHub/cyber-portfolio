@@ -186,10 +186,10 @@ onMounted(() => {
 
     <!-- Decorative background elements -->
     <div class="absolute top-0 left-0 w-full h-full pointer-events-none opacity-20">
-      <div class="absolute top-1/4 -right-20 text-[20vw] font-black text-white/5 select-none uppercase tracking-tighter rotate-90">
+      <div class="absolute top-10 left-10 text-[15vw] font-black text-white/5 select-none uppercase tracking-tighter">
         VERONICA
       </div>
-      <div class="absolute bottom-1/4 -left-20 text-[20vw] font-black text-white/5 select-none uppercase tracking-tighter -rotate-90">
+      <div class="absolute bottom-10 right-10 text-[15vw] font-black text-white/5 select-none uppercase tracking-tighter text-right">
         DEVELOPER
       </div>
     </div>
