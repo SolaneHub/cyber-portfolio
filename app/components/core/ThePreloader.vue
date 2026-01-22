@@ -217,7 +217,7 @@ onUnmounted(() => {
         </p>
 
         <!-- Decorative bits (Dynamic Feedback) -->
-        <div 
+        <div
           class="mt-4 flex gap-2 justify-center transition-opacity duration-300"
           :class="isError || isGlitching ? 'opacity-100' : 'opacity-50'"
         >
@@ -226,9 +226,9 @@ onUnmounted(() => {
             :key="i"
             class="w-2 h-2 bg-current"
             :class="[
-              isError ? 'animate-ping text-cyber-red' : 
-              isGlitching ? 'animate-pulse-fast text-cyber-blue' : 
-              'animate-pulse'
+              isError ? 'animate-ping text-cyber-red'
+              : isGlitching ? 'animate-pulse-fast text-cyber-blue'
+                : 'animate-pulse',
             ]"
             :style="!isError && !isGlitching ? { animationDelay: `${(i - 1) * 0.2}s` } : { animationDelay: `${(i - 1) * 0.05}s` }"
           />
