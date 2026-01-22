@@ -43,37 +43,37 @@ const linkedinUrl = 'https://www.linkedin.com/in/simonelostimolo/'
         </CyberReveal>
       </p>
 
-            <!-- LinkedIn Button -->
-            <div class="flex justify-center mb-24">
-              <a
-                :href="linkedinUrl"
-                target="_blank"
-                class="group relative inline-flex items-center gap-6 px-16 py-8 bg-black/40 backdrop-blur-sm border border-cyber-blue/20 transition-all duration-300 hover:border-cyber-blue hover:shadow-[0_0_30px_rgba(0,240,255,0.2)]"
-              >
-                <!-- Animated Fill (Fixed behind content) -->
-                <div class="absolute inset-0 bg-cyber-blue/10 translate-y-full group-hover:translate-y-0 transition-transform duration-300 pointer-events-none" />
-                
-                <!-- Icon (Disable pointer events) -->
-                <svg
-                  class="w-8 h-8 fill-cyber-blue transition-transform duration-500 group-hover:scale-110 group-hover:rotate-[360deg] pointer-events-none"
-                  viewBox="0 0 24 24"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
-                </svg>
-                
-                <span class="font-cyber text-2xl md:text-3xl tracking-[0.3em] text-white group-hover:text-glow-blue transition-all duration-300 uppercase pointer-events-none">
-                  LinkedIn
-                </span>
-      
-                <!-- Corner Accents (Disable pointer events) -->
-                <div class="absolute -top-[1px] -left-[1px] w-4 h-4 border-t-2 border-l-2 border-cyber-blue scale-0 group-hover:scale-100 transition-transform duration-300 pointer-events-none" />
-                <div class="absolute -bottom-[1px] -right-[1px] w-4 h-4 border-b-2 border-r-2 border-cyber-blue scale-0 group-hover:scale-100 transition-transform duration-300 pointer-events-none" />
-                
-                <!-- Scanline overlay (Disable pointer events) -->
-                <div class="absolute inset-0 bg-scanlines opacity-[0.05] pointer-events-none" />
-              </a>
-            </div>
+      <!-- LinkedIn Button -->
+      <div class="flex justify-center mb-24">
+        <a
+          :href="linkedinUrl"
+          target="_blank"
+          class="group relative inline-flex items-center gap-6 px-16 py-8 bg-black/40 backdrop-blur-sm border border-cyber-blue/20 transition-all duration-300 hover:border-cyber-blue hover:shadow-[0_0_30px_rgba(0,240,255,0.2)]"
+        >
+          <!-- Animated Fill (Fixed behind content) -->
+          <div class="absolute inset-0 bg-cyber-blue/10 translate-y-full group-hover:translate-y-0 transition-transform duration-300 pointer-events-none" />
+
+          <!-- Icon (Disable pointer events) -->
+          <svg
+            class="w-8 h-8 fill-cyber-blue transition-transform duration-500 group-hover:scale-110 group-hover:rotate-[360deg] pointer-events-none"
+            viewBox="0 0 24 24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
+          </svg>
+
+          <span class="font-cyber text-2xl md:text-3xl tracking-[0.3em] text-white group-hover:text-glow-blue transition-all duration-300 uppercase pointer-events-none">
+            LinkedIn
+          </span>
+
+          <!-- Corner Accents (Disable pointer events) -->
+          <div class="absolute -top-[1px] -left-[1px] w-4 h-4 border-t-2 border-l-2 border-cyber-blue scale-0 group-hover:scale-100 transition-transform duration-300 pointer-events-none" />
+          <div class="absolute -bottom-[1px] -right-[1px] w-4 h-4 border-b-2 border-r-2 border-cyber-blue scale-0 group-hover:scale-100 transition-transform duration-300 pointer-events-none" />
+
+          <!-- Scanline overlay (Disable pointer events) -->
+          <div class="absolute inset-0 bg-scanlines opacity-[0.05] pointer-events-none" />
+        </a>
+      </div>
       <!-- Technical HUD Footer -->
       <div class="flex flex-col items-center gap-3">
         <div class="flex items-center w-full max-w-lg gap-4">

@@ -240,7 +240,10 @@ const items = [
             <!-- 3. Animated Scanning Bar -->
             <div class="absolute inset-x-0 h-32 bg-gradient-to-b from-transparent via-cyber-blue/10 to-transparent animate-scanline opacity-50" />
             <!-- 4. Micro Grid -->
-            <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle, var(--cyber-blue) 1px, transparent 1px); background-size: 20px 20px;" />
+            <div
+              class="absolute inset-0 opacity-10"
+              style="background-image: radial-gradient(circle, var(--cyber-blue) 1px, transparent 1px); background-size: 20px 20px;"
+            />
           </div>
 
           <!-- Content -->

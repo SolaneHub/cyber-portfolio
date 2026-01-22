@@ -208,7 +208,7 @@ onUnmounted(() => {
       class="fixed top-0 left-0 w-2 h-2 pointer-events-none"
       :style="{
         backgroundColor: COLOR_PRIMARY,
-        boxShadow: `0 0 10px ${COLOR_PRIMARY}`
+        boxShadow: `0 0 10px ${COLOR_PRIMARY}`,
       }"
     />
 
