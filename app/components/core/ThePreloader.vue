@@ -1,124 +1,40 @@
 <script setup lang="ts">
 import { ref, onMounted, computed, onUnmounted } from 'vue'
+import gsap from 'gsap'
 import { useUiStore } from '~/stores/ui'
 import { useCyberText } from '~/composables/useCyberText'
-import gsap from 'gsap'
 
 const uiStore = useUiStore()
 const { applyShake } = useCyberText()
 
-// State derived from Store
-const isComplete = computed(() => uiStore.isHome())
+// --- Configuration ---
+const COLORS = {
+  PRIMARY: '#FCEE0A', // Cyber Yellow
+  ERROR: '#FF003C',   // Cyber Red
+  BLUE: '#00F0FF',    // Cyber Blue
+  BG_ERROR: '#300000',
+}
 
-// Local State
+// --- State ---
+const isComplete = computed(() => uiStore.isHome())
 const progress = ref(0)
 const statusText = ref('INITIALIZING SYSTEM...')
+const subStatus = ref('v2.77.4')
 const isError = ref(false)
 const isGlitching = ref(false)
-const subStatus = ref('v2.77.4')
-
-// Animation references
 const mainContainer = ref<HTMLElement | null>(null)
 
-// Circle properties
+// --- Derived State ---
 const radius = 80
 const circumference = 2 * Math.PI * radius
 const dashOffset = computed(() => {
   return circumference - (progress.value / 100) * circumference
 })
 
-// Failure Simulation Sequence
-const runLoaderSequence = async () => {
-  // Phase 1: Initial fast load
-  statusText.value = 'LOADING KERNEL...'
-  await animateProgress(0, 32, 800)
+const circleColor = computed(() => isError.value ? COLORS.ERROR : COLORS.PRIMARY)
+const dropShadowColor = computed(() => isError.value ? 'rgba(255, 0, 60, 0.5)' : 'rgba(252, 238, 10, 0.5)')
 
-  // Phase 2: Slow down & accumulation
-  statusText.value = 'ALLOCATING MEMORY...'
-  subStatus.value = '0x004F22'
-  await animateProgress(32, 45, 1200)
-
-  // Phase 3: FAILURE
-  triggerError()
-  await delay(1500) // Hold on error
-
-  // Phase 4: Recovery
-  resolveError()
-  statusText.value = 'BYPASSING FIREWALL...'
-  subStatus.value = 'OVERRIDE'
-  // Jump progress
-  progress.value = 55
-  await delay(300)
-
-  // Phase 5: Fast erratic loading (Glitchy)
-  statusText.value = 'INJECTING ASSETS...'
-  isGlitching.value = true
-  await erraticProgress(55, 88)
-
-  // Phase 6: Finalize
-  isGlitching.value = false
-  statusText.value = 'SYNCHRONIZING...'
-  subStatus.value = 'ALMOST READY'
-  await animateProgress(88, 100, 800)
-
-  // Complete
-  await delay(200)
-  statusText.value = 'SYSTEM READY'
-  statusText.value = 'ACCESS GRANTED'
-
-  await delay(500)
-  uiStore.advanceToHome()
-}
-
-// Helper: Smooth progress animation
-const animateProgress = (start: number, end: number, duration: number) => {
-  return new Promise<void>((resolve) => {
-    const startTime = performance.now()
-    const update = (currentTime: number) => {
-      const elapsed = currentTime - startTime
-      const progressRatio = Math.min(elapsed / duration, 1)
-
-      // Ease out cubic
-      const ease = 1 - Math.pow(1 - progressRatio, 3)
-
-      progress.value = start + (end - start) * ease
-
-      if (progressRatio < 1) {
-        requestAnimationFrame(update)
-      }
-      else {
-        progress.value = end
-        resolve()
-      }
-    }
-    requestAnimationFrame(update)
-  })
-}
-
-// Helper: Erratic progress (random jumps)
-const erraticProgress = (start: number, end: number) => {
-  return new Promise<void>((resolve) => {
-    let current = start
-    const interval = setInterval(() => {
-      // Random increment
-      const jump = Math.random() * 5
-      current += jump
-
-      // Occasional small drop back
-      if (Math.random() > 0.8) current -= 2
-
-      if (current >= end) {
-        current = end
-        progress.value = current
-        clearInterval(interval)
-        resolve()
-      }
-      else {
-        progress.value = current
-      }
-    }, 50)
-  })
-}
+// --- Animations ---
 
 const triggerError = () => {
   isError.value = true
@@ -129,9 +45,8 @@ const triggerError = () => {
     applyShake(mainContainer.value, 15)
   }
 
-  // Flash red background effect or similar could go here
   gsap.to('body', {
-    backgroundColor: '#300000',
+    backgroundColor: COLORS.BG_ERROR,
     duration: 0.1,
     yoyo: true,
     repeat: 3,
@@ -143,15 +58,65 @@ const triggerError = () => {
 
 const resolveError = () => {
   isError.value = false
-  // Flash green/blue to signify recovery
-  gsap.fromTo(mainContainer.value, { filter: 'brightness(2)' }, { filter: 'brightness(1)', duration: 0.5 })
+  // Flash effect
+  if (mainContainer.value) {
+    gsap.fromTo(mainContainer.value,
+      { filter: 'brightness(2)' },
+      { filter: 'brightness(1)', duration: 0.5 },
+    )
+  }
 }
 
-const delay = (ms: number) => new Promise(r => setTimeout(r, ms))
+const runLoaderSequence = async () => {
+  // Phase 1: Initial fast load
+  statusText.value = 'LOADING KERNEL...'
+  await gsap.to(progress, { value: 32, duration: 0.8, ease: 'power2.out' })
+
+  // Phase 2: Slow down
+  statusText.value = 'ALLOCATING MEMORY...'
+  subStatus.value = '0x004F22'
+  await gsap.to(progress, { value: 45, duration: 1.2, ease: 'linear' })
+
+  // Phase 3: FAILURE
+  triggerError()
+  await new Promise(resolve => setTimeout(resolve, 1500))
+
+  // Phase 4: Recovery
+  resolveError()
+  statusText.value = 'BYPASSING FIREWALL...'
+  subStatus.value = 'OVERRIDE'
+
+  // Jump progress
+  progress.value = 55
+  await new Promise(resolve => setTimeout(resolve, 300))
+
+  // Phase 5: Glitchy Progress
+  statusText.value = 'INJECTING ASSETS...'
+  isGlitching.value = true
+
+  // Glitchy effect using stepped ease
+  await gsap.to(progress, {
+    value: 88,
+    duration: 1.5,
+    ease: 'steps(10)',
+  })
+
+  // Phase 6: Finalize
+  isGlitching.value = false
+  statusText.value = 'SYNCHRONIZING...'
+  subStatus.value = 'ALMOST READY'
+  await gsap.to(progress, { value: 100, duration: 0.8, ease: 'power2.out' })
+
+  // Complete
+  await new Promise(resolve => setTimeout(resolve, 200))
+  statusText.value = 'ACCESS GRANTED'
+
+  await new Promise(resolve => setTimeout(resolve, 500))
+  uiStore.advanceToHome()
+}
 
 onMounted(() => {
   if (uiStore.isHome()) return
-
   document.body.style.overflow = 'hidden'
   runLoaderSequence()
 })
@@ -159,10 +124,6 @@ onMounted(() => {
 onUnmounted(() => {
   document.body.style.overflow = ''
 })
-
-// Computed visual styles
-const circleColor = computed(() => isError.value ? '#FF003C' : '#FCEE0A')
-const dropShadowColor = computed(() => isError.value ? 'rgba(255, 0, 60, 0.5)' : 'rgba(252, 238, 10, 0.5)')
 </script>
 
 <template>
@@ -178,24 +139,23 @@ const dropShadowColor = computed(() => isError.value ? 'rgba(255, 0, 60, 0.5)' :
       ref="mainContainer"
       class="relative z-10 w-full h-full flex flex-col items-center justify-center"
     >
-      <!-- Background Grid / Decoration -->
+      <!-- Background Grid -->
       <div class="absolute inset-0 z-0 pointer-events-none opacity-20 bg-grid-pattern" />
 
       <!-- Main Loader Container -->
       <div class="relative z-10 scale-75 md:scale-100">
-        <!-- Outer Rotating Ring (Decorative) -->
+        <!-- Outer Rotating Rings -->
         <div
-          class="absolute inset-0 rounded-full border border-cyber-gray/30 w-[300px] h-[300px] -m-[50px] animate-spin-slow"
-          :class="{ 'border-cyber-red/50': isError }"
+          class="absolute inset-0 rounded-full border w-[300px] h-[300px] -m-[50px] animate-spin-slow"
+          :class="isError ? 'border-cyber-red/50' : 'border-cyber-gray/30'"
         />
         <div
-          class="absolute inset-0 rounded-full border-t border-b border-cyber-blue/60 w-[340px] h-[340px] -m-[70px] animate-spin-reverse-slow"
-          :class="{ 'border-cyber-red/80': isError }"
+          class="absolute inset-0 rounded-full border-t border-b w-[340px] h-[340px] -m-[70px] animate-spin-reverse-slow"
+          :class="isError ? 'border-cyber-red/80' : 'border-cyber-blue/60'"
         />
 
         <!-- SVG Circle Progress -->
         <div class="relative w-[200px] h-[200px] flex items-center justify-center">
-          <!-- SVG Container -->
           <svg class="w-full h-full transform -rotate-90">
             <!-- Track -->
             <circle
@@ -258,7 +218,7 @@ const dropShadowColor = computed(() => isError.value ? 'rgba(255, 0, 60, 0.5)' :
         </div>
       </div>
 
-      <!-- Glitch Overlay (Only visible when isGlitching or isError) -->
+      <!-- Glitch Overlay -->
       <div
         v-if="isGlitching || isError"
         class="absolute inset-0 z-20 pointer-events-none opacity-10 bg-cyber-red mix-blend-overlay glitch-overlay"
