@@ -81,13 +81,18 @@ onBeforeUnmount(() => {
 
     <CoreTheCursor />
 
-    <!-- Navbar (Fixed above everything) -->
-    <aside
-      v-if="uiStore.isHome()"
-      class="hidden lg:block fixed left-0 top-0 w-[12%] h-full bg-cyber-black/50 backdrop-blur-md z-[100]"
-    >
-      <CoreSideNavigation :active-section="uiStore.activeSection.toLowerCase()" />
-    </aside>
+    <!-- Navbar -->
+    <template v-if="uiStore.isHome()">
+      <!-- Desktop Sidebar -->
+      <aside class="hidden lg:block fixed left-0 top-0 w-[12%] h-full bg-cyber-black/50 backdrop-blur-md z-[100]">
+        <CoreSideNavigation :active-section="uiStore.activeSection.toLowerCase()" />
+      </aside>
+
+      <!-- Mobile Navigation (Bottom Bar) -->
+      <div class="lg:hidden">
+        <CoreSideNavigation :active-section="uiStore.activeSection.toLowerCase()" />
+      </div>
+    </template>
 
     <!-- Main Content (Full Width) -->
     <main

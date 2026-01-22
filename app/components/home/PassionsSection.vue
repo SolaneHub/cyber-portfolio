@@ -206,7 +206,7 @@ const items = [
       class="relative z-10 mb-16 passions-header"
     >
       <h2 class="passions-title text-4xl md:text-6xl font-black font-cyber text-white uppercase tracking-tighter">
-        <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyber-blue to-cyber-green">System</span>.<span class="text-cyber-yellow">Passions</span>
+        <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyber-blue to-cyber-green">System</span><span class="md:hidden"><br></span>.<span class="text-cyber-yellow">Passions</span>
       </h2>
       <div class="flex items-center gap-4 mt-4">
         <div class="h-0.5 w-12 bg-cyber-red" />
@@ -217,7 +217,7 @@ const items = [
     </div>
 
     <!-- Content Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10 pl-4">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
       <div
         v-for="(item, index) in items"
         :key="index"

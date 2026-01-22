@@ -184,6 +184,27 @@ onMounted(async () => {
           },
         })
 
+        // MOBILE OPTIMIZATION: Clear space by moving description away (only on mobile)
+        if (window.innerWidth < 1025) {
+          const infoColumn = section.querySelector('.project-description-text')?.parentElement
+
+          if (infoColumn) {
+            tl.to(infoColumn, {
+              y: -100,
+              opacity: 0,
+              duration: 0.5,
+              ease: 'power2.inOut',
+            }, 0)
+
+            // Since we have an aspect-ratio wrapper, we move the container up to occupy the space where text was
+            tl.to(imageContainerRef.value, {
+              y: -200,
+              duration: 0.5,
+              ease: 'power2.inOut',
+            }, 0)
+          }
+        }
+
         if (frames.length > 0) {
           const firstFrame = frames[0]
           if (firstFrame) {
@@ -250,24 +271,35 @@ onMounted(async () => {
           }, `${label}+=0.5`)
         })
 
+        // PAUSE: Keep the stack visible for a moment before moving to links
+        tl.to({}, { duration: 1.5 })
+
         if (linksContainer && (props.project.websiteUrl || props.project.githubUrl)) {
           tl.addLabel('links')
+
+          const isMobile = window.innerWidth < 1025
+          const exitDuration = isMobile ? 0.1 : 0.4
+          const entryDelay = isMobile ? 0.1 : 0.5
+          const entryDuration = isMobile ? 0.8 : 1.2
 
           tl.to(frames, {
             yPercent: -250,
             opacity: 0,
             stagger: 0.01,
-            duration: 0.1,
+            duration: exitDuration,
             ease: 'power4.in',
           }, 'links')
 
+          // Increase vertical travel and delay for mobile
+          const linksY = isMobile ? -10 : -60
+
           tl.to(linksContainer, {
             opacity: 1,
-            yPercent: 0,
+            yPercent: linksY,
             pointerEvents: 'auto',
-            duration: 0.4,
-            ease: 'power2.out',
-          }, 'links+=0.1')
+            duration: entryDuration,
+            ease: 'power3.out',
+          }, `links+=${entryDelay}`)
 
           tl.to({}, { duration: 0.8 })
         }
@@ -286,14 +318,14 @@ onUnmounted(() => {
 <template>
   <div class="project-intro-wrapper">
     <!-- Project Header -->
-    <div class="project-header relative z-[900] w-full bg-transparent pt-20 lg:pt-32 pb-10">
-      <div class="absolute left-0 top-12 flex items-center gap-4 z-30">
+    <div class="project-header relative z-[900] w-full bg-transparent pt-14 md:pt-20 lg:pt-32 pb-10">
+      <div class="absolute left-0 top-2 md:top-12 flex items-center gap-4 z-30">
         <span class="text-[10px] font-mono text-white/30 tracking-widest uppercase">Project_</span>
         <span class="text-xl font-cyber text-cyber-yellow">{{ formatIndex(index) }}</span>
       </div>
 
       <div class="relative z-20 w-full">
-        <h3 class="text-4xl lg:text-7xl font-cyber mb-4 transition-colors duration-500 uppercase tracking-tighter">
+        <h3 class="text-3xl md:text-5xl lg:text-7xl font-cyber mb-4 transition-colors duration-500 uppercase tracking-tighter">
           {{ project.name }}
         </h3>
         <div class="flex items-center gap-6 font-mono text-sm lg:text-base tracking-widest text-white/50">
@@ -305,9 +337,9 @@ onUnmounted(() => {
     </div>
 
     <!-- Part 1: Info Body -->
-    <div class="project-info-body relative z-10 w-full flex flex-col gap-8 pt-20 pb-20 lg:pb-32">
-      <div class="flex flex-col lg:flex-row gap-4 lg:gap-8 items-start w-full justify-between">
-        <div class="relative z-20 w-full lg:w-1/3 shrink-0">
+    <div class="project-info-body relative z-10 w-full flex flex-col gap-8 pt-10 md:pt-20 pb-20 lg:pb-32">
+      <div class="grid grid-cols-1 lg:flex lg:flex-row gap-4 lg:gap-8 items-start w-full justify-between">
+        <div class="relative z-20 w-full lg:w-1/3 shrink-0 col-start-1 row-start-1">
           <p class="project-description-text text-white/40 font-mono text-base lg:text-xl leading-relaxed mb-8">
             {{ project.description }}
           </p>
@@ -335,206 +367,206 @@ onUnmounted(() => {
           </div>
         </div>
 
-        <div class="w-full z-[40] lg:w-[55%] relative">
+        <div class="w-full z-[40] lg:w-[55%] relative col-start-1 row-start-1 lg:row-start-auto">
           <!-- Stack Container (Pinned Area) -->
-          <div
-            ref="imageContainerRef"
-            class="relative w-full perspective-1000"
-          >
-            <!-- Gallery Frames -->
+          <div class="relative w-full aspect-video lg:aspect-auto mt-48 lg:mt-0">
             <div
-              v-for="(img, i) in allImages"
-              :key="i"
-              class="gallery-frame w-full flex justify-center will-change-transform"
-              :class="[i === 0 ? 'relative' : 'absolute inset-0']"
-              :style="{ zIndex: i + 10 }"
+              ref="imageContainerRef"
+              class="relative w-full perspective-1000"
             >
-              <!-- Frame Design (Polaroid) -->
-              <div class="relative w-full p-3 bg-white/5 backdrop-blur-sm border-2 border-white/10 shadow-[0_0_50px_rgba(0,0,0,0.8)] group/frame transition-colors duration-300 clip-cyber-polaroid">
-                <!-- Tech Header -->
-                <div class="absolute top-0 left-0 w-full h-1 bg-cyber-yellow/50" />
-                <div class="w-full flex justify-between items-center mb-2 px-1">
-                  <span class="text-[8px] font-mono text-white/40 tracking-widest uppercase">IMG_{{ formatIndex(i) }}</span>
-                  <div class="flex gap-1">
-                    <div class="w-1 h-1 bg-cyber-red animate-pulse" />
-                    <div class="w-1 h-1 bg-cyber-blue" />
-                  </div>
-                </div>
-
-                <!-- Photo Area -->
-                <div
-                  class="cyber-image-hover relative w-full aspect-video overflow-hidden border border-white/10 group-hover/frame:border-cyber-blue/50 cursor-pointer group/image"
-                  @click="toggleFullscreen(i)"
-                >
-                  <!-- New Reveal Iris Layer (Yellow Warning Stripes) -->
-                  <div
-                    v-if="i === 0"
-                    class="project-reveal-iris absolute inset-0 z-20 pointer-events-none"
-                    style="background-image: repeating-linear-gradient(45deg, #FCEE0A, #FCEE0A 10px, #e5d300 10px, #e5d300 20px); background-size: 200% 200%;"
-                  />
-
-                  <img
-                    :src="img"
-                    class="w-full h-full object-cover grayscale opacity-80 group-hover/frame:grayscale-0 group-hover/frame:opacity-100"
-                  >
-
-                  <!-- MAXIMIZE OVERLAY -->
-                  <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-0 group-hover/image:opacity-100 transition-opacity duration-300 z-30">
-                    <div class="bg-black/60 backdrop-blur-md border border-cyber-blue p-2 flex items-center gap-2 transform scale-90 group-hover/image:scale-100 transition-transform duration-300">
-                      <div class="w-4 h-4 border-t-2 border-l-2 border-cyber-blue" />
-                      <span class="font-mono text-[10px] text-cyber-blue tracking-[0.2em]">VIEW_FILE</span>
-                      <div class="w-4 h-4 border-b-2 border-r-2 border-cyber-blue" />
+              <!-- Gallery Frames -->
+              <div
+                v-for="(img, i) in allImages"
+                :key="i"
+                class="gallery-frame w-full flex justify-center will-change-transform"
+                :class="[i === 0 ? 'relative' : 'absolute inset-0']"
+                :style="{ zIndex: i + 10 }"
+              >
+                <!-- Frame Design (Polaroid) -->
+                <div class="relative w-full p-3 bg-white/5 backdrop-blur-sm border-2 border-white/10 shadow-[0_0_50px_rgba(0,0,0,0.8)] group/frame transition-colors duration-300 clip-cyber-polaroid">
+                  <!-- Tech Header -->
+                  <div class="absolute top-0 left-0 w-full h-1 bg-cyber-yellow/50" />
+                  <div class="w-full flex justify-between items-center mb-2 px-1">
+                    <span class="text-[8px] font-mono text-white/40 tracking-widest uppercase">IMG_{{ formatIndex(i) }}</span>
+                    <div class="flex gap-1">
+                      <div class="w-1 h-1 bg-cyber-red animate-pulse" />
+                      <div class="w-1 h-1 bg-cyber-blue" />
                     </div>
                   </div>
 
-                  <!-- Scanline Overlay -->
-                  <div class="absolute inset-0 bg-scanlines opacity-10 pointer-events-none" />
-                  <!-- Corner Markers -->
-                  <div class="absolute top-2 left-2 w-2 h-2 border-t border-l border-white/50" />
-                  <div class="absolute bottom-2 right-2 w-2 h-2 border-b border-r border-white/50" />
-                </div>
-
-                <!-- Polaroid Caption Area -->
-                <div class="mt-2 px-1">
-                  <div class="flex justify-between items-end border-b border-white/10 pb-1 mb-1">
-                    <span class="text-xs font-cyber text-white tracking-wide uppercase">{{ captions[i % captions.length] }}</span>
-                    <span class="text-[8px] font-mono text-cyber-blue">DB_REF_{{ 9400 + i }}</span>
-                  </div>
-                  <p class="text-[8px] font-mono text-white/50 leading-tight">
-                    SRC: {{ project.name }} // FRAME_{{ i }}<br>
-                    STATUS: ARCHIVED
-                  </p>
-                </div>
-
-                <!-- Decorative Elements -->
-                <div class="absolute -bottom-1 -right-1 w-4 h-4 bg-cyber-yellow clip-corner-br" />
-              </div>
-            </div>
-
-            <!-- PROJECT LINKS (Hidden initially, appears at end of stack) -->
-            <div class="links-container absolute inset-0 z-[100] flex flex-row items-center justify-center gap-8 opacity-0 pointer-events-none -translate-y-60">
-              <!-- VISIT SITE BUTTON -->
-
-              <a
-                v-if="project.websiteUrl"
-                :href="project.websiteUrl"
-                target="_blank"
-                class="group/btn relative w-56 h-16 bg-cyber-black/90 backdrop-blur-md border border-cyber-yellow/50 hover:border-cyber-yellow transition-all duration-300 hover:shadow-[0_0_30px_rgba(242,255,0,0.5)] pointer-events-auto hover:scale-105"
-              >
-                <!-- Animated Background Fill -->
-                <div class="absolute inset-0 bg-cyber-yellow translate-y-[100%] group-hover/btn:translate-y-0 transition-transform duration-300 ease-out" />
-
-                <!-- Content -->
-                <div class="relative w-full h-full flex items-center justify-center gap-3">
-                  <span class="font-cyber text-lg tracking-[0.1em] text-cyber-yellow group-hover/btn:text-black transition-colors duration-300">LAUNCH</span>
-                  <div class="flex flex-col gap-1">
-                    <div class="w-1 h-1 bg-cyber-yellow group-hover/btn:bg-black" />
-                    <div class="w-1 h-1 bg-cyber-yellow group-hover/btn:bg-black" />
-                  </div>
-                </div>
-
-                <!-- Tech Decorations -->
-                <div class="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-cyber-yellow" />
-                <div class="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-cyber-yellow" />
-                <div class="absolute top-1/2 right-0 w-1 h-4 bg-cyber-yellow/50 -translate-y-1/2" />
-              </a>
-
-              <!-- GITHUB BUTTON -->
-              <a
-                v-if="project.githubUrl"
-                :href="project.githubUrl"
-                target="_blank"
-                class="group/btn relative w-56 h-16 bg-cyber-black/90 backdrop-blur-md border border-cyber-blue/50 hover:border-cyber-blue transition-all duration-300 hover:shadow-[0_0_30px_rgba(0,240,255,0.5)] pointer-events-auto hover:scale-105"
-              >
-                <!-- Animated Background Fill -->
-                <div class="absolute inset-0 bg-cyber-blue translate-y-[100%] group-hover/btn:translate-y-0 transition-transform duration-300 ease-out" />
-
-                <!-- Content -->
-                <div class="relative w-full h-full flex items-center justify-center gap-3">
-                  <span class="font-cyber text-lg tracking-[0.1em] text-cyber-blue group-hover/btn:text-black transition-colors duration-300">SOURCE</span>
-                  <svg
-                    class="w-5 h-5 fill-cyber-blue group-hover/btn:fill-black transition-colors duration-300"
-                    viewBox="0 0 24 24"
+                  <!-- Photo Area -->
+                  <div
+                    class="cyber-image-hover relative w-full aspect-video overflow-hidden border border-white/10 group-hover/frame:border-cyber-blue/50 cursor-pointer group/image"
+                    @click="toggleFullscreen(i)"
                   >
-                    <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
-                  </svg>
-                </div>
+                    <!-- New Reveal Iris Layer (Yellow Warning Stripes) -->
+                    <div
+                      v-if="i === 0"
+                      class="project-reveal-iris absolute inset-0 z-20 pointer-events-none"
+                      style="background-image: repeating-linear-gradient(45deg, #FCEE0A, #FCEE0A 10px, #e5d300 10px, #e5d300 20px); background-size: 200% 200%;"
+                    />
 
-                <!-- Tech Decorations -->
-                <div class="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-cyber-blue" />
-                <div class="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-cyber-blue" />
-                <div class="absolute top-1/2 left-0 w-1 h-4 bg-cyber-blue/50 -translate-y-1/2" />
-              </a>
+                    <img
+                      :src="img"
+                      class="w-full h-full object-cover grayscale opacity-80 group-hover/frame:grayscale-0 group-hover/frame:opacity-100"
+                    >
+
+                    <!-- MAXIMIZE OVERLAY -->
+                    <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-0 group-hover/image:opacity-100 transition-opacity duration-300 z-30">
+                      <div class="bg-black/60 backdrop-blur-md border border-cyber-blue p-2 flex items-center gap-2 transform scale-90 group-hover/image:scale-100 transition-transform duration-300">
+                        <div class="w-4 h-4 border-t-2 border-l-2 border-cyber-blue" />
+                        <span class="font-mono text-[10px] text-cyber-blue tracking-[0.2em]">VIEW_FILE</span>
+                        <div class="w-4 h-4 border-b-2 border-r-2 border-cyber-blue" />
+                      </div>
+                    </div>
+
+                    <!-- Scanline Overlay -->
+                    <div class="absolute inset-0 bg-scanlines opacity-10 pointer-events-none" />
+                    <!-- Corner Markers -->
+                    <div class="absolute top-2 left-2 w-2 h-2 border-t border-l border-white/50" />
+                    <div class="absolute bottom-2 right-2 w-2 h-2 border-b border-r border-white/50" />
+                  </div>
+
+                  <!-- Polaroid Caption Area -->
+                  <div class="mt-2 px-1">
+                    <div class="flex justify-between items-end border-b border-white/10 pb-1 mb-1">
+                      <span class="text-xs font-cyber text-white tracking-wide uppercase">{{ captions[i % captions.length] }}</span>
+                      <span class="text-[8px] font-mono text-cyber-blue">DB_REF_{{ 9400 + i }}</span>
+                    </div>
+                    <p class="text-[8px] font-mono text-white/50 leading-tight">
+                      SRC: {{ project.name }} // FRAME_{{ i }}<br>
+                      STATUS: ARCHIVED
+                    </p>
+                  </div>
+
+                  <!-- Decorative Elements -->
+                  <div class="absolute -bottom-1 -right-1 w-4 h-4 bg-cyber-yellow clip-corner-br" />
+                </div>
+              </div>
+
+              <!-- PROJECT LINKS (Hidden initially, appears at end of stack) -->
+              <div class="links-container absolute inset-0 z-[100] flex flex-row items-center justify-center gap-4 md:gap-8 opacity-0 pointer-events-none translate-y-20 md:-translate-y-60">
+                <!-- VISIT SITE BUTTON -->
+
+                <a
+                  v-if="project.websiteUrl"
+                  :href="project.websiteUrl"
+                  target="_blank"
+                  class="group/btn relative w-40 md:w-56 h-14 md:h-16 bg-cyber-black/90 backdrop-blur-md border border-cyber-yellow/50 hover:border-cyber-yellow transition-all duration-300 hover:shadow-[0_0_30px_rgba(242,255,0,0.5)] pointer-events-auto hover:scale-105"
+                >                  <!-- Animated Background Fill -->
+                  <div class="absolute inset-0 bg-cyber-yellow translate-y-[100%] group-hover/btn:translate-y-0 transition-transform duration-300 ease-out" />
+
+                  <!-- Content -->
+                  <div class="relative w-full h-full flex items-center justify-center gap-3">
+                    <span class="font-cyber text-base md:text-lg tracking-[0.1em] text-cyber-yellow group-hover/btn:text-black transition-colors duration-300">LAUNCH</span>
+                    <div class="flex flex-col gap-1">
+                      <div class="w-1 h-1 bg-cyber-yellow group-hover/btn:bg-black" />
+                      <div class="w-1 h-1 bg-cyber-yellow group-hover/btn:bg-black" />
+                    </div>
+                  </div>
+
+                  <!-- Tech Decorations -->
+                  <div class="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-cyber-yellow" />
+                  <div class="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-cyber-yellow" />
+                  <div class="absolute top-1/2 right-0 w-1 h-4 bg-cyber-yellow/50 -translate-y-1/2" />
+                </a>
+
+                <!-- GITHUB BUTTON -->
+                <a
+                  v-if="project.githubUrl"
+                  :href="project.githubUrl"
+                  target="_blank"
+                  class="group/btn relative w-40 md:w-56 h-14 md:h-16 bg-cyber-black/90 backdrop-blur-md border border-cyber-blue/50 hover:border-cyber-blue transition-all duration-300 hover:shadow-[0_0_30px_rgba(0,240,255,0.5)] pointer-events-auto hover:scale-105"
+                >                  <!-- Animated Background Fill -->
+                  <div class="absolute inset-0 bg-cyber-blue translate-y-[100%] group-hover/btn:translate-y-0 transition-transform duration-300 ease-out" />
+
+                  <!-- Content -->
+                  <div class="relative w-full h-full flex items-center justify-center gap-3">
+                    <span class="font-cyber text-base md:text-lg tracking-[0.1em] text-cyber-blue group-hover/btn:text-black transition-colors duration-300">SOURCE</span>
+                    <svg
+                      class="w-5 h-5 fill-cyber-blue group-hover/btn:fill-black transition-colors duration-300"
+                      viewBox="0 0 24 24"
+                    >
+                      <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+                    </svg>
+                  </div>
+
+                  <!-- Tech Decorations -->
+                  <div class="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-cyber-blue" />
+                  <div class="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-cyber-blue" />
+                  <div class="absolute top-1/2 left-0 w-1 h-4 bg-cyber-blue/50 -translate-y-1/2" />
+                </a>
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- FULLSCREEN MODAL -->
-    <Teleport to="body">
-      <Transition name="cyber-modal">
-        <div
-          v-if="selectedIndex !== null"
-          class="fixed inset-0 z-[10000] bg-cyber-black/98 flex flex-col items-center justify-center px-4 lg:px-6"
-          @click.self="toggleFullscreen(null)"
-        >
-          <!-- Background Decoration -->
-          <div class="absolute inset-0 bg-scanlines opacity-10 pointer-events-none" />
-
-          <!-- Close Button (Sleek Neon Red Style) -->
-          <button
-            class="absolute top-6 right-6 lg:top-8 lg:right-8 flex items-center gap-3 group z-50"
-            @click="toggleFullscreen(null)"
+      <!-- FULLSCREEN MODAL -->
+      <Teleport to="body">
+        <Transition name="cyber-modal">
+          <div
+            v-if="selectedIndex !== null"
+            class="fixed inset-0 z-[10000] bg-cyber-black/98 flex flex-col items-center justify-center px-4 lg:px-6"
+            @click.self="toggleFullscreen(null)"
           >
-            <div class="flex flex-col items-end">
-              <span class="text-[10px] font-mono text-cyber-red tracking-[0.3em] opacity-50 group-hover:opacity-100 transition-opacity">DISCONNECT</span>
-              <span class="text-[8px] font-mono text-white/20">ESC_TO_EXIT</span>
-            </div>
-            <div class="relative w-12 h-12 flex items-center justify-center bg-black border border-cyber-red/30 group-hover:border-cyber-red transition-all duration-300 group-hover:shadow-[0_0_15px_rgba(255,0,60,0.4)]">
-              <!-- Animated background bars -->
-              <div class="absolute inset-0 flex flex-col justify-between p-1 opacity-20 group-hover:opacity-40">
-                <div class="w-full h-[1px] bg-cyber-red" />
-                <div class="w-full h-[1px] bg-cyber-red" />
-              </div>
-              <!-- The X -->
-              <div class="relative w-6 h-6">
-                <div class="absolute top-1/2 left-0 w-full h-0.5 bg-cyber-red rotate-45 group-hover:scale-110 transition-transform" />
-                <div class="absolute top-1/2 left-0 w-full h-0.5 bg-cyber-red -rotate-45 group-hover:scale-110 transition-transform" />
-              </div>
-            </div>
-          </button>
+            <!-- Background Decoration -->
+            <div class="absolute inset-0 bg-scanlines opacity-10 pointer-events-none" />
 
-          <!-- Main Image Container (Wider) -->
-          <div class="relative w-full h-full max-w-[95vw] bg-black/40 flex items-center justify-center group/viewer border-y border-white/5">
-            <!-- Dynamic Scanline frame -->
-            <div class="absolute inset-0 border-x border-white/5 pointer-events-none" />
-
-            <!-- Animated Corner Brackets -->
-            <div class="absolute top-0 left-0 w-16 h-16 border-t border-l border-cyber-blue opacity-30 group-hover/viewer:opacity-100 transition-all" />
-            <div class="absolute bottom-0 right-0 w-16 h-16 border-b border-r border-cyber-blue opacity-30 group-hover/viewer:opacity-100 transition-all" />
-
-            <img
-              :src="allImages[selectedIndex]"
-              class="w-full h-full object-contain relative z-0"
+            <!-- Close Button (Sleek Neon Red Style) -->
+            <button
+              class="absolute top-6 right-6 lg:top-8 lg:right-8 flex items-center gap-3 group z-50"
+              @click="toggleFullscreen(null)"
             >
-
-            <!-- Technical HUD overlay -->
-            <div class="absolute bottom-4 left-6 flex items-center gap-6">
-              <div class="flex flex-col">
-                <span class="text-[10px] font-mono text-cyber-blue tracking-widest uppercase">Buffer_Stream</span>
-                <span class="text-[8px] font-mono text-white/30">STATUS: STABLE_CONNECTION</span>
+              <div class="flex flex-col items-end">
+                <span class="text-[10px] font-mono text-cyber-red tracking-[0.3em] opacity-50 group-hover:opacity-100 transition-opacity">DISCONNECT</span>
+                <span class="text-[8px] font-mono text-white/20">ESC_TO_EXIT</span>
               </div>
-              <div class="h-8 w-[1px] bg-white/10" />
-              <div class="flex flex-col">
-                <span class="text-[10px] font-mono text-cyber-yellow tracking-widest uppercase">{{ project.name }}</span>
-                <span class="text-[8px] font-mono text-white/30">ID: {{ (index + 1).toString().padStart(4, '0') }} // NIGHT_CITY_INTERNAL</span>
+              <div class="relative w-12 h-12 flex items-center justify-center bg-black border border-cyber-red/30 group-hover:border-cyber-red transition-all duration-300 group-hover:shadow-[0_0_15px_rgba(255,0,60,0.4)]">
+                <!-- Animated background bars -->
+                <div class="absolute inset-0 flex flex-col justify-between p-1 opacity-20 group-hover:opacity-40">
+                  <div class="w-full h-[1px] bg-cyber-red" />
+                  <div class="w-full h-[1px] bg-cyber-red" />
+                </div>
+                <!-- The X -->
+                <div class="relative w-6 h-6">
+                  <div class="absolute top-1/2 left-0 w-full h-0.5 bg-cyber-red rotate-45 group-hover:scale-110 transition-transform" />
+                  <div class="absolute top-1/2 left-0 w-full h-0.5 bg-cyber-red -rotate-45 group-hover:scale-110 transition-transform" />
+                </div>
+              </div>
+            </button>
+
+            <!-- Main Image Container (Wider) -->
+            <div class="relative w-full h-full max-w-[95vw] bg-black/40 flex items-center justify-center group/viewer border-y border-white/5">
+              <!-- Dynamic Scanline frame -->
+              <div class="absolute inset-0 border-x border-white/5 pointer-events-none" />
+
+              <!-- Animated Corner Brackets -->
+              <div class="absolute top-0 left-0 w-16 h-16 border-t border-l border-cyber-blue opacity-30 group-hover/viewer:opacity-100 transition-all" />
+              <div class="absolute bottom-0 right-0 w-16 h-16 border-b border-r border-cyber-blue opacity-30 group-hover/viewer:opacity-100 transition-all" />
+
+              <img
+                :src="allImages[selectedIndex]"
+                class="w-full h-full object-contain relative z-0"
+              >
+
+              <!-- Technical HUD overlay -->
+              <div class="absolute bottom-4 left-6 flex items-center gap-6">
+                <div class="flex flex-col">
+                  <span class="text-[10px] font-mono text-cyber-blue tracking-widest uppercase">Buffer_Stream</span>
+                  <span class="text-[8px] font-mono text-white/30">STATUS: STABLE_CONNECTION</span>
+                </div>
+                <div class="h-8 w-[1px] bg-white/10" />
+                <div class="flex flex-col">
+                  <span class="text-[10px] font-mono text-cyber-yellow tracking-widest uppercase">{{ project.name }}</span>
+                  <span class="text-[8px] font-mono text-white/30">ID: {{ (index + 1).toString().padStart(4, '0') }} // NIGHT_CITY_INTERNAL</span>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </Transition>
-    </Teleport>
+        </Transition>
+      </Teleport>
+    </div>
   </div>
 </template>
 

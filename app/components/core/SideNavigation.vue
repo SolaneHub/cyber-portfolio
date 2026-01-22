@@ -48,7 +48,7 @@ const scrollTo = (id: string) => {
 <template>
   <!-- Mobile Navigation (Bottom Bar) -->
   <nav
-    class="lg:hidden fixed bottom-0 left-0 w-full bg-black/80 backdrop-blur-lg border-t border-cyber-blue/20 z-[100] px-4 py-3 flex justify-around items-center"
+    class="lg:hidden fixed bottom-0 left-0 w-full bg-black/80 backdrop-blur-lg border-t border-cyber-blue/20 z-[500] px-4 py-3 flex justify-around items-center"
     aria-label="Mobile Navigation"
   >
     <button

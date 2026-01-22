@@ -48,7 +48,7 @@ onMounted(() => {
 
         <!-- 2. Main Title -->
         <div class="reveal-group opacity-0 -translate-x-12 max-w-5xl">
-          <h3 class="text-5xl md:text-7xl lg:text-9xl font-black leading-[0.9] uppercase tracking-tighter mb-8 text-white cursor-default">
+          <h3 class="text-4xl md:text-7xl lg:text-9xl font-black leading-[0.9] uppercase tracking-tighter mb-8 text-white cursor-default">
             <CyberReveal
               animation="typewriter"
               :duration="0.8"
