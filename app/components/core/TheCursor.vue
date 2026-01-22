@@ -195,7 +195,7 @@ onUnmounted(() => {
       v-for="i in TRAIL_LENGTH"
       :key="i"
       :ref="(el) => { if (el) trailElements[i-1] = el as HTMLElement }"
-      class="fixed top-0 left-0 w-1.5 h-1.5"
+      class="fixed top-0 left-0 w-1.5 h-1.5 pointer-events-none"
       :style="{
         backgroundColor: COLOR_PRIMARY,
         transform: `scale(${1.2 - ((i - 1) * 0.05)})`,
@@ -205,17 +205,17 @@ onUnmounted(() => {
     <!-- Main Dot -->
     <div
       ref="cursor"
-      class="fixed top-0 left-0 w-2 h-2"
+      class="fixed top-0 left-0 w-2 h-2 pointer-events-none"
       :style="{
         backgroundColor: COLOR_PRIMARY,
-        boxShadow: `0 0 10px ${COLOR_PRIMARY}`,
+        boxShadow: `0 0 10px ${COLOR_PRIMARY}`
       }"
     />
 
     <!-- HUD Brackets -->
     <div
       ref="cursorOuter"
-      class="fixed top-0 left-0 w-8 h-8 flex items-center justify-center"
+      class="fixed top-0 left-0 w-8 h-8 flex items-center justify-center pointer-events-none"
     >
       <div
         class="absolute top-0 left-0 w-2.5 h-2.5 border-t-2 border-l-2"
