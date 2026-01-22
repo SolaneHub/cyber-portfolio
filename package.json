@@ -7,7 +7,9 @@
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
-    "postinstall": "nuxt prepare"
+    "postinstall": "nuxt prepare",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
   },
   "dependencies": {
     "@nuxt/eslint": "^1.12.1",
@@ -23,7 +25,9 @@
     "vue-router": "^4.6.4"
   },
   "devDependencies": {
+    "@stylistic/eslint-plugin": "^5.7.0",
     "@types/matter-js": "^0.20.2",
+    "eslint-plugin-pinia": "^0.4.2",
     "vue-tsc": "^3.2.2"
   }
 }

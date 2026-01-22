@@ -16,11 +16,11 @@ onMounted(() => {
 
   // 1. Inizializza Lenis sullo specifico container
   const lenis = new Lenis({
-    wrapper: scrollContainer, 
+    wrapper: scrollContainer,
     content: scrollContainer,
     duration: 1.2,
-    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-    infinite: false
+    easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    infinite: false,
   })
 
   // 2. Sincronizza Lenis con GSAP ScrollTrigger
@@ -30,19 +30,19 @@ onMounted(() => {
 
   // 3. Configura ScrollTrigger per usare il container come scroller predefinito
   ScrollTrigger.defaults({
-    scroller: scrollContainer
+    scroller: scrollContainer,
   })
 
   // 4. Aggiungi Lenis al loop di animazione di GSAP
   function update(time) {
     lenis.raf(time * 1000)
   }
-  
+
   gsap.ticker.add(update)
   gsap.ticker.lagSmoothing(0)
-  
+
   window.lenis = lenis
-  window.lenisUpdate = update 
+  window.lenisUpdate = update
 
   // Stop scroll if we are in hacking phase
   if (!uiStore.isHome()) {
@@ -53,7 +53,8 @@ onMounted(() => {
   watch(() => uiStore.currentPhase, (newPhase) => {
     if (newPhase === 'HOME') {
       lenis.start()
-    } else {
+    }
+    else {
       lenis.stop()
     }
   })
@@ -73,38 +74,32 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="h-screen w-full overflow-hidden bg-cyber-black text-white selection:bg-cyber-yellow selection:text-cyber-black relative font-cyber">
-    
     <!-- Overlays & Effects (Fixed) -->
-    <div class="fixed inset-0 pointer-events-none z-[9998] opacity-[0.05] noise-bg"/>
-    <div class="fixed inset-0 pointer-events-none z-[9997] bg-scanlines opacity-[0.03]"/>
-    <div class="fixed inset-0 pointer-events-none z-[9996] bg-radial-vignette opacity-30"/>
-    
+    <div class="fixed inset-0 pointer-events-none z-[9998] opacity-[0.05] bg-noise" />
+    <div class="fixed inset-0 pointer-events-none z-[9997] bg-scanlines opacity-[0.03]" />
+    <div class="fixed inset-0 pointer-events-none z-[9996] bg-radial-vignette opacity-30" />
+
     <CoreTheCursor />
 
     <!-- Navbar (Fixed above everything) -->
-    <aside 
-      v-if="uiStore.isHome()" 
+    <aside
+      v-if="uiStore.isHome()"
       class="hidden lg:block fixed left-0 top-0 w-[12%] h-full bg-cyber-black/50 backdrop-blur-md z-[100]"
     >
       <CoreSideNavigation :active-section="uiStore.activeSection.toLowerCase()" />
     </aside>
 
     <!-- Main Content (Full Width) -->
-    <main 
-      id="main-content"
+    <main
+      :id="'main-content'"
       class="relative h-full w-full overflow-y-auto overflow-x-hidden custom-scrollbar"
     >
       <slot />
     </main>
-
   </div>
 </template>
 
 <style>
-.noise-bg {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-}
-
 .bg-scanlines {
   background: linear-gradient(
     to bottom,

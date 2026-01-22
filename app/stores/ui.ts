@@ -1,39 +1,39 @@
-import { defineStore } from 'pinia';
-import { ref } from 'vue';
+import { defineStore } from 'pinia'
+import { ref } from 'vue'
 
-export type AppPhase = 'HACKING' | 'HOME';
-export type Section = 'HERO' | 'ABOUT' | 'PROJECTS' | 'PASSIONS';
+export type AppPhase = 'HACKING' | 'HOME'
+export type Section = 'HERO' | 'ABOUT' | 'PROJECTS' | 'PASSIONS'
 
 export const useUiStore = defineStore('ui', () => {
   // Initial state is HACKING
-  const currentPhase = ref<AppPhase>('HACKING');
-  const activeSection = ref<Section>('ABOUT');
-  const isHeroVisible = ref(true);
-  const isHovering = ref(false);
-  
+  const currentPhase = ref<AppPhase>('HACKING')
+  const activeSection = ref<Section>('ABOUT')
+  const isHeroVisible = ref(true)
+  const isHovering = ref(false)
+
   // Helpers to check state easily in templates
-  const isHacking = () => currentPhase.value === 'HACKING';
-  const isHome = () => currentPhase.value === 'HOME';
+  const isHacking = () => currentPhase.value === 'HACKING'
+  const isHome = () => currentPhase.value === 'HOME'
 
   const setPhase = (phase: AppPhase) => {
-    currentPhase.value = phase;
-  };
+    currentPhase.value = phase
+  }
 
   const setActiveSection = (section: Section) => {
-    activeSection.value = section;
-  };
+    activeSection.value = section
+  }
 
   const setHeroVisible = (visible: boolean) => {
-    isHeroVisible.value = visible;
-  };
+    isHeroVisible.value = visible
+  }
 
   const setIsHovering = (hovering: boolean) => {
-    isHovering.value = hovering;
-  };
+    isHovering.value = hovering
+  }
 
   const advanceToHome = () => {
-    currentPhase.value = 'HOME';
-  };
+    currentPhase.value = 'HOME'
+  }
 
   return {
     currentPhase,
@@ -46,6 +46,6 @@ export const useUiStore = defineStore('ui', () => {
     setActiveSection,
     setHeroVisible,
     setIsHovering,
-    advanceToHome
-  };
-});
+    advanceToHome,
+  }
+})

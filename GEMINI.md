@@ -37,7 +37,7 @@ Every time I'm asked to make a new feature, you must follow this strict workflow
 
 1.  **Create Branch:** Make a new git branch.
 2.  **Code:** Make changes to the codebase.
-3.  **Verify:** Always check code correctness using TypeScript check (`npx nuxi typecheck`).
+3.  **Verify:** Always check code correctness using TypeScript check (`npx nuxi typecheck`) and linting (`npm run lint`). Use (`npm run lint:fix`) to automatically fix linting issues.
 4.  **Push:** Push the branch remotely.
 5.  **Merge:** Merge only when asked to.
 6.  **Retention:** **Never delete the branch.**

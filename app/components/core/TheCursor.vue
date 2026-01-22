@@ -7,25 +7,25 @@ const uiStore = useUiStore()
 const cursor = ref(null)
 const cursorOuter = ref(null)
 const trailElements = ref([])
-let trailTimeout = null
+const trailTimeout = null
 
 const onMouseMove = (e) => {
   const { clientX, clientY } = e
-  
+
   // Lead Dot
   gsap.to(cursor.value, {
     x: clientX,
     y: clientY,
     duration: 0.05,
-    ease: 'power2.out'
+    ease: 'power2.out',
   })
-  
+
   // HUD Brackets
   gsap.to(cursorOuter.value, {
     x: clientX,
     y: clientY,
     duration: 0.15,
-    ease: 'power2.out'
+    ease: 'power2.out',
   })
 
   // Trail Sequence
@@ -36,10 +36,10 @@ const onMouseMove = (e) => {
       gsap.to(el, {
         x: clientX,
         y: clientY,
-        opacity: 0.7 - (index * 0.03), 
+        opacity: 0.7 - (index * 0.03),
         duration: 0.15 + (index * 0.08), // Balanced catch-up speed
         ease: 'power2.out', // Smoother easing
-        overwrite: 'auto'
+        overwrite: 'auto',
       })
     }
   })
@@ -49,7 +49,7 @@ const onMouseDown = () => {
   gsap.to(cursorOuter.value, {
     scale: 0.8,
     rotate: -45,
-    duration: 0.2
+    duration: 0.2,
   })
 }
 
@@ -57,7 +57,7 @@ const onMouseUp = () => {
   gsap.to(cursorOuter.value, {
     scale: 1,
     rotate: 0,
-    duration: 0.2
+    duration: 0.2,
   })
 }
 
@@ -68,11 +68,11 @@ const onMouseEnterLink = () => {
     borderColor: color,
     rotate: 90,
     duration: 0.4,
-    ease: 'back.out(1.7)'
+    ease: 'back.out(1.7)',
   })
   gsap.to(cursor.value, {
     backgroundColor: color,
-    duration: 0.3
+    duration: 0.3,
   })
 }
 
@@ -83,11 +83,11 @@ const onMouseLeaveLink = () => {
     borderColor: color,
     rotate: 0,
     duration: 0.4,
-    ease: 'power2.out'
+    ease: 'power2.out',
   })
   gsap.to(cursor.value, {
     backgroundColor: color,
-    duration: 0.3
+    duration: 0.3,
   })
 }
 
@@ -101,7 +101,7 @@ onMounted(() => {
   // Initialize centering with GSAP
   gsap.set([cursor.value, cursorOuter.value, ...trailElements.value], {
     xPercent: -50,
-    yPercent: -50
+    yPercent: -50,
   })
 
   // Trail elements start invisible
@@ -110,7 +110,7 @@ onMounted(() => {
   window.addEventListener('mousemove', onMouseMove)
   window.addEventListener('mousedown', onMouseDown)
   window.addEventListener('mouseup', onMouseUp)
-  
+
   const addListeners = (el) => {
     el.addEventListener('mouseenter', onMouseEnterLink)
     el.addEventListener('mouseleave', onMouseLeaveLink)
@@ -120,9 +120,9 @@ onMounted(() => {
     const links = document.querySelectorAll('a, button, .cursor-pointer, input, textarea, [role="button"], video, svg path')
     links.forEach(addListeners)
   }
-  
+
   selectAndAdd()
-  
+
   const observer = new MutationObserver((mutations) => {
     mutations.forEach((mutation) => {
       mutation.addedNodes.forEach((node) => {
@@ -136,7 +136,7 @@ onMounted(() => {
       })
     })
   })
-  
+
   observer.observe(document.body, { childList: true, subtree: true })
 })
 
@@ -150,26 +150,38 @@ onUnmounted(() => {
 
 <template>
   <div class="hidden md:block pointer-events-none fixed inset-0 z-[20000]">
-    
     <!-- Digital Trail (Artifacts) -->
-    <div 
-      v-for="i in 20" 
+    <div
+      v-for="i in 20"
       :key="i"
       :ref="el => { if (el) trailElements[i-1] = el }"
       class="fixed top-0 left-0 w-1.5 h-1.5 bg-[#FCEE0A]"
-      :style="{ 
+      :style="{
         backgroundColor: '#FCEE0A',
-        scale: 1.2 - ((i - 1) * 0.05)
+        scale: 1.2 - ((i - 1) * 0.05),
       }"
     />
 
     <!-- Main Dot -->
-    <div ref="cursor" class="fixed top-0 left-0 w-2 h-2 bg-[#FCEE0A] shadow-[0_0_10px_#FCEE0A]" :style="{ backgroundColor: '#FCEE0A' }"/>
-    
+    <div
+      ref="cursor"
+      class="fixed top-0 left-0 w-2 h-2 bg-[#FCEE0A] shadow-[0_0_10px_#FCEE0A]"
+      :style="{ backgroundColor: '#FCEE0A' }"
+    />
+
     <!-- HUD Brackets -->
-    <div ref="cursorOuter" class="fixed top-0 left-0 w-8 h-8 flex items-center justify-center">
-      <div class="absolute top-0 left-0 w-2.5 h-2.5 border-t-2 border-l-2 border-[#FCEE0A]" :style="{ borderColor: '#FCEE0A' }"/>
-      <div class="absolute bottom-0 right-0 w-2.5 h-2.5 border-b-2 border-r-2 border-[#FCEE0A]" :style="{ borderColor: '#FCEE0A' }"/>
+    <div
+      ref="cursorOuter"
+      class="fixed top-0 left-0 w-8 h-8 flex items-center justify-center"
+    >
+      <div
+        class="absolute top-0 left-0 w-2.5 h-2.5 border-t-2 border-l-2 border-[#FCEE0A]"
+        :style="{ borderColor: '#FCEE0A' }"
+      />
+      <div
+        class="absolute bottom-0 right-0 w-2.5 h-2.5 border-b-2 border-r-2 border-[#FCEE0A]"
+        :style="{ borderColor: '#FCEE0A' }"
+      />
     </div>
   </div>
 </template>

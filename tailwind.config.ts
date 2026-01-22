@@ -2,12 +2,12 @@ import type { Config } from 'tailwindcss'
 
 export default <Partial<Config>>{
   content: [
-    "./app/components/**/*.{js,vue,ts}",
-    "./app/layouts/**/*.vue",
-    "./app/pages/**/*.vue",
-    "./app/plugins/**/*.{js,ts}",
-    "./app/app.vue",
-    "./app/error.vue",
+    './app/components/**/*.{js,vue,ts}',
+    './app/layouts/**/*.vue',
+    './app/pages/**/*.vue',
+    './app/plugins/**/*.{js,ts}',
+    './app/app.vue',
+    './app/error.vue',
   ],
   theme: {
     extend: {
@@ -35,6 +35,9 @@ export default <Partial<Config>>{
         'glitch-2': 'glitch2 3s infinite linear alternate-reverse',
         'pulse-fast': 'pulse 0.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
       },
+      backgroundImage: {
+        noise: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 200 200\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'noiseFilter\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.65\' numOctaves=\'3\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23noiseFilter)\'/%3E%3C/svg%3E")',
+      },
       keyframes: {
         glitch1: {
           '0%': { clip: 'rect(20px, 9999px, 10px, 0)' },
@@ -49,11 +52,11 @@ export default <Partial<Config>>{
           '90%': { clip: 'rect(60px, 9999px, 70px, 0)' },
           '100%': { clip: 'rect(20px, 9999px, 10px, 0)' },
         },
-      }
+      },
     },
   },
   plugins: [
-    function({ addUtilities }: any) {
+    function ({ addUtilities }: { addUtilities: (utilities: Record<string, Record<string, string>>) => void }) {
       const newUtilities = {
         '.clip-cyber': {
           'clip-path': 'polygon(0 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%)',
@@ -75,9 +78,9 @@ export default <Partial<Config>>{
         },
         '.text-glow-green': {
           'text-shadow': '0 0 10px rgba(0, 255, 65, 0.7), 0 0 20px rgba(0, 255, 65, 0.5)',
-        }
+        },
       }
       addUtilities(newUtilities)
-    }
+    },
   ],
 }
