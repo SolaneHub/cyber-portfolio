@@ -231,8 +231,17 @@ const items = [
           <!-- Background & Border -->
           <div class="absolute inset-0 bg-cyber-black/80 border border-white/10 clip-cyber group-hover:border-cyber-yellow/80 group-hover:bg-cyber-blue/5 transition-all duration-300" />
 
-          <!-- Glitch Overlay on Hover -->
-          <div class="absolute inset-0 opacity-0 group-hover:opacity-100 bg-noise mix-blend-overlay pointer-events-none transition-opacity duration-300" />
+          <!-- Glitch Overlay on Hover (High Quality) -->
+          <div class="absolute inset-0 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-300 overflow-hidden">
+            <!-- 1. Digital Tint -->
+            <div class="absolute inset-0 bg-cyber-blue/[0.03]" />
+            <!-- 2. Fine Scanlines -->
+            <div class="absolute inset-0 bg-scanlines opacity-20" />
+            <!-- 3. Animated Scanning Bar -->
+            <div class="absolute inset-x-0 h-32 bg-gradient-to-b from-transparent via-cyber-blue/10 to-transparent animate-scanline opacity-50" />
+            <!-- 4. Micro Grid -->
+            <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle, var(--cyber-blue) 1px, transparent 1px); background-size: 20px 20px;" />
+          </div>
 
           <!-- Content -->
           <div class="relative h-full p-8 flex flex-col justify-between z-20 pointer-events-none">
