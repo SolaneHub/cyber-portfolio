@@ -2,7 +2,7 @@
 import CyberSection from '~/components/cyberpunk/CyberSection.vue'
 import CyberReveal from '~/components/cyberpunk/CyberReveal.vue'
 
-const linkedinUrl = 'https://www.linkedin.com/in/simonelostimolo/'
+const linkedinUrl = 'https://www.linkedin.com/'
 </script>
 
 <template>

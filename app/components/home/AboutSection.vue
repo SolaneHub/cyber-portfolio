@@ -105,7 +105,7 @@ onMounted(() => {
                   :delay="0.4"
                   :auto-trigger="isHome"
                   tag="span"
-                >Redacted</CyberReveal>
+                >Veronica</CyberReveal>
               </span>
               <CyberReveal
                 animation="typewriter"

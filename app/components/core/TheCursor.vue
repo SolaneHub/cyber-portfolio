@@ -42,13 +42,11 @@ const onMouseMove = (e: MouseEvent) => {
   // Trail Sequence
   trailElements.value.forEach((el, index) => {
     if (el) {
-      // index 0 is Largest (Fastest/Lead)
-      // index 19 is Smallest (Slowest/Tail)
       gsap.to(el, {
         x: clientX,
         y: clientY,
         opacity: 0.7 - (index * 0.03),
-        duration: 0.15 + (index * 0.08), // Balanced catch-up speed
+        duration: 0.15 + (index * 0.08),
         ease: 'power2.out',
         overwrite: 'auto',
       })
