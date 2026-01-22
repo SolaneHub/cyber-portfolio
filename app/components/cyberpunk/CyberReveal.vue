@@ -30,20 +30,15 @@ const customClass = computed(() => {
 })
 
 const triggerAnimation = () => {
+  if (!import.meta.client) return
   if (!textElement.value || hasTriggered.value) return
-
+  
   hasTriggered.value = true
-
-  // Remove initial-hidden class immediately before animation starts to prevent flash?
-  // Actually, GSAP handles opacity usually.
-  // But if we remove the class via reactivity, we need to ensure GSAP takes over.
-  // The 'initial-hidden' class sets opacity: 0.
-  // Animations usually start from opacity: 0.
-
+  
   const options = {
     duration: props.duration,
     delay: props.delay,
-    autoTrigger: true, // Always true since we are manually triggering
+    autoTrigger: true,
   }
 
   const content = props.text || textElement.value.innerText

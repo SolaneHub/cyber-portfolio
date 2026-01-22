@@ -32,6 +32,7 @@ const linkedinUrl = 'https://www.linkedin.com/in/simonelostimolo/'
       <p class="font-mono text-white/40 text-sm md:text-lg lg:text-xl mb-16 max-w-2xl mx-auto leading-relaxed uppercase tracking-wider">
         <CyberReveal
           animation="typewriter"
+          tag="span"
           :duration="1.5"
           :delay="0.5"
         >
