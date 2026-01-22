@@ -32,9 +32,9 @@ const customClass = computed(() => {
 const triggerAnimation = () => {
   if (!import.meta.client) return
   if (!textElement.value || hasTriggered.value) return
-  
+
   hasTriggered.value = true
-  
+
   const options = {
     duration: props.duration,
     delay: props.delay,
