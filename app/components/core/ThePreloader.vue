@@ -94,12 +94,18 @@ const runLoaderSequence = async () => {
   statusText.value = 'INJECTING ASSETS...'
   isGlitching.value = true
 
+  const glitchTimer = setInterval(() => {
+    subStatus.value = `RECOVERING_0x${Math.floor(Math.random() * 0xFF).toString(16).toUpperCase()}`
+  }, 80)
+
   // Glitchy effect using stepped ease
   await gsap.to(progress, {
     value: 88,
     duration: 1.5,
     ease: 'steps(10)',
   })
+
+  clearInterval(glitchTimer)
 
   // Phase 6: Finalize
   isGlitching.value = false
@@ -210,18 +216,30 @@ onUnmounted(() => {
           PROCESS_ID: <span :class="isError ? 'text-cyber-red' : 'text-white'">{{ subStatus }}</span>
         </p>
 
-        <!-- Decorative bits -->
-        <div class="mt-4 flex gap-1 justify-center opacity-50">
-          <span class="w-2 h-2 bg-current animate-ping" />
-          <span class="w-2 h-2 bg-current animate-pulse" />
-          <span class="w-2 h-2 bg-current" />
+        <!-- Decorative bits (Dynamic Feedback) -->
+        <div 
+          class="mt-4 flex gap-2 justify-center transition-opacity duration-300"
+          :class="isError || isGlitching ? 'opacity-100' : 'opacity-50'"
+        >
+          <span
+            v-for="i in 3"
+            :key="i"
+            class="w-2 h-2 bg-current"
+            :class="[
+              isError ? 'animate-ping text-cyber-red' : 
+              isGlitching ? 'animate-pulse-fast text-cyber-blue' : 
+              'animate-pulse'
+            ]"
+            :style="!isError && !isGlitching ? { animationDelay: `${(i - 1) * 0.2}s` } : { animationDelay: `${(i - 1) * 0.05}s` }"
+          />
         </div>
       </div>
 
       <!-- Glitch Overlay -->
       <div
         v-if="isGlitching || isError"
-        class="absolute inset-0 z-20 pointer-events-none opacity-10 bg-cyber-red mix-blend-overlay glitch-overlay"
+        class="absolute inset-0 z-20 pointer-events-none opacity-10 mix-blend-overlay glitch-overlay"
+        :class="isError ? 'bg-cyber-red' : 'bg-cyber-blue'"
       />
     </div>
   </div>
