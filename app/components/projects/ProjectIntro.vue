@@ -12,7 +12,7 @@ const props = defineProps<{
 }>()
 
 const techContainerRef = ref<HTMLElement | null>(null)
-const imageContainerRef = ref<HTMLElement | null>(null) // Now acts as gallery container
+const imageContainerRef = ref<HTMLElement | null>(null)
 const selectedIndex = ref<number | null>(null)
 let ctx: gsap.Context
 
@@ -48,10 +48,16 @@ const toggleFullscreen = (index: number | null) => {
 onMounted(async () => {
   await nextTick()
 
-  if (techContainerRef.value || imageContainerRef.value) {
-    ctx = gsap.context(() => {
-      const scroller = document.getElementById('main-content') || window
+  if (!techContainerRef.value && !imageContainerRef.value) return
 
+  const initAnimations = () => {
+    const scroller = document.getElementById('main-content')
+    if (!scroller) {
+      setTimeout(initAnimations, 100)
+      return
+    }
+
+    ctx = gsap.context(() => {
       // Tech Capsules Animation
       if (techContainerRef.value) {
         const capsules = techContainerRef.value.querySelectorAll('.tech-capsule')
@@ -115,7 +121,7 @@ onMounted(async () => {
                 boxShadow: 'none',
                 duration: 0.2,
                 overwrite: true,
-                clearProps: 'opacity', // return control to CSS
+                clearProps: 'opacity',
               })
             }
           }
@@ -125,26 +131,22 @@ onMounted(async () => {
         })
       }
 
-      // STACK ANIMATION (Moved from ProjectGalleryStack)
+      // STACK ANIMATION
       if (imageContainerRef.value && allImages.value.length > 0) {
         const section = imageContainerRef.value.closest('.project-intro-wrapper') || imageContainerRef.value
         const frames = gsap.utils.toArray<HTMLElement>(imageContainerRef.value.querySelectorAll('.gallery-frame'))
         const linksContainer = imageContainerRef.value.querySelector('.links-container')
 
-        // INITIAL STATE
         frames.forEach((frame, i) => {
           if (i > 0) {
             gsap.set(frame, { yPercent: 250, opacity: 0 })
           }
           else {
-            // First frame: Initial "Off" state
-            // Frame visible but faded out
             gsap.set(frame, {
               yPercent: 0,
               opacity: 0,
               scale: 0.95,
             })
-            // Image inside: Off (Black and clipped to center)
             const img = frame.querySelector('img')
             if (img) {
               gsap.set(img, {
@@ -163,10 +165,10 @@ onMounted(async () => {
           scrollTrigger: {
             trigger: section,
             scroller: scroller,
-            pin: true, // Pin the whole intro section
-            pinType: 'transform', // Use transform for better compatibility with custom scrollers
-            start: 'top top', // Start pinning when top of section hits top of viewport
-            end: `+=${(frames.length + 3) * 80}%`, // Reduced scroll distance for a snappier feel
+            pin: true,
+            pinType: 'transform',
+            start: 'top top',
+            end: `+=${(frames.length + 3) * 80}%`,
             scrub: 1,
             anticipatePin: 1,
             invalidateOnRefresh: true,
@@ -179,7 +181,6 @@ onMounted(async () => {
           if (firstFrame) {
             const firstFrameImg = firstFrame.querySelector('img')
 
-            // 0. FADE IN FRAME (Borders/UI appear, Screen is "Off")
             tl.to(firstFrame, {
               opacity: 1,
               scale: 1,
@@ -187,20 +188,17 @@ onMounted(async () => {
               ease: 'power2.out',
             })
 
-            // 1. TV TURN ON ANIMATION (Image Content: Inside -> Out)
             if (firstFrameImg) {
               const turnOnLabel = 'turnOn'
               tl.addLabel(turnOnLabel)
 
-              // Open the aperture
               tl.to(firstFrameImg, {
-                clipPath: 'circle(150% at 50% 50%)', // Expand to full
-                filter: 'brightness(1.2) grayscale(0) contrast(1.2)', // Flash bright
+                clipPath: 'circle(150% at 50% 50%)',
+                filter: 'brightness(1.2) grayscale(0) contrast(1.2)',
                 duration: 0.7,
                 ease: 'expo.inOut',
               }, turnOnLabel)
 
-              // Stabilize brightness
               tl.to(firstFrameImg, {
                 filter: 'brightness(1) grayscale(0) contrast(1)',
                 duration: 0.1,
@@ -209,14 +207,13 @@ onMounted(async () => {
             }
           }
         }
-        // 2. STACKING ANIMATION (Delayed until after turn on)
+
         frames.forEach((frame, i) => {
           if (i === 0) return
 
           const label = `frame-${i}`
-          tl.addLabel(label, '+=0.05') // Start stacking almost immediately after turn on
+          tl.addLabel(label, '+=0.05')
 
-          // Fly in
           tl.to(frame, {
             yPercent: 0,
             xPercent: 0,
@@ -226,7 +223,6 @@ onMounted(async () => {
             duration: 1,
           }, label)
 
-          // Shuffle underlying frames slightly for depth
           const underlying = frames.slice(0, i)
           tl.to(underlying, {
             xPercent: (idx, target) => {
@@ -248,11 +244,9 @@ onMounted(async () => {
           }, `${label}+=0.5`)
         })
 
-        // 3. EXIT TO LINKS (if links exist)
         if (linksContainer && (props.project.websiteUrl || props.project.githubUrl)) {
           tl.addLabel('links')
 
-          // Move frames away VERY FAST
           tl.to(frames, {
             yPercent: -250,
             opacity: 0,
@@ -261,7 +255,6 @@ onMounted(async () => {
             ease: 'power4.in',
           }, 'links')
 
-          // Bring in links
           tl.to(linksContainer, {
             opacity: 1,
             yPercent: 0,
@@ -270,14 +263,15 @@ onMounted(async () => {
             ease: 'power2.out',
           }, 'links+=0.1')
 
-          // Hold phase - keep buttons visible for a while before unpinning
           tl.to({}, { duration: 0.8 })
         }
       }
 
       ScrollTrigger.refresh()
-    }, techContainerRef.value || document.body)
+    }, techContainerRef.value || document.body) // Scope to a safe element if techContainer is null, though we check above
   }
+
+  initAnimations()
 })
 
 onUnmounted(() => {

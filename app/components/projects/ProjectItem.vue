@@ -3,6 +3,9 @@ import { onMounted, onUnmounted, ref, nextTick } from 'vue'
 import type { ProjectData } from '~/stores/projects'
 import ProjectIntro from './ProjectIntro.vue'
 import gsap from 'gsap'
+import ScrollTrigger from 'gsap/ScrollTrigger'
+
+gsap.registerPlugin(ScrollTrigger)
 
 defineProps<{
   project: ProjectData
@@ -16,36 +19,45 @@ onMounted(async () => {
   await nextTick()
   if (!itemRef.value) return
 
-  ctx = gsap.context(() => {
-    const item = itemRef.value!
-    const header = item.querySelector('.project-header') as HTMLElement
-    const text = item.querySelector('.project-description-text')
+  const initAnimations = () => {
     const scroller = document.getElementById('main-content')
+    if (!scroller) {
+      setTimeout(initAnimations, 100)
+      return
+    }
 
-    if (!header || !text) return
+    ctx = gsap.context(() => {
+      const item = itemRef.value!
+      const header = item.querySelector('.project-header') as HTMLElement
+      const text = item.querySelector('.project-description-text')
 
-    // 1. INITIAL STATES (GSAP ONLY)
-    gsap.set(text, { y: 400, opacity: 0 })
+      if (!header || !text) return
 
-    // 2. SCROLL TIMELINE (Sincronizzata con Lenis)
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: item,
-        scroller: scroller || window,
-        start: 'top bottom',
-        end: 'top top',
-        scrub: 0.1, // Minimal smoothing for fluid sync without catchup lag
-        invalidateOnRefresh: true,
-        fastScrollEnd: true,
-      },
-    })
+      // 1. INITIAL STATES
+      gsap.set(text, { y: 400, opacity: 0 })
 
-    tl.to(text, {
-      y: 0,
-      opacity: 1,
-      ease: 'none',
-    }, 0)
-  }, itemRef.value)
+      // 2. SCROLL TIMELINE
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: item,
+          scroller: scroller,
+          start: 'top bottom',
+          end: 'top top',
+          scrub: 0.1,
+          invalidateOnRefresh: true,
+          fastScrollEnd: true,
+        },
+      })
+
+      tl.to(text, {
+        y: 0,
+        opacity: 1,
+        ease: 'none',
+      }, 0)
+    }, itemRef.value!)
+  }
+
+  initAnimations()
 })
 
 onUnmounted(() => {
