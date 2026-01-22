@@ -2,7 +2,7 @@
 import { useSectionTracking } from '~/composables/useSectionTracking'
 
 // Track sections for navigation highlighting
-useSectionTracking(['about', 'projects', 'passions'])
+useSectionTracking(['about', 'projects', 'passions', 'contact'])
 </script>
 
 <template>
@@ -23,6 +23,11 @@ useSectionTracking(['about', 'projects', 'passions'])
     <!-- Passions Section -->
     <section :id="'passions'">
       <HomePassionsSection />
+    </section>
+
+    <!-- Contact Section -->
+    <section :id="'contact'">
+      <HomeContactSection />
     </section>
   </div>
 </template>

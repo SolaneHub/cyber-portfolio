@@ -18,6 +18,7 @@ const navItems: NavItem[] = [
   { id: 'about', label: 'About', index: 1 },
   { id: 'projects', label: 'Projects', index: 2 },
   { id: 'passions', label: 'Passions', index: 3 },
+  { id: 'contact', label: 'Contact', index: 4 },
 ]
 
 const scrollTo = (id: string) => {

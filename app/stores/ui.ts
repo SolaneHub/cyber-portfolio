@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 
 export type AppPhase = 'HACKING' | 'HOME'
-export type Section = 'HERO' | 'ABOUT' | 'PROJECTS' | 'PASSIONS'
+export type Section = 'HERO' | 'ABOUT' | 'PROJECTS' | 'PASSIONS' | 'CONTACT'
 
 export const useUiStore = defineStore('ui', () => {
   // Initial state is HACKING

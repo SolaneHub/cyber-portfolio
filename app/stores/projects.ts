@@ -23,7 +23,7 @@ export const useProjectStore = defineStore('project', () => {
       name: 'DDM Solutions',
       description:
         'Corporate website developed using WordPress and Elementor for DDM Solutions, a company based in Padua. The project focused on creating a clear, professional, and responsive web presence to showcase the companyâ€™s services and identity.',
-      year: '2025',
+      year: '2026',
       role: 'Web Developer',
       image: '/images/projects/ddm_home.png',
       technologies: ['WordPress', 'Elementor'],

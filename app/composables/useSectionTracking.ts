@@ -14,6 +14,7 @@ export function useSectionTracking(allowedIds?: string[]) {
       { id: 'about', type: 'ABOUT' },
       { id: 'projects', type: 'PROJECTS' },
       { id: 'passions', type: 'PASSIONS' },
+      { id: 'contact', type: 'CONTACT' },
     ]
 
     const sections = allowedIds
