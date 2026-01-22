@@ -15,7 +15,7 @@ useSectionTracking(['about', 'projects', 'passions'])
     <!-- Projects Section -->
     <section
       :id="'projects'"
-      class="pb-96"
+      class="pb-40"
     >
       <ProjectsGallery />
     </section>
