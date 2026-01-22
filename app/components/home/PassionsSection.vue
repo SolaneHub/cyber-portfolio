@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref, type ComponentPublicInstance } from 'vue'
 import gsap from 'gsap'
 import ScrollTrigger from 'gsap/ScrollTrigger'
 import CyberSection from '~/components/cyberpunk/CyberSection.vue'
@@ -7,86 +7,112 @@ import CyberSection from '~/components/cyberpunk/CyberSection.vue'
 gsap.registerPlugin(ScrollTrigger)
 
 const headerRef = ref<HTMLElement | null>(null)
+const rootRef = ref<ComponentPublicInstance | null>(null)
 const scrambledText = ref('ACCESSING COGNITIVE SUBSYSTEMS...')
 const originalText = 'ACCESSING COGNITIVE SUBSYSTEMS...'
 let scrambleInterval: ReturnType<typeof setInterval> | null = null
 
 const startScramble = () => {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+'
-  let iteration = 0
+  const duration = 1500
+  const fps = 30
+  const interval = 1000 / fps
+  const totalFrames = duration / interval
+  let frame = 0
 
   if (scrambleInterval) clearInterval(scrambleInterval)
 
   scrambleInterval = setInterval(() => {
+    frame++
+    const progress = frame / totalFrames
+    const revealIndex = Math.floor(progress * originalText.length)
+
     scrambledText.value = originalText
       .split('')
       .map((char, index) => {
-        if (index < iteration) return originalText[index]
+        if (index <= revealIndex) return originalText[index]
         return chars[Math.floor(Math.random() * chars.length)]
       })
       .join('')
 
-    if (iteration >= originalText.length) {
+    if (progress >= 1) {
+      scrambledText.value = originalText
       if (scrambleInterval) clearInterval(scrambleInterval)
     }
-
-    iteration += 1 / 3
-  }, 30)
+  }, interval)
 }
 
+let ctx: gsap.Context | undefined
+
 onMounted(() => {
-  // HEADER ENTRANCE
-  gsap.from(headerRef.value, {
-    y: 40,
-    opacity: 0,
-    duration: 0.8,
-    ease: 'power3.out',
-    scrollTrigger: {
-      trigger: '#passions',
-      scroller: '#main-content',
-      start: 'top 70%',
-      refreshPriority: -1,
-      onEnter: () => startScramble(),
-    },
-  })
+  // Use GSAP Context for easy cleanup and scoping
+  // rootRef.value is the component instance, so we access $el
+  const el = rootRef.value?.$el as HTMLElement | undefined
 
-  // TITLE MICRO-GLITCH (ONE SHOT)
-  gsap.fromTo(
-    '.passions-title',
-    { x: -2 },
-    {
-      x: 2,
-      duration: 0.08,
-      repeat: 4,
-      yoyo: true,
-      ease: 'steps(1)',
-      scrollTrigger: {
-        trigger: '#passions',
-        scroller: '#main-content',
-        start: 'top 75%',
-        refreshPriority: -1,
-      },
-    },
-  )
+  if (!el) return
 
-  // CARDS STAGGER
-  gsap.from('.passion-card', {
-    y: 60,
-    opacity: 0,
-    duration: 0.6,
-    stagger: 0.15,
-    ease: 'power3.out',
-    scrollTrigger: {
-      trigger: '#passions',
-      scroller: '#main-content',
-      start: 'top 60%',
-      refreshPriority: -1,
-    },
-  })
+  // Wait for main-content to be ready (Layout mounted)
+  const initScrollTrigger = () => {
+    const scroller = document.getElementById('main-content')
+    if (!scroller) {
+      setTimeout(initScrollTrigger, 100)
+      return
+    }
+
+    ctx = gsap.context(() => {
+      // HEADER ENTRANCE
+      gsap.from(headerRef.value, {
+        y: 40,
+        opacity: 0,
+        duration: 0.8,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: headerRef.value,
+          scroller: scroller,
+          start: 'top 70%',
+          onEnter: () => startScramble(),
+        },
+      })
+
+      // TITLE MICRO-GLITCH
+      gsap.fromTo(
+        '.passions-title',
+        { x: -2 },
+        {
+          x: 2,
+          duration: 0.08,
+          repeat: 4,
+          yoyo: true,
+          ease: 'steps(1)',
+          scrollTrigger: {
+            trigger: '.passions-title',
+            scroller: scroller,
+            start: 'top 75%',
+          },
+        },
+      )
+
+      // CARDS STAGGER
+      gsap.from('.passion-card', {
+        y: 60,
+        opacity: 0,
+        duration: 0.6,
+        stagger: 0.15,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: '.passion-card',
+          scroller: scroller,
+          start: 'top 70%',
+        },
+      })
+    }, el)
+  }
+
+  initScrollTrigger()
 })
-
 onUnmounted(() => {
   if (scrambleInterval) clearInterval(scrambleInterval)
+  ctx?.revert()
 })
 
 // 3D HOVER SYSTEM
@@ -94,7 +120,6 @@ const onCardEnter = (el: HTMLElement) => {
   const inner = el.querySelector('.card-inner')
   if (!inner) return
 
-  // Initial lift
   gsap.to(inner, {
     scale: 1.02,
     duration: 0.3,
@@ -107,7 +132,6 @@ const onCardLeave = (el: HTMLElement) => {
   const inner = el.querySelector('.card-inner')
   if (!inner) return
 
-  // Reset everything
   gsap.to(inner, {
     rotationX: 0,
     rotationY: 0,
@@ -132,13 +156,12 @@ const onCardMove = (e: MouseEvent, el: HTMLElement) => {
   const rotateX = ((y - centerY) / centerY) * -5 // Max 5 deg rotation
   const rotateY = ((x - centerX) / centerX) * 5
 
-  // Use simple gsap.to with overwrite to prevent lag
   gsap.to(inner, {
     rotationX: rotateX,
     rotationY: rotateY,
-    duration: 0.1, // Fast response
+    duration: 0.1,
     ease: 'power1.out',
-    overwrite: true, // Important: kills previous animation instantly
+    overwrite: true,
   })
 }
 
@@ -174,6 +197,7 @@ const items = [
 <template>
   <CyberSection
     :id="'passions'"
+    ref="rootRef"
     custom-class="py-20 overflow-hidden"
   >
     <!-- Header -->

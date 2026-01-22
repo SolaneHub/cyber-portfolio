@@ -1,35 +1,19 @@
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue'
+import { ref, onMounted, watch, computed } from 'vue'
 import { useUiStore } from '~/stores/ui'
 import CyberReveal from '~/components/cyberpunk/CyberReveal.vue'
 import CyberSection from '~/components/cyberpunk/CyberSection.vue'
-import { useCyberText } from '~/composables/useCyberText'
 import gsap from 'gsap'
 
-const container = ref<HTMLElement | null>(null)
+const sectionRef = ref<HTMLElement | null>(null)
 const uiStore = useUiStore()
-const { typewriterReveal } = useCyberText()
 
-const triggerAllReveals = () => {
-  if (!container.value) return
-  const reveals = container.value.querySelectorAll('.cyber-reveal-ins')
-  reveals.forEach((el, i) => {
-    // We manually trigger them to ensure they play after preloader
-    typewriterReveal(el as HTMLElement, undefined, {
-      autoTrigger: false,
-      delay: i * 0.1,
-      duration: 0.8,
-    })
-  })
-}
+const isHome = computed(() => uiStore.currentPhase === 'HOME')
 
 onMounted(() => {
-  if (!container.value) return
-
-  const elements = container.value.querySelectorAll('.reveal-group')
-
-  // Sync animations with preloader
-  if (uiStore.currentPhase === 'HOME') {
+  const animateContainers = () => {
+    if (!sectionRef.value) return
+    const elements = sectionRef.value.querySelectorAll('.reveal-group')
     gsap.to(elements, {
       opacity: 1,
       x: 0,
@@ -37,31 +21,23 @@ onMounted(() => {
       stagger: 0.2,
       ease: 'power4.out',
     })
-    triggerAllReveals()
+  }
+
+  if (isHome.value) {
+    animateContainers()
   }
   else {
-    const unwatch = watch(() => uiStore.currentPhase, (phase) => {
-      if (phase === 'HOME') {
-        gsap.to(elements, {
-          opacity: 1,
-          x: 0,
-          duration: 1.2,
-          stagger: 0.2,
-          ease: 'power4.out',
-        })
-        triggerAllReveals()
-        unwatch()
-      }
-    })
+    watch(isHome, (val) => {
+      if (val) animateContainers()
+    }, { once: true })
   }
 })
 </script>
 
 <template>
   <div
-    ref="container"
+    ref="sectionRef"
     class="relative w-full min-h-screen bg-cyber-black text-white overflow-hidden flex items-center"
-    :style="{ backgroundColor: 'var(--cyber-black)' }"
   >
     <!-- Content Wrapper -->
     <div class="w-full flex flex-col">
@@ -76,6 +52,8 @@ onMounted(() => {
             <CyberReveal
               animation="typewriter"
               :duration="0.8"
+              :delay="0"
+              :auto-trigger="isHome"
               tag="span"
               class="block hover:text-cyber-blue transition-colors duration-300"
             >
@@ -84,9 +62,10 @@ onMounted(() => {
             <CyberReveal
               animation="typewriter"
               :duration="1"
+              :delay="0.1"
+              :auto-trigger="isHome"
               tag="span"
               class="text-transparent stroke-cyber text-glow-blue block whitespace-nowrap"
-              :style="{ color: 'transparent' }"
             >
               Digital native.
             </CyberReveal>
@@ -101,6 +80,8 @@ onMounted(() => {
               <CyberReveal
                 animation="typewriter"
                 :duration="0.5"
+                :delay="0.2"
+                :auto-trigger="isHome"
                 tag="span"
                 class="text-white opacity-90"
               >
@@ -111,23 +92,26 @@ onMounted(() => {
               <CyberReveal
                 animation="typewriter"
                 :duration="0.5"
+                :delay="0.3"
+                :auto-trigger="isHome"
                 tag="span"
               >
                 I am
               </CyberReveal>
-              <span
-                class="text-cyber-blue font-bold shadow-cyan"
-                :style="{ color: 'var(--cyber-blue)' }"
-              >
+              <span class="text-cyber-blue font-bold shadow-cyan">
                 <CyberReveal
                   animation="typewriter"
                   :duration="0.5"
+                  :delay="0.4"
+                  :auto-trigger="isHome"
                   tag="span"
                 >Redacted</CyberReveal>
               </span>
               <CyberReveal
                 animation="typewriter"
                 :duration="1.5"
+                :delay="0.5"
+                :auto-trigger="isHome"
                 tag="span"
               >
                 . A high-frequency developer specialized in bridging the gap between raw machine logic and visceral human experience.
@@ -137,6 +121,8 @@ onMounted(() => {
               <CyberReveal
                 animation="typewriter"
                 :duration="1.5"
+                :delay="0.6"
+                :auto-trigger="isHome"
                 tag="span"
               >
                 Passionate about pushing the boundaries of web technologies, creating immersive digital environments that resonate with the cyberpunk aesthetic and modern performance standards.
@@ -153,6 +139,8 @@ onMounted(() => {
                 <CyberReveal
                   animation="typewriter"
                   :duration="0.4"
+                  :delay="0.7"
+                  :auto-trigger="isHome"
                 >
                   SYSTEM_STATUS
                 </CyberReveal>
@@ -162,6 +150,8 @@ onMounted(() => {
                 <CyberReveal
                   animation="typewriter"
                   :duration="0.4"
+                  :delay="0.8"
+                  :auto-trigger="isHome"
                 >
                   ONLINE
                 </CyberReveal>
@@ -172,6 +162,8 @@ onMounted(() => {
                 <CyberReveal
                   animation="typewriter"
                   :duration="0.4"
+                  :delay="0.9"
+                  :auto-trigger="isHome"
                 >
                   LOCAL_NODE
                 </CyberReveal>
@@ -180,6 +172,8 @@ onMounted(() => {
                 <CyberReveal
                   animation="typewriter"
                   :duration="0.4"
+                  :delay="1.0"
+                  :auto-trigger="isHome"
                 >
                   EU_REGION // ITA
                 </CyberReveal>
@@ -204,7 +198,7 @@ onMounted(() => {
 
 <style scoped>
 .stroke-cyber {
-  -webkit-text-stroke: 1.5px #00F0FF;
+  -webkit-text-stroke: 1.5px var(--cyber-blue);
 }
 
 .bg-grid {
@@ -216,5 +210,9 @@ onMounted(() => {
 
 .text-glow-blue {
   text-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+}
+
+.shadow-cyan {
+  text-shadow: 0 0 10px var(--cyber-blue);
 }
 </style>

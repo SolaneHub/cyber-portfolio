@@ -45,13 +45,13 @@ const triggerError = () => {
     applyShake(mainContainer.value, 15)
   }
 
-  gsap.to('body', {
+  gsap.to(document.body, {
     backgroundColor: COLORS.BG_ERROR,
     duration: 0.1,
     yoyo: true,
     repeat: 3,
     onComplete: () => {
-      gsap.set('body', { backgroundColor: '' })
+      gsap.set(document.body, { backgroundColor: '' })
     },
   })
 }

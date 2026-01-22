@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { ref, onMounted, computed, type Component } from 'vue'
+import { ref, onMounted, computed, watch, type Component } from 'vue'
 import { useCyberText } from '~/composables/useCyberText'
 
 interface Props {
   tag?: string | Component
   animation?: 'scramble' | 'glitch' | 'scrub' | 'typewriter' | 'none'
-  text?: string // Optional: if provided, overrides slot content for scramble/typewriter effects
+  text?: string
   duration?: number
   delay?: number
   class?: string
@@ -23,21 +23,29 @@ const props = withDefaults(defineProps<Props>(), {
 
 const textElement = ref<HTMLElement | null>(null)
 const { scrambleReveal, glitchReveal, scrubReveal, typewriterReveal } = useCyberText()
+const hasTriggered = ref(false)
 
 const customClass = computed(() => {
-  return `cyber-reveal-ins ${props.class} ${props.animation !== 'none' ? 'initial-hidden' : ''}`
+  return `cyber-reveal-ins ${props.class} ${props.animation !== 'none' && !hasTriggered.value ? 'initial-hidden' : ''}`
 })
 
-onMounted(() => {
-  if (!textElement.value || !props.autoTrigger) return
+const triggerAnimation = () => {
+  if (!textElement.value || hasTriggered.value) return
+
+  hasTriggered.value = true
+
+  // Remove initial-hidden class immediately before animation starts to prevent flash?
+  // Actually, GSAP handles opacity usually.
+  // But if we remove the class via reactivity, we need to ensure GSAP takes over.
+  // The 'initial-hidden' class sets opacity: 0.
+  // Animations usually start from opacity: 0.
 
   const options = {
     duration: props.duration,
     delay: props.delay,
-    autoTrigger: props.autoTrigger,
+    autoTrigger: true, // Always true since we are manually triggering
   }
 
-  // Determine content to animate
   const content = props.text || textElement.value.innerText
 
   switch (props.animation) {
@@ -53,6 +61,18 @@ onMounted(() => {
     case 'typewriter':
       typewriterReveal(textElement.value, content, options)
       break
+  }
+}
+
+onMounted(() => {
+  if (props.autoTrigger) {
+    triggerAnimation()
+  }
+})
+
+watch(() => props.autoTrigger, (val) => {
+  if (val) {
+    triggerAnimation()
   }
 })
 </script>
