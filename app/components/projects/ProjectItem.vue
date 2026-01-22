@@ -41,8 +41,8 @@ onMounted(async () => {
         scrollTrigger: {
           trigger: item,
           scroller: scroller,
-          start: 'top bottom',
-          end: 'top top',
+          start: 'top 90%',
+          end: 'top 60%',
           scrub: 0.1,
           invalidateOnRefresh: true,
           fastScrollEnd: true,

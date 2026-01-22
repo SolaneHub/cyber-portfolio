@@ -168,8 +168,8 @@ onMounted(async () => {
             pin: true,
             pinType: 'transform',
             start: 'top top',
-            end: `+=${(frames.length + 3) * 80}%`,
-            scrub: 1,
+            end: `+=${(frames.length + 3) * 45}%`,
+            scrub: 0.5,
             anticipatePin: 1,
             invalidateOnRefresh: true,
             refreshPriority: 1,
@@ -194,7 +194,7 @@ onMounted(async () => {
 
               tl.to(firstFrameImg, {
                 clipPath: 'circle(150% at 50% 50%)',
-                filter: 'brightness(1.2) grayscale(0) contrast(1.2)',
+                filter: 'brightness(1.5) grayscale(0) contrast(1.2)',
                 duration: 0.7,
                 ease: 'expo.inOut',
               }, turnOnLabel)
@@ -218,27 +218,15 @@ onMounted(async () => {
             yPercent: 0,
             xPercent: 0,
             opacity: 1,
-            rotation: -6 + Math.random() * 12,
+            rotation: (i % 2 === 0 ? -4 : 4),
             ease: 'power2.out',
             duration: 1,
           }, label)
 
           const underlying = frames.slice(0, i)
           tl.to(underlying, {
-            xPercent: (idx, target) => {
-              const trueIdx = frames.indexOf(target as HTMLElement)
-              const depth = i - trueIdx
-              return Math.max(-10, -2 * depth + (trueIdx % 2 === 0 ? -1 : 1))
-            },
-            rotation: (idx, target) => {
-              const trueIdx = frames.indexOf(target as HTMLElement)
-              return (trueIdx % 2 === 0 ? -2 : 2) * (i - trueIdx) * 0.5
-            },
-            scale: (idx, target) => {
-              const trueIdx = frames.indexOf(target as HTMLElement)
-              const depth = i - trueIdx
-              return Math.max(0.9, 1 - (depth * 0.03))
-            },
+            scale: 0.95,
+            opacity: 0.7,
             duration: 0.5,
             ease: 'power1.out',
           }, `${label}+=0.5`)
@@ -266,9 +254,7 @@ onMounted(async () => {
           tl.to({}, { duration: 0.8 })
         }
       }
-
-      ScrollTrigger.refresh()
-    }, techContainerRef.value || document.body) // Scope to a safe element if techContainer is null, though we check above
+    }, techContainerRef.value || document.body)
   }
 
   initAnimations()
@@ -301,7 +287,7 @@ onUnmounted(() => {
     </div>
 
     <!-- Part 1: Info Body -->
-    <div class="project-info-body relative z-10 w-full flex flex-col gap-8 pt-20 pb-40 lg:pb-60">
+    <div class="project-info-body relative z-10 w-full flex flex-col gap-8 pt-20 pb-20 lg:pb-32">
       <div class="flex flex-col lg:flex-row gap-4 lg:gap-8 items-start w-full justify-between">
         <div class="relative z-20 w-full lg:w-1/3 shrink-0">
           <p class="project-description-text text-white/40 font-mono text-base lg:text-xl leading-relaxed mb-8">
@@ -359,12 +345,12 @@ onUnmounted(() => {
 
                 <!-- Photo Area -->
                 <div
-                  class="cyber-image-hover relative w-full aspect-video overflow-hidden border border-white/10 group-hover/frame:border-cyber-blue/50 transition-colors cursor-pointer group/image"
+                  class="cyber-image-hover relative w-full aspect-video overflow-hidden border border-white/10 group-hover/frame:border-cyber-blue/50 cursor-pointer group/image"
                   @click="toggleFullscreen(i)"
                 >
                   <img
                     :src="img"
-                    class="w-full h-full object-cover grayscale opacity-80 group-hover/frame:grayscale-0 group-hover/frame:opacity-100 transition-all duration-500"
+                    class="w-full h-full object-cover grayscale opacity-80 group-hover/frame:grayscale-0 group-hover/frame:opacity-100"
                   >
 
                   <!-- MAXIMIZE OVERLAY -->
