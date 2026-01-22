@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { ref, markRaw } from 'vue'
 
 export interface ProjectData {
   name: string
@@ -17,12 +17,12 @@ export const useProjectStore = defineStore('project', () => {
   const selectedProject = ref<ProjectData | null>(null)
   const isTransitioning = ref(false)
 
-  // Marked as raw to avoid deep reactivity overhead since this data is static
-  const projectsDetails: Record<string, ProjectData> = {
+  // Use markRaw for static data to avoid overhead
+  const projectsDetails = markRaw<Record<string, ProjectData>>({
     'DDM Solutions': {
       name: 'DDM Solutions',
       description:
-        'Corporate website developed using WordPress and Elementor for DDM Solutions, a company based in Padua. The project focused on creating a clear, professional, and responsive web presence to showcase the company’s services and identity.',
+        'Corporate website developed using WordPress and Elementor for DDM Solutions, a company based in Padua. The project focused on creating a clear, professional, and responsive web presence to showcase the companyâ€™s services and identity.',
       year: '2025',
       role: 'Web Developer',
       image: '/images/projects/ddm_home.png',
@@ -66,7 +66,7 @@ export const useProjectStore = defineStore('project', () => {
     'PokeMMO Compendium': {
       name: 'PokeMMO Compendium',
       description:
-        'An ambitious full-stack ecosystem designed and engineered exclusively by me. This platform provides PokéMMO players with high-precision battle analytics, advanced breeding algorithms, and real-time data management. Every architectural layer, from the responsive UI to the high-performance data indexing, was independently developed to deliver a seamless user experience.',
+        'An ambitious full-stack ecosystem designed and engineered exclusively by me. This platform provides PokÃ©MMO players with high-precision battle analytics, advanced breeding algorithms, and real-time data management. Every architectural layer, from the responsive UI to the high-performance data indexing, was independently developed to deliver a seamless user experience.',
       year: '2025',
       role: 'Full Stack Developer',
       image: '/images/projects/pokemmo_home.png',
@@ -81,17 +81,13 @@ export const useProjectStore = defineStore('project', () => {
         '/images/projects/pokemmo_elite.png',
       ],
     },
-  }
+  })
 
   const openProject = (projectName: string) => {
-    // Check if we have details for this project (ignore generic skill bubbles)
+    // Check if we have details for this project
     if (projectsDetails[projectName]) {
       selectedProject.value = projectsDetails[projectName]
       isTransitioning.value = true
-    }
-    else {
-      // Fallback for skills or other bubbles if we want to show something generic or nothing
-      console.log('Clicked generic bubble:', projectName)
     }
   }
 
