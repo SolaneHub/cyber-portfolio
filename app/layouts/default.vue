@@ -73,18 +73,18 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="h-screen w-full overflow-hidden bg-cyber-black text-white selection:bg-cyber-yellow selection:text-cyber-black relative font-cyber">
+  <div class="relative h-screen w-full overflow-hidden bg-cyber-black font-cyber text-white selection:bg-cyber-yellow selection:text-cyber-black">
     <!-- Overlays & Effects (Fixed) -->
-    <div class="fixed inset-0 pointer-events-none z-[9998] opacity-[0.05] bg-noise" />
-    <div class="fixed inset-0 pointer-events-none z-[9997] bg-scanlines opacity-[0.03]" />
-    <div class="fixed inset-0 pointer-events-none z-[9996] bg-radial-vignette opacity-30" />
+    <div class="pointer-events-none fixed inset-0 z-[9998] bg-noise opacity-5" />
+    <div class="bg-scanlines pointer-events-none fixed inset-0 z-[9997] opacity-[0.03]" />
+    <div class="bg-radial-vignette pointer-events-none fixed inset-0 z-[9996] opacity-30" />
 
     <CoreTheCursor />
 
     <!-- Navbar (Fixed above everything) -->
     <aside
       v-if="uiStore.isHome()"
-      class="hidden lg:block fixed left-0 top-0 w-[12%] h-full bg-cyber-black/50 backdrop-blur-md z-[100]"
+      class="bg-cyber-black/50 fixed left-0 top-0 z-[100] hidden h-full w-[12%] backdrop-blur-md lg:block"
     >
       <CoreSideNavigation :active-section="uiStore.activeSection.toLowerCase()" />
     </aside>
@@ -92,7 +92,7 @@ onBeforeUnmount(() => {
     <!-- Main Content (Full Width) -->
     <main
       :id="'main-content'"
-      class="relative h-full w-full overflow-y-auto overflow-x-hidden custom-scrollbar"
+      class="custom-scrollbar relative size-full overflow-y-auto overflow-x-hidden"
     >
       <slot />
     </main>
@@ -105,8 +105,8 @@ onBeforeUnmount(() => {
     to bottom,
     transparent,
     transparent 50%,
-    rgba(0, 0, 0, 0.5) 50%,
-    rgba(0, 0, 0, 0.5)
+    rgb(0 0 0 / 50%) 50%,
+    rgb(0 0 0 / 50%)
   );
   background-size: 100% 4px;
 }
@@ -119,17 +119,19 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   margin: 0;
-  padding: 0;
   overflow: hidden; /* Prevent body scroll, use main-content only */
+  padding: 0;
 }
 
 /* Custom Scrollbar for Cyberpunk feel */
 .custom-scrollbar::-webkit-scrollbar {
   width: 4px;
 }
+
 .custom-scrollbar::-webkit-scrollbar-track {
   background: #000;
 }
+
 .custom-scrollbar::-webkit-scrollbar-thumb {
   background: #FCEE0A;
 }
