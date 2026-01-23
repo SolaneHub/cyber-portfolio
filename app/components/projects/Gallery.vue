@@ -19,11 +19,11 @@ const projects = store.details as Record<string, ProjectData>
     </div>
 
     <!-- Decorative background elements -->
-    <div class="absolute top-0 left-0 w-full h-full pointer-events-none opacity-20">
-      <div class="absolute top-10 left-10 text-[15vw] font-black text-white/5 select-none uppercase tracking-tighter">
+    <div class="pointer-events-none absolute left-0 top-0 size-full opacity-20">
+      <div class="absolute left-10 top-10 select-none text-[15vw] font-black uppercase tracking-tighter text-white/5">
         SOURCE
       </div>
-      <div class="absolute bottom-10 right-10 text-[15vw] font-black text-white/5 select-none uppercase tracking-tighter text-right">
+      <div class="absolute bottom-10 right-10 select-none text-right text-[15vw] font-black uppercase tracking-tighter text-white/5">
         ARCHIVE
       </div>
     </div>
