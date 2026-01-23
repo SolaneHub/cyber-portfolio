@@ -203,42 +203,42 @@ const items = [
     <!-- Header -->
     <div
       ref="headerRef"
-      class="relative z-10 mb-16 passions-header"
+      class="passions-header relative z-10 mb-16"
     >
-      <h2 class="passions-title text-4xl md:text-6xl font-black font-cyber text-white uppercase tracking-tighter">
-        <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyber-blue to-cyber-green">System</span>.<span class="text-cyber-yellow">Passions</span>
+      <h2 class="passions-title font-cyber text-4xl font-black uppercase tracking-tighter text-white md:text-6xl">
+        <span class="bg-gradient-to-r from-cyber-blue to-cyber-green bg-clip-text text-transparent">System</span>.<span class="text-cyber-yellow">Passions</span>
       </h2>
-      <div class="flex items-center gap-4 mt-4">
+      <div class="mt-4 flex items-center gap-4">
         <div class="h-0.5 w-12 bg-cyber-red" />
-        <p class="text-white/40 font-mono text-sm md:text-base passions-subtitle">
+        <p class="passions-subtitle font-mono text-sm text-white/40 md:text-base">
           // {{ scrambledText }}
         </p>
       </div>
     </div>
 
     <!-- Content Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10 pl-4">
+    <div class="relative z-10 grid grid-cols-1 gap-6 pl-4 md:grid-cols-2">
       <div
         v-for="(item, index) in items"
         :key="index"
-        class="passion-card group relative h-64 perspective-1000"
+        class="passion-card perspective-1000 group relative h-64"
         @mouseenter="(e) => onCardEnter(e.currentTarget as HTMLElement)"
         @mouseleave="(e) => onCardLeave(e.currentTarget as HTMLElement)"
         @mousemove="(e) => onCardMove(e, e.currentTarget as HTMLElement)"
       >
         <!-- Card Container -->
-        <div class="card-inner relative w-full h-full transition-all duration-200 transform-style-3d">
+        <div class="card-inner transform-style-3d relative size-full transition-all duration-200">
           <!-- Background & Border -->
-          <div class="absolute inset-0 bg-cyber-black/80 border border-white/10 clip-cyber group-hover:border-cyber-yellow/80 group-hover:bg-cyber-blue/5 transition-all duration-300" />
+          <div class="bg-cyber-black/80 group-hover:border-cyber-yellow/80 group-hover:bg-cyber-blue/5 absolute inset-0 border border-white/10 transition-all duration-300 clip-cyber" />
 
           <!-- Glitch Overlay on Hover (High Quality) -->
-          <div class="absolute inset-0 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-300 overflow-hidden">
+          <div class="pointer-events-none absolute inset-0 overflow-hidden opacity-0 transition-opacity duration-300 group-hover:opacity-100">
             <!-- 1. Digital Tint -->
-            <div class="absolute inset-0 bg-cyber-blue/[0.03]" />
+            <div class="bg-cyber-blue/[0.03] absolute inset-0" />
             <!-- 2. Fine Scanlines -->
-            <div class="absolute inset-0 bg-scanlines opacity-20" />
+            <div class="bg-scanlines absolute inset-0 opacity-20" />
             <!-- 3. Animated Scanning Bar -->
-            <div class="absolute inset-x-0 h-32 bg-gradient-to-b from-transparent via-cyber-blue/10 to-transparent animate-scanline opacity-50" />
+            <div class="via-cyber-blue/10 absolute inset-x-0 h-32 animate-scanline bg-gradient-to-b from-transparent to-transparent opacity-50" />
             <!-- 4. Micro Grid -->
             <div
               class="absolute inset-0 opacity-10"
@@ -247,15 +247,15 @@ const items = [
           </div>
 
           <!-- Content -->
-          <div class="relative h-full p-8 flex flex-col justify-between z-20 pointer-events-none">
+          <div class="pointer-events-none relative z-20 flex h-full flex-col justify-between p-8">
             <!-- Top Row -->
-            <div class="flex justify-between items-start">
-              <div class="p-3 bg-cyber-black border border-cyber-blue/30 rounded-sm group-hover:border-cyber-yellow transition-colors transform-style-3d translate-z-20">
+            <div class="flex items-start justify-between">
+              <div class="border-cyber-blue/30 transform-style-3d translate-z-20 rounded-sm border bg-cyber-black p-3 transition-colors group-hover:border-cyber-yellow">
                 <!-- Icons (Inline SVG) -->
                 <svg
                   v-if="item.id === 'games'"
                   xmlns="http://www.w3.org/2000/svg"
-                  class="w-8 h-8 text-cyber-blue group-hover:text-cyber-yellow transition-colors"
+                  class="size-8 text-cyber-blue transition-colors group-hover:text-cyber-yellow"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -282,7 +282,7 @@ const items = [
                 <svg
                   v-else-if="item.id === 'anime'"
                   xmlns="http://www.w3.org/2000/svg"
-                  class="w-8 h-8 text-cyber-blue group-hover:text-cyber-yellow transition-colors"
+                  class="size-8 text-cyber-blue transition-colors group-hover:text-cyber-yellow"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -297,7 +297,7 @@ const items = [
                 <svg
                   v-else-if="item.id === 'manga'"
                   xmlns="http://www.w3.org/2000/svg"
-                  class="w-8 h-8 text-cyber-blue group-hover:text-cyber-yellow transition-colors"
+                  class="size-8 text-cyber-blue transition-colors group-hover:text-cyber-yellow"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -308,7 +308,7 @@ const items = [
                 <svg
                   v-else-if="item.id === 'tv'"
                   xmlns="http://www.w3.org/2000/svg"
-                  class="w-8 h-8 text-cyber-blue group-hover:text-cyber-yellow transition-colors"
+                  class="size-8 text-cyber-blue transition-colors group-hover:text-cyber-yellow"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -324,33 +324,33 @@ const items = [
                   ry="2"
                 /><polyline points="17 2 12 7 7 2" /></svg>
               </div>
-              <span class="font-mono text-2xl font-bold text-white/10 group-hover:text-cyber-yellow group-hover:text-glow-yellow transition-all duration-300 translate-z-10">0{{ index + 1 }}</span>
+              <span class="translate-z-10 font-mono text-2xl font-bold text-white/10 transition-all duration-300 group-hover:text-cyber-yellow group-hover:text-glow-yellow">0{{ index + 1 }}</span>
             </div>
 
             <!-- Bottom Row -->
             <div class="transform-style-3d translate-z-30">
-              <h3 class="text-2xl font-cyber font-bold text-white mb-2 group-hover:text-cyber-yellow group-hover:text-glow-yellow transition-all">
+              <h3 class="mb-2 font-cyber text-2xl font-bold text-white transition-all group-hover:text-cyber-yellow group-hover:text-glow-yellow">
                 {{ item.title }}
               </h3>
-              <p class="text-sm font-mono text-white/50 group-hover:text-white/80 transition-colors leading-relaxed">
+              <p class="font-mono text-sm leading-relaxed text-white/50 transition-colors group-hover:text-white/80">
                 {{ item.description }}
               </p>
             </div>
           </div>
 
           <!-- Corner Accents -->
-          <div class="absolute top-0 left-0 w-2 h-2 bg-cyber-blue group-hover:bg-cyber-yellow transition-colors" />
-          <div class="absolute bottom-0 right-0 w-2 h-2 bg-cyber-blue group-hover:bg-cyber-yellow transition-colors" />
+          <div class="absolute left-0 top-0 size-2 bg-cyber-blue transition-colors group-hover:bg-cyber-yellow" />
+          <div class="absolute bottom-0 right-0 size-2 bg-cyber-blue transition-colors group-hover:bg-cyber-yellow" />
         </div>
       </div>
     </div>
 
     <!-- Decorative background elements -->
-    <div class="absolute top-0 left-0 w-full h-full pointer-events-none opacity-20">
-      <div class="absolute top-10 left-10 text-[15vw] font-black text-white/5 select-none uppercase tracking-tighter">
+    <div class="pointer-events-none absolute left-0 top-0 size-full opacity-20">
+      <div class="absolute left-10 top-10 select-none text-[15vw] font-black uppercase tracking-tighter text-white/5">
         SYSTEM
       </div>
-      <div class="absolute bottom-10 right-10 text-[15vw] font-black text-white/5 select-none uppercase tracking-tighter text-right">
+      <div class="absolute bottom-10 right-10 select-none text-right text-[15vw] font-black uppercase tracking-tighter text-white/5">
         PASSIONS
       </div>
     </div>
@@ -361,15 +361,19 @@ const items = [
 .perspective-1000 {
   perspective: 1000px;
 }
+
 .transform-style-3d {
   transform-style: preserve-3d;
 }
+
 .translate-z-10 {
   transform: translateZ(20px);
 }
+
 .translate-z-20 {
   transform: translateZ(40px);
 }
+
 .translate-z-30 {
   transform: translateZ(60px);
 }

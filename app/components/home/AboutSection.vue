@@ -37,25 +37,25 @@ onMounted(() => {
 <template>
   <div
     ref="sectionRef"
-    class="relative w-full min-h-screen bg-cyber-black text-white overflow-hidden flex items-center"
+    class="relative flex min-h-screen w-full items-center overflow-hidden bg-cyber-black text-white"
   >
     <!-- Content Wrapper -->
-    <div class="w-full flex flex-col">
+    <div class="flex w-full flex-col">
       <!-- Text Content -->
       <CyberSection custom-class="bg-transparent backdrop-blur-none">
-        <div class="absolute inset-0 bg-gradient-to-b from-transparent to-cyber-blue/5 pointer-events-none" />
-        <div class="absolute top-0 right-0 w-1/3 h-full bg-gradient-to-l from-cyber-yellow/10 to-transparent pointer-events-none" />
+        <div class="to-cyber-blue/5 pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent" />
+        <div class="from-cyber-yellow/10 pointer-events-none absolute right-0 top-0 h-full w-1/3 bg-gradient-to-l to-transparent" />
 
         <!-- 2. Main Title -->
-        <div class="reveal-group opacity-0 -translate-x-12 max-w-5xl">
-          <h3 class="text-5xl md:text-7xl lg:text-9xl font-black leading-[0.9] uppercase tracking-tighter mb-8 text-white cursor-default">
+        <div class="reveal-group max-w-5xl -translate-x-12 opacity-0">
+          <h3 class="mb-8 cursor-default text-5xl font-black uppercase leading-[0.9] tracking-tighter text-white md:text-7xl lg:text-9xl">
             <CyberReveal
               animation="typewriter"
               :duration="0.8"
               :delay="0"
               :auto-trigger="isHome"
               tag="span"
-              class="block hover:text-cyber-blue transition-colors duration-300"
+              class="block transition-colors duration-300 hover:text-cyber-blue"
             >
               Human soul,
             </CyberReveal>
@@ -65,7 +65,7 @@ onMounted(() => {
               :delay="0.1"
               :auto-trigger="isHome"
               tag="span"
-              class="text-transparent stroke-cyber text-glow-blue block whitespace-nowrap"
+              class="stroke-cyber block whitespace-nowrap text-transparent text-glow-blue"
             >
               Digital native.
             </CyberReveal>
@@ -73,10 +73,10 @@ onMounted(() => {
         </div>
 
         <!-- 3. Bio -->
-        <div class="reveal-group opacity-0 -translate-x-12 max-w-2xl">
-          <div class="font-mono text-gray-400 text-lg md:text-xl lg:text-2xl leading-relaxed space-y-8">
+        <div class="reveal-group max-w-2xl -translate-x-12 opacity-0">
+          <div class="space-y-8 font-mono text-lg leading-relaxed text-gray-400 md:text-xl lg:text-2xl">
             <p>
-              <span class="text-cyber-blue opacity-80 mr-2">> EXEC:</span>
+              <span class="mr-2 text-cyber-blue opacity-80">> EXEC:</span>
               <CyberReveal
                 animation="typewriter"
                 :duration="0.5"
@@ -98,7 +98,7 @@ onMounted(() => {
               >
                 I am
               </CyberReveal>
-              <span class="text-cyber-blue font-bold shadow-cyan">
+              <span class="shadow-cyan font-bold text-cyber-blue">
                 <CyberReveal
                   animation="typewriter"
                   :duration="0.5"
@@ -117,7 +117,7 @@ onMounted(() => {
                 . A high-frequency developer specialized in bridging the gap between raw machine logic and visceral human experience.
               </CyberReveal>
             </p>
-            <p class="text-base md:text-lg opacity-70">
+            <p class="text-base opacity-70 md:text-lg">
               <CyberReveal
                 animation="typewriter"
                 :duration="1.5"
@@ -132,10 +132,10 @@ onMounted(() => {
         </div>
 
         <!-- 4. Stats -->
-        <div class="reveal-group opacity-0 -translate-x-12 w-full max-w-2xl mt-16">
-          <div class="grid grid-cols-2 gap-12 border-t border-cyber-blue/20 pt-12">
+        <div class="reveal-group mt-16 w-full max-w-2xl -translate-x-12 opacity-0">
+          <div class="border-cyber-blue/20 grid grid-cols-2 gap-12 border-t pt-12">
             <div>
-              <div class="text-[10px] text-cyber-blue/60 mb-3 uppercase tracking-widest font-black">
+              <div class="text-cyber-blue/60 mb-3 text-[10px] font-black uppercase tracking-widest">
                 <CyberReveal
                   animation="typewriter"
                   :duration="0.4"
@@ -145,8 +145,8 @@ onMounted(() => {
                   SYSTEM_STATUS
                 </CyberReveal>
               </div>
-              <div class="text-2xl md:text-3xl text-white font-bold tracking-tighter uppercase flex items-center gap-3">
-                <span class="w-3 h-3 rounded-full bg-green-500 animate-pulse shadow-[0_0_10px_#22C55E]" />
+              <div class="flex items-center gap-3 text-2xl font-bold uppercase tracking-tighter text-white md:text-3xl">
+                <span class="size-3 animate-pulse rounded-full bg-green-500 shadow-[0_0_10px_#22C55E]" />
                 <CyberReveal
                   animation="typewriter"
                   :duration="0.4"
@@ -158,7 +158,7 @@ onMounted(() => {
               </div>
             </div>
             <div>
-              <div class="text-[10px] text-cyber-red/60 mb-3 uppercase tracking-widest font-black">
+              <div class="text-cyber-red/60 mb-3 text-[10px] font-black uppercase tracking-widest">
                 <CyberReveal
                   animation="typewriter"
                   :duration="0.4"
@@ -168,7 +168,7 @@ onMounted(() => {
                   LOCAL_NODE
                 </CyberReveal>
               </div>
-              <div class="text-2xl md:text-3xl text-white font-bold tracking-tighter uppercase">
+              <div class="text-2xl font-bold uppercase tracking-tighter text-white md:text-3xl">
                 <CyberReveal
                   animation="typewriter"
                   :duration="0.4"
@@ -185,11 +185,11 @@ onMounted(() => {
     </div>
 
     <!-- Decorative background elements -->
-    <div class="absolute top-0 left-0 w-full h-full pointer-events-none opacity-20">
-      <div class="absolute top-10 left-10 text-[15vw] font-black text-white/5 select-none uppercase tracking-tighter">
+    <div class="pointer-events-none absolute left-0 top-0 size-full opacity-20">
+      <div class="absolute left-10 top-10 select-none text-[15vw] font-black uppercase tracking-tighter text-white/5">
         VERONICA
       </div>
-      <div class="absolute bottom-10 right-10 text-[15vw] font-black text-white/5 select-none uppercase tracking-tighter text-right">
+      <div class="absolute bottom-10 right-10 select-none text-right text-[15vw] font-black uppercase tracking-tighter text-white/5">
         DEVELOPER
       </div>
     </div>
@@ -202,14 +202,14 @@ onMounted(() => {
 }
 
 .bg-grid {
-  background-size: 40px 40px;
   background-image:
-    linear-gradient(to right, rgba(0, 240, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 240, 255, 0.05) 1px, transparent 1px);
+    linear-gradient(to right, rgb(0 240 255 / 5%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(0 240 255 / 5%) 1px, transparent 1px);
+  background-size: 40px 40px;
 }
 
 .text-glow-blue {
-  text-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+  text-shadow: 0 0 20px rgb(0 240 255 / 30%);
 }
 
 .shadow-cyan {
