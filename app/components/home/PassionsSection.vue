@@ -344,16 +344,6 @@ const items = [
         </div>
       </div>
     </div>
-
-    <!-- Decorative background elements -->
-    <div class="pointer-events-none absolute left-0 top-0 size-full opacity-20">
-      <div class="absolute left-10 top-10 select-none text-[15vw] font-black uppercase tracking-tighter text-white/5">
-        SYSTEM
-      </div>
-      <div class="absolute bottom-10 right-10 select-none text-right text-[15vw] font-black uppercase tracking-tighter text-white/5">
-        PASSIONS
-      </div>
-    </div>
   </CyberSection>
 </template>
 

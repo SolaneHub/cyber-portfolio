@@ -17,15 +17,5 @@ const projects = store.details as Record<string, ProjectData>
         :index="index"
       />
     </div>
-
-    <!-- Decorative background elements -->
-    <div class="pointer-events-none absolute left-0 top-0 size-full opacity-20">
-      <div class="absolute left-10 top-10 select-none text-[15vw] font-black uppercase tracking-tighter text-white/5">
-        SOURCE
-      </div>
-      <div class="absolute bottom-10 right-10 select-none text-right text-[15vw] font-black uppercase tracking-tighter text-white/5">
-        ARCHIVE
-      </div>
-    </div>
   </CyberSection>
 </template>

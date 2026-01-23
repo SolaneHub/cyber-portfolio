@@ -10,16 +10,6 @@ const linkedinUrl = 'https://www.linkedin.com/'
     :id="'contact'"
     custom-class="flex flex-col items-center justify-center py-32 min-h-[80vh]"
   >
-    <!-- Decorative background elements -->
-    <div class="pointer-events-none absolute left-0 top-0 size-full opacity-20">
-      <div class="absolute left-10 top-10 select-none text-[15vw] font-black uppercase tracking-tighter text-white/5">
-        ESTABLISH
-      </div>
-      <div class="absolute bottom-10 right-10 select-none text-right text-[15vw] font-black uppercase tracking-tighter text-white/5">
-        CONNECTION
-      </div>
-    </div>
-
     <div class="relative z-10 max-w-5xl px-6 text-center">
       <!-- Title -->
       <h2 class="mb-10 font-cyber text-5xl font-black uppercase tracking-tighter text-white md:text-7xl lg:text-8xl">
