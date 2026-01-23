@@ -135,34 +135,34 @@ onUnmounted(() => {
 <template>
   <div
     v-if="!isComplete"
-    class="fixed inset-0 z-[100] overflow-hidden font-mono select-none"
+    class="fixed inset-0 z-[100] select-none overflow-hidden font-mono"
   >
     <!-- Static Background -->
-    <div class="absolute inset-0 bg-cyber-black z-0" />
+    <div class="absolute inset-0 z-0 bg-cyber-black" />
 
     <!-- Shaking Container -->
     <div
       ref="mainContainer"
-      class="relative z-10 w-full h-full flex flex-col items-center justify-center"
+      class="relative z-10 flex size-full flex-col items-center justify-center"
     >
       <!-- Background Grid -->
-      <div class="absolute inset-0 z-0 pointer-events-none opacity-20 bg-grid-pattern" />
+      <div class="bg-grid-pattern pointer-events-none absolute inset-0 z-0 opacity-20" />
 
       <!-- Main Loader Container -->
       <div class="relative z-10 scale-75 md:scale-100">
         <!-- Outer Rotating Rings -->
         <div
-          class="absolute inset-0 rounded-full border w-[300px] h-[300px] -m-[50px] animate-spin-slow"
+          class="animate-spin-slow absolute inset-0 m-[-50px] size-[300px] rounded-full border"
           :class="isError ? 'border-cyber-red/50' : 'border-cyber-gray/30'"
         />
         <div
-          class="absolute inset-0 rounded-full border-t border-b w-[340px] h-[340px] -m-[70px] animate-spin-reverse-slow"
+          class="animate-spin-reverse-slow absolute inset-0 m-[-70px] size-[340px] rounded-full border-y"
           :class="isError ? 'border-cyber-red/80' : 'border-cyber-blue/60'"
         />
 
         <!-- SVG Circle Progress -->
-        <div class="relative w-[200px] h-[200px] flex items-center justify-center">
-          <svg class="w-full h-full transform -rotate-90">
+        <div class="relative flex size-[200px] items-center justify-center">
+          <svg class="size-full -rotate-90">
             <!-- Track -->
             <circle
               cx="100"
@@ -191,7 +191,7 @@ onUnmounted(() => {
           <!-- Percentage Text -->
           <div class="absolute inset-0 flex flex-col items-center justify-center">
             <span
-              class="text-4xl md:text-5xl font-bold font-cyber tracking-widest"
+              class="font-cyber text-4xl font-bold tracking-widest md:text-5xl"
               :class="isError ? 'text-cyber-red animate-pulse-fast' : 'text-cyber-yellow'"
             >
               {{ Math.floor(progress) }}<span class="text-xl">%</span>
@@ -201,9 +201,9 @@ onUnmounted(() => {
       </div>
 
       <!-- Status Text -->
-      <div class="relative z-10 mt-12 text-center h-24 w-full px-4">
+      <div class="relative z-10 mt-12 h-24 w-full px-4 text-center">
         <h2
-          class="text-xl md:text-2xl font-bold tracking-[0.2em] mb-2"
+          class="mb-2 text-xl font-bold tracking-[0.2em] md:text-2xl"
           :class="isError ? 'text-cyber-red glitch-text' : 'text-cyber-blue'"
           :data-text="statusText"
         >
@@ -218,13 +218,13 @@ onUnmounted(() => {
 
         <!-- Decorative bits (Dynamic Feedback) -->
         <div
-          class="mt-4 flex gap-2 justify-center transition-opacity duration-300"
+          class="mt-4 flex justify-center gap-2 transition-opacity duration-300"
           :class="isError || isGlitching ? 'opacity-100' : 'opacity-50'"
         >
           <span
             v-for="i in 3"
             :key="i"
-            class="w-2 h-2 bg-current"
+            class="size-2 bg-current"
             :class="[
               isError ? 'animate-ping text-cyber-red'
               : isGlitching ? 'animate-pulse-fast text-cyber-blue'
@@ -238,7 +238,7 @@ onUnmounted(() => {
       <!-- Glitch Overlay -->
       <div
         v-if="isGlitching || isError"
-        class="absolute inset-0 z-20 pointer-events-none opacity-10 mix-blend-overlay glitch-overlay"
+        class="glitch-overlay pointer-events-none absolute inset-0 z-20 opacity-10 mix-blend-overlay"
         :class="isError ? 'bg-cyber-red' : 'bg-cyber-blue'"
       />
     </div>
@@ -248,8 +248,8 @@ onUnmounted(() => {
 <style scoped>
 .bg-grid-pattern {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    linear-gradient(to right, rgb(255 255 255 / 5%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 5%) 1px, transparent 1px);
   background-size: 40px 40px;
 }
 
@@ -273,26 +273,26 @@ onUnmounted(() => {
 .glitch-text::before,
 .glitch-text::after {
   content: attr(data-text);
+  height: 100%;
+  left: 0;
+  opacity: 0.8;
   position: absolute;
   top: 0;
-  left: 0;
   width: 100%;
-  height: 100%;
-  opacity: 0.8;
 }
 
 .glitch-text::before {
-  color: #0ff;
-  clip-path: polygon(0 0, 100% 0, 100% 45%, 0 45%);
-  transform: translate(-2px, -2px);
   animation: glitch-anim-1 0.3s infinite linear alternate-reverse;
+  clip-path: polygon(0 0, 100% 0, 100% 45%, 0 45%);
+  color: #0ff;
+  transform: translate(-2px, -2px);
 }
 
 .glitch-text::after {
-  color: #f0f;
-  clip-path: polygon(0 55%, 100% 55%, 100% 100%, 0 100%);
-  transform: translate(2px, 2px);
   animation: glitch-anim-2 0.3s infinite linear alternate-reverse;
+  clip-path: polygon(0 55%, 100% 55%, 100% 100%, 0 100%);
+  color: #f0f;
+  transform: translate(2px, 2px);
 }
 
 @keyframes glitch-anim-1 {
@@ -318,9 +318,19 @@ onUnmounted(() => {
 }
 
 @keyframes flash-glitch {
-  0% { opacity: 0.1; }
-  50% { opacity: 0.3; transform: translateX(5px); }
-  100% { opacity: 0.1; transform: translateX(-5px); }
+  0% {
+    opacity: 0.1;
+  }
+
+  50% {
+    opacity: 0.3;
+    transform: translateX(5px);
+  }
+
+  100% {
+    opacity: 0.1;
+    transform: translateX(-5px);
+  }
 }
 
 .animate-pulse-fast {
