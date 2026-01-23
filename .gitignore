@@ -12,13 +12,41 @@ node_modules
 # Logs
 logs
 *.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
 
-# Misc
+# OS specific files
 .DS_Store
-.fleet
+Thumbs.db
+desktop.ini
+
+# IDEs and Editors
 .idea
+.fleet
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Tooling
+.stylelintcache
+.eslintcache
 
 # Local env files
 .env
 .env.*
 !.env.example
+
+# Testing
+/coverage
+.nyc_output
+
+# Temp files
+tmp
+temp
