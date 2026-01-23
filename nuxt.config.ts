@@ -1,7 +1,9 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
 
-  modules: ['@nuxtjs/tailwindcss', '@pinia/nuxt', '@nuxt/eslint'],
+  // Aggiunto '@nuxtjs/stylelint-module' alla lista
+  modules: ['@nuxtjs/tailwindcss', '@pinia/nuxt', '@nuxt/eslint', '@nuxtjs/stylelint-module'],
+
   devtools: { enabled: true },
   app: {
     head: {
@@ -13,10 +15,17 @@ export default defineNuxtConfig({
     },
   },
   css: ['~/assets/css/main.css'],
-  srcDir: 'app', compatibilityDate: '2025-07-15',
+  srcDir: 'app',
+  compatibilityDate: '2025-07-15',
+
   eslint: {
     config: {
       stylistic: true,
     },
+  },
+
+  stylelint: {
+    lintOnStart: false,
+    fix: true,
   },
 })

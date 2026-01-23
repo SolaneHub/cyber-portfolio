@@ -1,53 +1,54 @@
 // @ts-check
 import withNuxt from './.nuxt/eslint.config.mjs'
 import piniaPlugin from 'eslint-plugin-pinia'
+import tailwindPlugin from 'eslint-plugin-tailwindcss'
 
 export default withNuxt(
-  // 1. Configurazione PINIA (Aggiungi il plugin manualmente)
+  // 1. Configurazione PINIA
   {
     plugins: { pinia: piniaPlugin },
     rules: {
       'pinia/prefer-single-store-per-file': 'error',
       'pinia/prefer-use-store-naming-convention': ['error', { storeSuffix: 'Store' }],
       'pinia/no-return-global-properties': 'error',
-      'pinia/no-store-to-refs-in-store': 'error', // Evita perdita di reattività interna
+      'pinia/no-store-to-refs-in-store': 'error',
     },
   },
 
-  // 2. Configurazione GSAP & LENIS (Stylistic e Best Practices)
+  // 2. Configurazione GSAP & LENIS (Stile)
   {
     rules: {
-      // Permette catene lunghe (es. tl.to(...).to(...).play()) senza andare a capo forzatamente
       '@stylistic/newline-per-chained-call': ['error', { ignoreChainWithDepth: 4 }],
-
-      // Permette di allineare visivamente le proprietà nelle timeline GSAP
-      // Esempio: .to(el, { x: 100,  duration: 1 })
-      //          .to(el, { y: 200,  duration: 1 })
       '@stylistic/no-multi-spaces': 'off',
-
-      // GSAP usa molti oggetti anonimi nelle config, rilassiamo le regole sulle graffe
       '@stylistic/object-curly-newline': ['error', { multiline: true, consistent: true }],
     },
   },
 
-  // 3. Configurazione VUE / NUXT Specifiche
+  // 3. Configurazione VUE / NUXT / JS Generica
   {
-    files: ['**/*.vue'],
+    // Aggiunto ts e js per applicare le regole anche a store e composables
+    files: ['**/*.vue', '**/*.ts', '**/*.js'],
     rules: {
+      '@typescript-eslint/no-explicit-any': 'warn',
 
-      // Aggiungi nel blocco rules se usi TS
-      '@typescript-eslint/no-explicit-any': 'warn', // Usa warn invece di error per i contesti GSAP complessi
-      // Fondamentale per Lenis/GSAP: evita di passare ref non unwrap
+      // Regole VUE
       'vue/no-ref-as-operand': 'error',
-
-      // Ordine standard: Script (logica) -> Template (vista) -> Style (animazione)
       'vue/block-order': ['error', { order: ['script', 'template', 'style'] }],
-
-      // In Nuxt i nomi composti per le pagine (es. index.vue) sono OK
       'vue/multi-word-component-names': 'off',
-
-      // Evita selettori ID nei CSS (meglio classi per GSAP, gli ID sono unici e rischiosi)
       'vue/no-restricted-static-attribute': ['error', 'id'],
+      'camelcase': 'off',
+      '@typescript-eslint/naming-convention': 'off',
+    },
+  },
+
+  // 4. Configurazione TAILWINDCSS (Recommended)
+  ...tailwindPlugin.configs['flat/recommended'],
+
+  // 5. Override regole Tailwind
+  {
+    rules: {
+      'tailwindcss/classnames-order': 'warn', // Ti avvisa se l'ordine è sbagliato
+      'tailwindcss/no-custom-classname': 'off', // Permette classi custom o dinamiche
     },
   },
 )
