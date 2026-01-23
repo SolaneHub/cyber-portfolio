@@ -44,27 +44,10 @@ const triggerError = () => {
   if (mainContainer.value) {
     applyShake(mainContainer.value, 15)
   }
-
-  gsap.to(document.body, {
-    backgroundColor: COLORS.BG_ERROR,
-    duration: 0.1,
-    yoyo: true,
-    repeat: 3,
-    onComplete: () => {
-      gsap.set(document.body, { backgroundColor: '' })
-    },
-  })
 }
 
 const resolveError = () => {
   isError.value = false
-  // Flash effect
-  if (mainContainer.value) {
-    gsap.fromTo(mainContainer.value,
-      { filter: 'brightness(2)' },
-      { filter: 'brightness(1)', duration: 0.5 },
-    )
-  }
 }
 
 const runLoaderSequence = async () => {
@@ -234,13 +217,6 @@ onUnmounted(() => {
           />
         </div>
       </div>
-
-      <!-- Glitch Overlay -->
-      <div
-        v-if="isGlitching || isError"
-        class="glitch-overlay pointer-events-none absolute inset-0 z-20 opacity-10 mix-blend-overlay"
-        :class="isError ? 'bg-cyber-red' : 'bg-cyber-blue'"
-      />
     </div>
   </div>
 </template>
@@ -311,26 +287,6 @@ onUnmounted(() => {
   60% { clip-path: inset(20% 0 50% 0); }
   80% { clip-path: inset(50% 0 30% 0); }
   100% { clip-path: inset(0% 0 90% 0); }
-}
-
-.glitch-overlay {
-  animation: flash-glitch 0.2s infinite;
-}
-
-@keyframes flash-glitch {
-  0% {
-    opacity: 0.1;
-  }
-
-  50% {
-    opacity: 0.3;
-    transform: translateX(5px);
-  }
-
-  100% {
-    opacity: 0.1;
-    transform: translateX(-5px);
-  }
 }
 
 .animate-pulse-fast {

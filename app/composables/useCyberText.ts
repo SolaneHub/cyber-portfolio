@@ -238,21 +238,13 @@ export function useCyberText() {
       x: `random(-${intensity * 2}, ${intensity * 2})`,
       y: `random(-${intensity * 2}, ${intensity * 2})`,
       rotation: `random(-${intensity / 2}, ${intensity / 2})`,
-      filter: `hue-rotate(${intensity * 10}deg) brightness(${1 + intensity / 10})`,
       repeat: 8,
       yoyo: true,
       ease: 'none',
       onComplete: () => {
-        gsap.set(target, { x: 0, y: 0, rotation: 0, filter: 'none' })
+        gsap.set(target, { x: 0, y: 0, rotation: 0 })
       },
     })
-
-    if (intensity > 5) {
-      gsap.fromTo(target,
-        { backgroundColor: 'rgba(255, 0, 60, 0.2)' },
-        { backgroundColor: 'rgba(0, 0, 0, 0)', duration: 0.4 },
-      )
-    }
   }
 
   return {

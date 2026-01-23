@@ -61,11 +61,11 @@ const scrollTo = (id: string) => {
     >
       <div
         class="size-1 rounded-full transition-all duration-300"
-        :class="activeSection === item.id ? 'bg-cyber-yellow shadow-[0_0_8px_var(--cyber-yellow)] scale-125' : 'bg-gray-600'"
+        :class="activeSection === item.id ? 'bg-cyber-yellow shadow-[0_0_8px_var(--cyber-yellow)] scale-125' : 'bg-gray-400'"
       />
       <span
         class="text-[8px] font-black uppercase tracking-widest transition-colors duration-300"
-        :class="activeSection === item.id ? 'text-cyber-yellow' : 'text-gray-500'"
+        :class="activeSection === item.id ? 'text-cyber-yellow' : 'text-gray-300'"
       >
         {{ item.label }}
       </span>
@@ -74,7 +74,7 @@ const scrollTo = (id: string) => {
 
   <!-- Desktop Navigation (Fills the 20% aside) -->
   <nav
-    class="relative hidden size-full flex-col items-start justify-center pl-8 lg:flex"
+    class="relative hidden size-full flex-col items-start justify-center lg:flex"
     aria-label="Desktop Navigation"
   >
     <!-- Vertical Status Line Decor -->
@@ -92,7 +92,7 @@ const scrollTo = (id: string) => {
         <!-- Index number -->
         <span
           class="w-6 text-right font-mono text-[10px] transition-colors duration-300"
-          :class="activeSection === item.id ? 'text-cyber-yellow' : 'text-gray-700'"
+          :class="activeSection === item.id ? 'text-cyber-yellow' : 'text-gray-500'"
         >
           0{{ item.index }}
         </span>
@@ -108,7 +108,7 @@ const scrollTo = (id: string) => {
             class="size-2.5 rotate-45 border transition-all duration-500"
             :class="activeSection === item.id
               ? 'bg-cyber-yellow border-cyber-yellow shadow-[0_0_15px_var(--cyber-yellow)] scale-110'
-              : 'bg-transparent border-gray-600 group-hover:border-cyber-blue/50'"
+              : 'bg-transparent border-gray-500 group-hover:border-cyber-blue/50'"
           />
         </div>
 
@@ -116,17 +116,12 @@ const scrollTo = (id: string) => {
         <div class="relative flex h-4 items-center">
           <span
             class="whitespace-nowrap text-[12px] font-black uppercase tracking-[0.2em] transition-all duration-500"
-            :class="activeSection === item.id ? 'text-cyber-yellow translate-x-0' : 'text-gray-500 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0'"
+            :class="activeSection === item.id ? 'text-cyber-yellow translate-x-0' : 'text-gray-400 opacity-60 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0'"
           >
             {{ item.label }}
           </span>
         </div>
       </button>
-    </div>
-
-    <!-- Rotation Decor -->
-    <div class="pointer-events-none absolute left-2 top-[64%] origin-left -rotate-90 whitespace-nowrap">
-      <span class="text-cyber-blue/20 font-mono text-[9px] uppercase tracking-[1em]">SYSTEM_INTERFACE_ACTIVE</span>
     </div>
   </nav>
 </template>
