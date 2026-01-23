@@ -18,7 +18,9 @@
           "variants",
           "responsive",
           "screen",
-          "layer"
+          "layer",
+          "config",
+          "theme"
         ]
       }
     ],
