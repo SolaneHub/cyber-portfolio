@@ -6,6 +6,7 @@ export default defineNuxtConfig({
 
   devtools: { enabled: true },
   app: {
+    baseURL: process.env.NODE_ENV === 'production' ? '/cyber-portfolio/' : '/',
     head: {
       link: [
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
@@ -17,6 +18,10 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
   srcDir: 'app',
   compatibilityDate: '2025-07-15',
+
+  nitro: {
+    preset: 'github_pages',
+  },
 
   eslint: {
     config: {
